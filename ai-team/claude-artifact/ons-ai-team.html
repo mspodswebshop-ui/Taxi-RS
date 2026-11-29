@@ -68,6 +68,7 @@ button { font: inherit; }
 .tab { border: 0; background: none; color: var(--zacht); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
 .tab:hover { background: var(--vlak-2); color: var(--tekst); }
 .tab[aria-selected="true"] { background: var(--vlak); color: var(--tekst); box-shadow: var(--schaduw); }
+.tab .kort { display: none; }
 .teller { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--saffraan); color: #fff; font-size: 12px; font-weight: 800; text-align: center; }
 
 main { max-width: 1200px; margin: 0 auto; padding-top: 22px; }
@@ -163,6 +164,28 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .toelichting { margin: 0; font-size: 14px; color: var(--zacht); }
 .gk textarea.inhoud { min-height: 140px; }
 
+/* Website maken */
+.website-grid { display: grid; gap: 18px; }
+.velden { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.veld { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.veld.breed { grid-column: 1 / -1; }
+.veld > label { font-weight: 700; font-size: 14px; }
+select { font: inherit; color: var(--tekst); background: var(--vlak-2); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 12px; width: 100%; }
+.vink { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+.vink input { width: 18px; height: 18px; accent-color: var(--accent); }
+.voorbeeld-kop { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.schakel { display: inline-flex; border: 1px solid var(--rand); border-radius: 10px; overflow: hidden; flex: none; }
+.schakel button { border: 0; background: var(--vlak); color: var(--zacht); padding: 7px 12px; cursor: pointer; font-weight: 700; }
+.schakel button[aria-pressed="true"] { background: var(--accent-zacht); color: var(--accent); }
+.scherm { background: var(--vlak-2); border: 1px solid var(--rand); border-radius: 10px; padding: 10px; display: flex; justify-content: center; overflow: hidden; }
+.scherm iframe { width: 100%; max-width: 100%; height: 620px; border: 0; border-radius: 8px; background: #fff; }
+.scherm.gsm iframe { width: 390px; }
+.modal { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 10px) max(12px, env(safe-area-inset-left, 0px)); }
+.modal .scherm { flex: 1; min-height: 0; }
+.modal .scherm iframe { height: 100%; }
+@media (max-width: 600px) { .velden { grid-template-columns: 1fr; } .scherm iframe { height: 520px; } .scherm { padding: 6px; } }
+
 /* Bedrijf */
 .bedrijf textarea { min-height: 380px; font: 14px/1.6 var(--mono); }
 
@@ -203,7 +226,6 @@ code { font-family: var(--mono); font-size: 0.9em; }
   .tab .kort { display: inline; }
   .tab { padding: 9px 10px; }
 }
-.tab .kort { display: none; }
 </style>
 
 <header class="top">
@@ -213,6 +235,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-werk" data-tab="werk" aria-selected="true">Opdrachten</button>
+    <button class="tab" role="tab" id="tab-website" data-tab="website" aria-selected="false"><span class="lang">Website maken</span><span class="kort">Website</span></button>
     <button class="tab" role="tab" id="tab-akkoord" data-tab="akkoord" aria-selected="false"><span class="lang">Wacht op akkoord</span><span class="kort">Akkoord</span><span class="teller" id="teller" hidden>0</span></button>
     <button class="tab" role="tab" id="tab-beslist" data-tab="beslist" aria-selected="false">Beslist</button>
     <button class="tab" role="tab" id="tab-bedrijf" data-tab="bedrijf" aria-selected="false"><span class="lang">Ons bedrijf</span><span class="kort">Bedrijf</span></button>
@@ -261,6 +284,48 @@ code { font-family: var(--mono); font-size: 0.9em; }
     </div>
   </section>
 
+  <section class="paneel smal" id="p-website" hidden>
+    <p class="uitleg">Amine bouwt in één keer een volledige website voor een klant. Je ziet ze meteen verschijnen, op computer en op gsm. Ze komt ook in de goedkeuringslijst: na jullie akkoord download je de HTML en zetten jullie ze online.</p>
+    <div class="website-grid">
+      <form id="site-form" class="kaartvlak" style="display:grid;gap:14px">
+        <div class="velden">
+          <div class="veld"><label for="s-naam">Naam van de zaak *</label><input type="text" id="s-naam" required placeholder="Bv. Kapsalon Lina"></div>
+          <div class="veld"><label for="s-stad">Stad of regio</label><input type="text" id="s-stad" placeholder="Bv. Antwerpen"></div>
+          <div class="veld breed"><label for="s-wat">Wat doet de zaak? *</label><textarea id="s-wat" rows="2" required placeholder="Bv. Kapsalon voor dames en heren, ook baardverzorging. Bestaat sinds 2015."></textarea></div>
+          <div class="veld breed"><label for="s-diensten">Diensten en prijzen</label><textarea id="s-diensten" rows="3" placeholder="Bv. Knippen dames €35, heren €25, kleuren vanaf €55"></textarea></div>
+          <div class="veld breed"><label for="s-contact">Contact</label><textarea id="s-contact" rows="2" placeholder="Telefoon, e-mail, adres, openingsuren, Instagram"></textarea></div>
+          <div class="veld"><label for="s-stijl">Stijl en kleuren</label><input type="text" id="s-stijl" placeholder="Bv. luxe, zwart en goud"></div>
+          <div class="veld"><label for="s-taal">Taal van de website</label><select id="s-taal"><option>Nederlands</option><option>Frans</option><option>Engels</option><option>Duits</option><option>Spaans</option><option>Italiaans</option><option>Arabisch</option></select></div>
+          <label class="vink veld breed"><input type="checkbox" id="s-credit" checked> Vermeld "Website door Weblity" onderaan</label>
+        </div>
+        <div class="acties">
+          <button type="submit" class="knop hoofd" id="s-start">Laat Amine de website bouwen</button>
+          <button type="button" class="knop" id="s-stop" hidden>Stop</button>
+          <span class="mini" id="s-status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div id="s-resultaat" class="kaartvlak" hidden>
+        <div class="voorbeeld-kop">
+          <p class="label" style="margin:0" id="s-titel">Voorbeeld</p>
+          <div class="schakel" role="group" aria-label="Weergave" data-doel="s-scherm"><button type="button" data-scherm="computer" aria-pressed="true">Computer</button><button type="button" data-scherm="gsm" aria-pressed="false">Gsm</button></div>
+        </div>
+        <div class="scherm" id="s-scherm"><iframe id="s-frame" sandbox="allow-scripts" title="Voorbeeld van de website"></iframe></div>
+        <p class="mini" id="s-noot" hidden></p>
+        <form id="s-wijzig-form" style="display:grid;gap:8px;margin-top:14px">
+          <label for="s-wijzig" style="font-weight:700">Iets aanpassen?</label>
+          <textarea id="s-wijzig" rows="2" placeholder="Bv. maak de kleuren donkerder en zet de prijzen in een tabel"></textarea>
+          <div class="acties">
+            <button type="submit" class="knop hoofd" id="s-wijzig-knop">Pas aan</button>
+            <button type="button" class="knop" id="s-download">Download HTML</button>
+            <button type="button" class="knop" id="s-kopieer">Kopieer HTML</button>
+            <button type="button" class="knop" id="s-groot">Volledig scherm</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <section class="paneel smal" id="p-akkoord" hidden>
     <p class="uitleg">Dit wil het team naar buiten sturen. Pas aan wat moet en keur goed of af. Goedgekeurd betekent: jullie versturen het zelf, met de tekst zoals hij hier staat.</p>
     <div class="kaarten" id="akkoord-lijst"></div>
@@ -283,6 +348,17 @@ code { font-family: var(--mono); font-size: 0.9em; }
   </section>
 </main>
 
+<div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-titel">
+  <div class="voorbeeld-kop" style="margin:0">
+    <p class="label" style="margin:0" id="modal-titel">Voorbeeld</p>
+    <div class="acties">
+      <div class="schakel" role="group" aria-label="Weergave" data-doel="modal-scherm"><button type="button" data-scherm="computer" aria-pressed="true">Computer</button><button type="button" data-scherm="gsm" aria-pressed="false">Gsm</button></div>
+      <button type="button" class="knop" id="modal-sluit">Sluit</button>
+    </div>
+  </div>
+  <div class="scherm" id="modal-scherm"><iframe id="modal-frame" sandbox="allow-scripts" title="Voorbeeld van de website"></iframe></div>
+</div>
+
 <template id="gk-sjabloon">
   <article class="gk">
     <header class="gk-kop">
@@ -298,6 +374,9 @@ code { font-family: var(--mono); font-size: 0.9em; }
       <button class="knop hoofd ja">Goedkeuren</button>
       <button class="knop af nee">Afwijzen</button>
       <button class="knop kopieer">Kopieer</button>
+      <button class="knop bekijk" hidden>Bekijk website</button>
+      <button class="knop download" hidden>Download</button>
+      <button class="knop bewerk" hidden>Laat Amine aanpassen</button>
       <button class="knop terug" hidden>Terug naar wachtlijst</button>
     </footer>
   </article>
@@ -620,6 +699,7 @@ function renderTeam() {
     bezig.add("driss");
     for (const st of S.stappen) if (st.status === "bezig") bezig.add(st.agent);
   }
+  if (site.ctl) bezig.add("amine");
   const ul = $("#leden");
   if (!ul.children.length) {
     for (const l of TEAM) {
@@ -757,6 +837,15 @@ function kaart(g) {
   el.querySelector(".ja").hidden = besloten || !S.magSchrijven;
   el.querySelector(".nee").hidden = besloten || !S.magSchrijven;
   el.querySelector(".terug").hidden = !besloten || !S.magSchrijven;
+  if (g.soort === "website") {
+    inhoud.rows = 10;
+    el.querySelector(".bekijk").hidden = false;
+    el.querySelector(".download").hidden = !S.downloads;
+    el.querySelector(".bewerk").hidden = !S.sample || !S.magSchrijven;
+    el.querySelector(".bekijk").addEventListener("click", () => openVoorbeeld(inhoud.value, g.onderwerp));
+    el.querySelector(".download").addEventListener("click", () => downloadHtml(inhoud.value, g.aan));
+    el.querySelector(".bewerk").addEventListener("click", () => laadInWebsite(g, inhoud.value));
+  }
 
   const beslis = async (status) => {
     for (const b of el.querySelectorAll("button")) b.disabled = true;
@@ -852,6 +941,197 @@ $("#bedrijf-form").addEventListener("submit", async (e) => {
 });
 
 // ---------------------------------------------------------------------------
+// Website maken: Amine bouwt een volledige website via Claude
+// ---------------------------------------------------------------------------
+const site = { html: "", gkId: null, nummer: "", naam: "", ctl: null };
+
+/** Haalt de HTML uit het antwoord, ook als die in een codeblok staat of nog niet af is. */
+function haalHtml(t) {
+  const m = String(t).match(/```(?:html)?[ \t]*\n([\s\S]*?)(?:```|$)/i);
+  let h = m ? m[1] : String(t);
+  const i = h.search(/<!doctype html|<html/i);
+  if (i > 0) h = h.slice(i);
+  return h.trim();
+}
+const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "website";
+
+function sitePrompt(i) {
+  return `Je bent Amine, webbouwer bij Weblity, een webbureau dat websites maakt voor bedrijven in heel Europa. Bouw een volledige, professionele website voor deze klant.
+
+KLANT
+Naam: ${i.naam}
+Wat de zaak doet: ${i.wat}
+Stad of regio: ${i.stad || "[niet opgegeven]"}
+Diensten en prijzen: ${i.diensten || "[niet opgegeven]"}
+Contact: ${i.contact || "[niet opgegeven]"}
+Gewenste stijl: ${i.stijl || "kies zelf een stijl die past bij de sector"}
+Taal van de website: ${i.taal}
+
+EISEN
+- Eén volledig HTML-bestand, beginnend met <!doctype html>, met alle CSS in één style-blok en hooguit een klein stukje inline JavaScript. Geen externe scripts of afbeeldingen: gebruik kleuren, verlopen, vormen en inline SVG. Een lettertype van Google Fonts mag.
+- Responsive en mobiel eerst: perfect op een gsm van 375 px breed en op een groot scherm, met een compact menu op gsm. Nergens zijwaarts scrollen.
+- Snel en toegankelijk (goede contrasten, semantische HTML), met een <title> en een meta description voor Google.
+- Secties: een sterke hero met een duidelijke boodschap en een knop om contact op te nemen, diensten${i.diensten ? " met prijzen" : ""}, over ons, contact en een footer. Voeg alleen een extra sectie toe als die echt bij de sector past (bv. openingsuren, werkwijze, veelgestelde vragen).
+- Telefoonnummers als tel:-link en e-mail als mailto:-link; een WhatsApp-knop (https://wa.me/...) als er een gsm-nummer is. Geen formulier dat niet echt kan verzenden.
+- Gebruik ALLEEN de gegevens hierboven. Verzin geen adressen, nummers, prijzen, klanten of reviews: zet [PLAATSHOUDER] waar iets ontbreekt.
+- Schrijf alle teksten in het ${i.taal}, vlot en overtuigend, zonder overdreven beloftes.${i.credit ? '\n- Zet onderaan in de footer klein: "Website door Weblity".' : ""}
+- Hou de code compact en netjes, liefst onder 500 regels.
+
+Antwoord met ALLEEN de HTML-code, zonder uitleg ervoor of erna.`;
+}
+function wijzigPrompt(html, wijziging, naam) {
+  return `Je bent Amine, webbouwer bij Weblity. Hieronder staat de website die je maakte voor ${naam || "een klant"}. Pas ze aan volgens deze vraag van de eigenaars:
+
+${wijziging}
+
+Regels: behoud alles wat niet moet veranderen, blijf responsive, verzin geen gegevens (gebruik [PLAATSHOUDER]) en geef de VOLLEDIGE nieuwe HTML terug.
+
+HUIDIGE WEBSITE
+\`\`\`html
+${html}
+\`\`\`
+
+Antwoord met ALLEEN de volledige HTML-code, zonder uitleg.`;
+}
+
+function siteBezig(aan) {
+  $("#s-start").disabled = aan; $("#s-wijzig-knop").disabled = aan;
+  $("#s-stop").hidden = !aan;
+  renderTeam();
+}
+
+async function bouwSite(prompt) {
+  if (!S.sample) { toon("Claude is niet beschikbaar in deze weergave. Open de pagina op claude.ai terwijl je bent ingelogd."); return; }
+  toon("");
+  site.ctl = new AbortController();
+  siteBezig(true);
+  $("#s-resultaat").hidden = false;
+  $("#s-noot").hidden = true;
+  $("#s-titel").textContent = `Voorbeeld: ${site.naam}`;
+  $("#s-status").textContent = "Amine denkt na... (dit duurt meestal een halve tot twee minuten)";
+  let vorige = 0;
+  try {
+    const { text, truncated } = await S.sample(prompt, {
+      signal: site.ctl.signal, cache: false,
+      onText: ({ text }) => {
+        $("#s-status").textContent = `Amine bouwt... ${text.length.toLocaleString("nl-BE")} tekens`;
+        if (Date.now() - vorige > 2500) { vorige = Date.now(); $("#s-frame").srcdoc = haalHtml(text); }
+      },
+    });
+    const html = haalHtml(text);
+    if (!/<(body|section|main|div|header)\b/i.test(html)) throw { code: "geen_html" };
+    site.html = html;
+    $("#s-frame").srcdoc = html;
+    if (truncated) { $("#s-noot").textContent = "De website werd te lang en is onderaan afgebroken. Vraag via 'Pas aan' een kortere versie."; $("#s-noot").hidden = false; }
+    await bewaarSite(html);
+  } catch (e) {
+    if (site.html) $("#s-frame").srcdoc = site.html;
+    if (e?.code === "cancelled") $("#s-status").textContent = "Gestopt.";
+    else { $("#s-status").textContent = ""; toon(e?.code === "geen_html" ? "Amine gaf geen bruikbare website terug. Probeer het opnieuw." : foutTekst(e)); }
+  } finally {
+    site.ctl = null;
+    siteBezig(false);
+  }
+}
+
+async function bewaarSite(html) {
+  if (!S.db) return;
+  if (html.length > 200000) { $("#s-status").textContent = "Klaar, maar te groot voor de goedkeuringslijst. Download de HTML."; return; }
+  try {
+    if (site.gkId) {
+      await S.db.doc(`goedkeuringen/${site.gkId}`).update({ inhoud: html, status: "wacht", bijgewerkt: nu() });
+    } else {
+      site.nummer = "W" + (S.goedkeuringen.filter((g) => g.soort === "website").length + 1);
+      const ref = await S.db.collection("goedkeuringen").add({
+        opdrachtId: null, nummer: site.nummer, door: "amine", soort: "website",
+        aan: site.naam, onderwerp: `Website voor ${site.naam}`, inhoud: html,
+        toelichting: "Bekijk de website op computer en gsm. Na jullie akkoord: download de HTML en zet ze online.",
+        status: "wacht", aangemaakt: nu(),
+      });
+      site.gkId = ref.id;
+    }
+    $("#s-status").textContent = `Klaar. Staat in "Wacht op akkoord" als ${site.nummer || "website"}.`;
+  } catch (e) {
+    $("#s-status").textContent = "Klaar, maar bewaren in de lijst lukte niet.";
+    toon(dbFout(e));
+  }
+}
+
+async function downloadHtml(html, naam) {
+  if (!S.downloads) { toon("Downloaden kan niet in deze weergave. Gebruik Kopieer."); return; }
+  try { await S.downloads.save({ filename: `${slug(naam)}.html`, data: html }); }
+  catch (e) {
+    if (e?.code === "declined") return;
+    toon(e?.code === "host_unavailable" ? "Deze app kan geen bestanden bewaren. Open de pagina in een browser of op een computer." : "Downloaden lukte niet. Gebruik Kopieer.");
+  }
+}
+
+function zetScherm(doel, soort) {
+  $(`#${doel}`).classList.toggle("gsm", soort === "gsm");
+  for (const b of document.querySelectorAll(`.schakel[data-doel="${doel}"] button`)) b.setAttribute("aria-pressed", String(b.dataset.scherm === soort));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".schakel button");
+  if (b) zetScherm(b.closest(".schakel").dataset.doel, b.dataset.scherm);
+});
+
+function openVoorbeeld(html, titel) {
+  $("#modal-titel").textContent = titel || "Voorbeeld";
+  $("#modal-frame").srcdoc = html;
+  $("#modal").hidden = false;
+  document.documentElement.style.overflow = "hidden";
+  $("#modal-sluit").focus();
+}
+function sluitVoorbeeld() {
+  $("#modal").hidden = true;
+  $("#modal-frame").srcdoc = "";
+  document.documentElement.style.overflow = "";
+}
+$("#modal-sluit").addEventListener("click", sluitVoorbeeld);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal").hidden) sluitVoorbeeld(); });
+
+function laadInWebsite(g, html) {
+  if (site.ctl) { toon("Amine is nog bezig met een andere website. Wacht even of klik op Stop."); return; }
+  site.html = html; site.gkId = g.id; site.nummer = g.nummer || ""; site.naam = g.aan;
+  $("#s-naam").value = g.aan;
+  $("#s-titel").textContent = `Voorbeeld: ${g.aan}`;
+  $("#s-frame").srcdoc = html;
+  $("#s-resultaat").hidden = false;
+  $("#s-noot").hidden = true;
+  $("#s-status").textContent = "";
+  kiesTab("website");
+  $("#s-wijzig").focus();
+}
+
+$("#site-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = (id) => $(id).value.trim().slice(0, 4000);
+  const info = { naam: v("#s-naam"), wat: v("#s-wat"), stad: v("#s-stad"), diensten: v("#s-diensten"), contact: v("#s-contact"), stijl: v("#s-stijl"), taal: $("#s-taal").value, credit: $("#s-credit").checked };
+  if (!info.naam || !info.wat) { toon("Vul minstens de naam en wat de zaak doet in.", "tip"); return; }
+  site.html = ""; site.gkId = null; site.nummer = ""; site.naam = info.naam;
+  bouwSite(sitePrompt(info));
+});
+$("#s-wijzig-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const wijziging = $("#s-wijzig").value.trim();
+  if (!site.html) { toon("Bouw eerst een website.", "tip"); return; }
+  if (!wijziging) { $("#s-wijzig").focus(); return; }
+  $("#s-wijzig").value = "";
+  bouwSite(wijzigPrompt(site.html, wijziging.slice(0, 4000), site.naam));
+});
+$("#s-stop").addEventListener("click", () => site.ctl?.abort());
+$("#s-download").addEventListener("click", () => site.html && downloadHtml(site.html, site.naam));
+$("#s-groot").addEventListener("click", () => site.html && openVoorbeeld(site.html, `Website voor ${site.naam}`));
+$("#s-kopieer").addEventListener("click", (e) => {
+  const knop = e.currentTarget;
+  if (!site.html) return;
+  navigator.clipboard.writeText(site.html).then(
+    () => { knop.textContent = "Gekopieerd"; setTimeout(() => (knop.textContent = "Kopieer HTML"), 1500); },
+    () => toon("Kopiëren lukte niet. Gebruik Download HTML, of kopieer de code uit de goedkeuringslijst."),
+  );
+});
+
+// ---------------------------------------------------------------------------
 // Opstarten
 // ---------------------------------------------------------------------------
 renderTeam();
@@ -861,8 +1141,11 @@ renderTeam();
     $("#historie").innerHTML = '<li class="leeg">Niet beschikbaar buiten claude.ai.</li>';
     return;
   }
-  const [db, sample, user] = await Promise.all(["db", "sample", "user"].map((n) => claude.use(n).catch(() => null)));
-  S.db = db; S.sample = sample; S.user = user;
+  const [db, sample, user, downloads] = await Promise.all(["db", "sample", "user", "downloads"].map((n) => claude.use(n).catch(() => null)));
+  S.db = db; S.sample = sample; S.user = user; S.downloads = downloads;
+  $("#s-download").hidden = !downloads;
+  if (!sample) { $("#s-start").disabled = true; $("#s-wijzig-knop").disabled = true; $("#s-status").textContent = "Claude is niet beschikbaar in deze weergave."; }
+  renderGoedkeuringen();
   if (user) {
     S.uid = await user.id().catch(() => null);
     const mag = await user.can?.("data.write").catch(() => null);
