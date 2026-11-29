@@ -167,11 +167,43 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .bedrijf textarea { min-height: 380px; font: 14px/1.6 var(--mono); }
 
 @media (max-width: 860px) {
-  .paneel { grid-template-columns: 1fr; }
+  .paneel { grid-template-columns: 1fr; gap: 18px; }
   .team { position: static; order: 2; }
-  .leden { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-  .top { gap: 10px; }
+  .leden { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .top { gap: 8px 12px; padding-block: 10px; }
+  /* Tabbladen op één rij die je kunt vegen, in plaats van over twee regels. */
+  .tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { white-space: nowrap; flex: none; padding: 9px 12px; }
+  /* 16px voorkomt dat iPhones inzoomen zodra je in een tekstvak tikt. */
+  textarea, input[type="text"] { font-size: 16px; }
+  .voorbeelden { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .voorbeelden::-webkit-scrollbar { display: none; }
+  .chip { flex: none; max-width: 78vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 12px; }
 }
+@media (max-width: 480px) {
+  body { font-size: 15px; }
+  main { padding-top: 14px; }
+  .merk { font-size: 17px; }
+  .kaartvlak, .gk { padding: 14px; }
+  .lid { grid-template-columns: 30px minmax(0, 1fr) 9px; padding: 8px; gap: 8px; }
+  .lid .avatar { width: 30px; height: 30px; font-size: 13px; }
+  .lid-rol { font-size: 12px; line-height: 1.3; }
+  .acties .knop { flex: 1 1 auto; padding-block: 11px; }
+  #start-info { flex-basis: 100%; }
+  .stap { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; }
+  .stap .avatar { width: 26px; height: 26px; font-size: 12px; }
+  .live-titel { font-size: 16px; }
+  .historie button { flex-direction: column; gap: 2px; }
+  .h-tekst { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .gk-kop { flex-wrap: wrap; }
+  .gk-kop .gk-meta { flex-basis: calc(100% - 46px); }
+  .uitleg { font-size: 14px; }
+  .tab .lang { display: none; }
+  .tab .kort { display: inline; }
+  .tab { padding: 9px 10px; }
+}
+.tab .kort { display: none; }
 </style>
 
 <header class="top">
@@ -181,9 +213,9 @@ code { font-family: var(--mono); font-size: 0.9em; }
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-werk" data-tab="werk" aria-selected="true">Opdrachten</button>
-    <button class="tab" role="tab" id="tab-akkoord" data-tab="akkoord" aria-selected="false">Wacht op akkoord<span class="teller" id="teller" hidden>0</span></button>
+    <button class="tab" role="tab" id="tab-akkoord" data-tab="akkoord" aria-selected="false"><span class="lang">Wacht op akkoord</span><span class="kort">Akkoord</span><span class="teller" id="teller" hidden>0</span></button>
     <button class="tab" role="tab" id="tab-beslist" data-tab="beslist" aria-selected="false">Beslist</button>
-    <button class="tab" role="tab" id="tab-bedrijf" data-tab="bedrijf" aria-selected="false">Ons bedrijf</button>
+    <button class="tab" role="tab" id="tab-bedrijf" data-tab="bedrijf" aria-selected="false"><span class="lang">Ons bedrijf</span><span class="kort">Bedrijf</span></button>
   </nav>
 </header>
 
