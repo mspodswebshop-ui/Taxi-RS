@@ -69,6 +69,7 @@ button { font: inherit; }
 .tab:hover { background: var(--vlak-2); color: var(--tekst); }
 .tab[aria-selected="true"] { background: var(--vlak); color: var(--tekst); box-shadow: var(--schaduw); }
 .tab .kort { display: none; }
+.installeer { margin-left: auto; padding: 7px 13px; font-size: 14px; }
 .teller { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--saffraan); color: #fff; font-size: 12px; font-weight: 800; text-align: center; }
 
 main { max-width: 1200px; margin: 0 auto; padding-top: 22px; }
@@ -240,6 +241,7 @@ select { font: inherit; color: var(--tekst); background: var(--vlak-2); border: 
     <button class="tab" role="tab" id="tab-beslist" data-tab="beslist" aria-selected="false">Beslist</button>
     <button class="tab" role="tab" id="tab-bedrijf" data-tab="bedrijf" aria-selected="false"><span class="lang">Ons bedrijf</span><span class="kort">Bedrijf</span></button>
   </nav>
+  <button type="button" class="knop installeer" id="installeer" hidden>Installeer als app</button>
 </header>
 
 <div id="melding" class="melding" hidden></div>
@@ -806,6 +808,9 @@ function renderGoedkeuringen() {
   const wacht = S.goedkeuringen.filter((g) => g.status === "wacht");
   const beslist = S.goedkeuringen.filter((g) => g.status !== "wacht");
   $("#teller").textContent = wacht.length; $("#teller").hidden = !wacht.length;
+  // In de geïnstalleerde app: het aantal dat op akkoord wacht op het icoon.
+  const badge = wacht.length ? String(wacht.length) : "";
+  if (S.desktop?.app?.dock && S.badge !== badge) { S.badge = badge; S.desktop.app.dock.setBadge(badge).catch(() => {}); }
   vul($("#akkoord-lijst"), wacht, "Er wacht niets op jullie akkoord.");
   vul($("#beslist-lijst"), beslist, "Nog niets beslist.");
 }
@@ -1132,6 +1137,47 @@ $("#s-kopieer").addEventListener("click", (e) => {
 });
 
 // ---------------------------------------------------------------------------
+// Als app op de computer (via de Claude-desktopapp)
+// ---------------------------------------------------------------------------
+/** Het icoon van de app: de achtpuntige ster op majorelle-blauw. */
+function tekenIcoon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const x = c.getContext("2d");
+  x.fillStyle = "#2747c9";
+  x.beginPath(); x.roundRect(0, 0, 256, 256, 56); x.fill();
+  x.strokeStyle = "#ffffff"; x.lineWidth = 16; x.lineJoin = "round";
+  for (const hoek of [0, Math.PI / 4]) {
+    x.save(); x.translate(128, 128); x.rotate(hoek); x.strokeRect(-62, -62, 124, 124); x.restore();
+  }
+  x.fillStyle = "#f2b84b";
+  x.beginPath(); x.arc(128, 128, 22, 0, Math.PI * 2); x.fill();
+  return c.toDataURL("image/png");
+}
+
+async function startDesktop() {
+  const desktop = await claude.use("desktop").catch(() => null);
+  S.desktop = desktop;
+  if (desktop?.app?.dock) {
+    // We draaien in de geïnstalleerde app.
+    desktop.app.dock.setIcon(tekenIcoon()).catch(() => {});
+    renderGoedkeuringen();
+    return;
+  }
+  const staat = await desktop?.install?.state().catch(() => "unavailable");
+  const knop = $("#installeer");
+  knop.hidden = staat !== "available";
+  knop.onclick = async () => {
+    knop.disabled = true;
+    try {
+      const r = await desktop.install.request();
+      if (r === "installed") knop.hidden = true;
+      else if (r === "failed" || r === "unavailable") toon("Installeren lukte niet. Probeer het via het menu van de pagina: Installeer als app.");
+    } catch { toon("Installeren lukte niet. Probeer het via het menu van de pagina: Installeer als app."); }
+    finally { knop.disabled = false; }
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Opstarten
 // ---------------------------------------------------------------------------
 renderTeam();
@@ -1141,6 +1187,7 @@ renderTeam();
     $("#historie").innerHTML = '<li class="leeg">Niet beschikbaar buiten claude.ai.</li>';
     return;
   }
+  startDesktop();
   const [db, sample, user, downloads] = await Promise.all(["db", "sample", "user", "downloads"].map((n) => claude.use(n).catch(() => null)));
   S.db = db; S.sample = sample; S.user = user; S.downloads = downloads;
   $("#s-download").hidden = !downloads;
