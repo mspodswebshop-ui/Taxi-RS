@@ -1,11 +1,11 @@
 /**
- * Hier gebeurt het werk.
+ * Hier gebeurt het werk. Het team draait op Google Gemini (gratis versie).
  *
  * Een opdracht gaat altijd eerst naar Driss, de voorzitter. Driss heeft één
  * functie: `geef_opdracht`. Daarmee zet hij een specialist aan het werk. Elke
- * specialist is een eigen Claude-gesprek met een eigen rol en eigen functies.
+ * specialist is een eigen gesprek met Gemini, met een eigen rol en functies.
  *
- * De specialisten hebben ook één functie die iets "doet": `ter_goedkeuring`.
+ * De specialisten hebben één functie die iets "doet": `ter_goedkeuring`.
  * Die verstuurt niets. Hij zet het stuk alleen in de goedkeuringslijst. Er
  * bestaat in deze app geen functie die iets naar buiten stuurt, dus het team
  * kan ook niets naar buiten sturen. Dat staat niet alleen in de instructies:
@@ -15,8 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Anthropic from "@anthropic-ai/sdk";
-import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { ApiError, GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 
 import { GOUDEN_REGEL, MODEL, SPECIALISTEN, VOORZITTER, lid } from "./team.js";
@@ -25,24 +24,21 @@ import { opdrachten, zetKlaar } from "./store.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const BEDRIJF_BESTAND = path.resolve(here, "..", "bedrijf.md");
 
-export const client = new Anthropic();
-export const heeftSleutel = () =>
-  Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+const sleutel = () => process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+export const heeftSleutel = () => Boolean(sleutel());
 
-// Weigert het model een verzoek, dan laat de API het automatisch door een
-// ander model afmaken, in dezelfde aanroep. "default" kiest dat model zelf.
-const FALLBACK_BETA = "server-side-fallback-2026-07-01";
-
-// Prijzen in dollar per miljoen tokens (Claude Opus 5.5), voor de schatting
-// in de app. Controleer de actuele tarieven op https://claude.com/pricing.
-const PRIJS = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5, perZoekopdracht: 0.01 };
-
-const WEB_ZOEKEN = {
-  type: "web_search_20260209",
-  name: "web_search",
-  max_uses: 8,
-  user_location: { type: "approximate", country: "BE", timezone: "Europe/Brussels" },
-};
+let _ai = null;
+function ai() {
+  _ai ??= new GoogleGenAI({
+    apiKey: sleutel(),
+    httpOptions: {
+      apiVersion: "v1beta",
+      // Alleen om te testen tegen een nagebootste API; normaal leeg.
+      ...(process.env.GEMINI_BASE_URL ? { baseUrl: process.env.GEMINI_BASE_URL } : {}),
+    },
+  });
+  return _ai;
+}
 
 const SOORTEN = ["email", "bericht", "social_post", "video", "website", "chatbot", "offerte", "factuur", "ander"];
 
@@ -55,96 +51,192 @@ function bedrijfsprofiel() {
   }
 }
 
-function systeem(tekst) {
-  // Het systeemprompt verandert zelden: cachen scheelt kosten bij elke beurt.
-  return [{ type: "text", text: tekst, cache_control: { type: "ephemeral" } }];
+// --- Omgaan met de limieten van de gratis versie ----------------------------
+// De gratis versie laat maar een beperkt aantal aanvragen per minuut toe. We
+// sturen er daarom nooit meer dan twee tegelijk, en bij "te veel" wachten we
+// even en proberen opnieuw, in plaats van de opdracht te laten mislukken.
+
+const MAX_TEGELIJK = 2;
+let bezig = 0;
+const wachtrij = [];
+
+async function metPlaats(fn) {
+  if (bezig >= MAX_TEGELIJK) await new Promise((r) => wachtrij.push(r));
+  bezig++;
+  try {
+    return await fn();
+  } finally {
+    bezig--;
+    wachtrij.shift()?.();
+  }
 }
 
-function basisParams(teamlid, systeemTekst, tools, eersteBericht, maxBeurten) {
-  return {
-    model: teamlid.model || MODEL,
-    max_tokens: 16000,
-    system: systeem(systeemTekst),
-    tools,
-    messages: [{ role: "user", content: eersteBericht }],
-    output_config: { effort: teamlid.effort || "medium" },
-    betas: [FALLBACK_BETA],
-    fallbacks: "default",
-    max_iterations: maxBeurten,
-    // Stuur elke beurt de volledige geschiedenis mee; geen extra beta nodig.
-    thread: false,
-  };
+function slaap(ms, signal) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => { clearTimeout(t); reject(signal.reason); }, { once: true });
+  });
 }
 
-/** Telt het verbruik op over alle aanroepen van een opdracht. */
-function nieuwVerbruik() {
-  return { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, zoekopdrachten: 0 };
+/** Hoe lang Google vraagt om te wachten, uit de foutmelding (bv. "retryDelay": "23s"). */
+function wachttijd(err, poging) {
+  const m = String(err?.message ?? "").match(/retry(?:Delay)?"?\s*[:=]?\s*"?(\d+(?:\.\d+)?)s/i);
+  const seconden = m ? Number(m[1]) + 1 : Math.min(60, 5 * 2 ** poging);
+  return seconden * 1000;
 }
 
-function telOp(verbruik, usage) {
-  if (!usage) return;
-  verbruik.input += usage.input_tokens ?? 0;
-  verbruik.output += usage.output_tokens ?? 0;
-  verbruik.cacheRead += usage.cache_read_input_tokens ?? 0;
-  verbruik.cacheWrite += usage.cache_creation_input_tokens ?? 0;
-  verbruik.zoekopdrachten += usage.server_tool_use?.web_search_requests ?? 0;
-}
-
-export function kostprijs(v) {
-  const dollar =
-    (v.input * PRIJS.input +
-      v.output * PRIJS.output +
-      v.cacheRead * PRIJS.cacheRead +
-      v.cacheWrite * PRIJS.cacheWrite) /
-      1_000_000 +
-    v.zoekopdrachten * PRIJS.perZoekopdracht;
-  return Math.round(dollar * 1000) / 1000;
-}
-
-const tekstUit = (bericht) =>
-  (bericht?.content ?? [])
-    .filter((b) => b.type === "text")
-    .map((b) => b.text)
-    .join("\n")
-    .trim();
-
-/** Zet wat er in één beurt gebeurde om in gebeurtenissen voor het scherm. */
-function meldBeurt(teamlid, bericht, ctx) {
-  telOp(ctx.verbruik, bericht.usage);
-  // Het eindrapport van Driss verschijnt apart onderaan; niet dubbel tonen.
-  const isEindrapport = teamlid.id === VOORZITTER.id && bericht.stop_reason === "end_turn";
-  for (const blok of bericht.content) {
-    if (blok.type === "text" && blok.text.trim() && !isEindrapport) {
-      ctx.meld({ type: "tekst", agent: teamlid.id, tekst: blok.text });
-    } else if (blok.type === "server_tool_use" && blok.name === "web_search") {
-      ctx.meld({ type: "zoekt", agent: teamlid.id, zoekterm: blok.input?.query ?? "" });
-    } else if (blok.type === "fallback") {
+async function vraagGemini(params, teamlid, ctx) {
+  for (let poging = 0; ; poging++) {
+    try {
+      const res = await metPlaats(() =>
+        ai().models.generateContent({ ...params, config: { ...params.config, abortSignal: ctx.signal } }),
+      );
+      ctx.verbruik.aanvragen++;
+      ctx.verbruik.tokens += res.usageMetadata?.totalTokenCount ?? 0;
+      return res;
+    } catch (err) {
+      if (ctx.signal?.aborted) throw err;
+      const tijdelijk = err instanceof ApiError && (err.status === 429 || err.status === 503 || err.status === 500);
+      if (!tijdelijk || poging >= 6) throw err;
+      const ms = wachttijd(err, poging);
       ctx.meld({
         type: "info",
         agent: teamlid.id,
-        tekst: `Overgeschakeld van ${blok.from?.model} naar ${blok.to?.model}.`,
+        tekst:
+          err.status === 429
+            ? `Limiet van de gratis versie bereikt. Even ${Math.round(ms / 1000)} seconden wachten...`
+            : `Gemini heeft het druk. Opnieuw proberen over ${Math.round(ms / 1000)} seconden...`,
       });
+      await slaap(ms, ctx.signal);
     }
   }
 }
 
-/** Controleert hoe de laatste beurt eindigde en geeft een uitlegbare fout als het misliep. */
-function controleerEinde(teamlid, bericht) {
-  if (!bericht) throw new Error(`${teamlid.naam} gaf geen antwoord.`);
-  if (bericht.stop_reason === "refusal") {
-    const cat = bericht.stop_details?.category;
+// --- Het werk van één teamlid -----------------------------------------------
+
+const tekstUit = (content) =>
+  (content?.parts ?? [])
+    .filter((p) => typeof p.text === "string" && !p.thought)
+    .map((p) => p.text)
+    .join("")
+    .trim();
+
+/** Controleert of Gemini een bruikbaar antwoord gaf, en zo niet waarom. */
+function controleer(res, teamlid) {
+  const blok = res.promptFeedback?.blockReason;
+  if (blok) throw new Error(`Gemini weigerde de opdracht voor ${teamlid.naam} (reden: ${blok}).`);
+  const kandidaat = res.candidates?.[0];
+  const reden = kandidaat?.finishReason;
+  if (!kandidaat?.content?.parts?.length) {
     throw new Error(
-      `${teamlid.naam} mocht deze opdracht niet uitvoeren van de veiligheidscontrole` +
-        (cat ? ` (categorie: ${cat})` : "") +
-        ".",
+      `${teamlid.naam} kreeg geen antwoord van Gemini` + (reden ? ` (reden: ${reden})` : "") + ".",
     );
   }
-  if (bericht.stop_reason === "max_tokens") {
-    throw new Error(`Het antwoord van ${teamlid.naam} werd te lang en is afgebroken.`);
+  if (reden === "MAX_TOKENS") throw new Error(`Het antwoord van ${teamlid.naam} werd te lang en is afgebroken.`);
+  if (reden && !["STOP", "FINISH_REASON_UNSPECIFIED"].includes(reden)) {
+    throw new Error(`Gemini stopte het werk van ${teamlid.naam} (reden: ${reden}).`);
   }
-  if (bericht.stop_reason === "pause_turn" || bericht.stop_reason === "tool_use") {
-    throw new Error(`${teamlid.naam} had het maximum aantal stappen bereikt voor hij klaar was.`);
+  return kandidaat.content;
+}
+
+/**
+ * De werklus van één teamlid: vraag Gemini om een antwoord, voer de functies
+ * uit die het model wil gebruiken, geef de resultaten terug, en herhaal tot
+ * het model klaar is. Geeft het laatste antwoord terug.
+ *
+ * `functies` is een object: naam -> { omschrijving, schema (zod), uitvoeren }.
+ */
+async function werkLus({ teamlid, systeem, functies, eersteBericht, maxBeurten, ctx, toonEind = true }) {
+  const declaraties = Object.entries(functies).map(([naam, f]) => {
+    // Gemini kent het veld "$schema" niet; de rest van het schema wel.
+    const { $schema, ...schema } = z.toJSONSchema(f.schema);
+    return { name: naam, description: f.omschrijving, parametersJsonSchema: schema };
+  });
+
+  const contents = [{ role: "user", parts: [{ text: eersteBericht }] }];
+
+  for (let beurt = 0; beurt < maxBeurten; beurt++) {
+    const res = await vraagGemini(
+      {
+        model: teamlid.model || MODEL,
+        contents,
+        config: { systemInstruction: systeem, tools: [{ functionDeclarations: declaraties }] },
+      },
+      teamlid,
+      ctx,
+    );
+    const content = controleer(res, teamlid);
+    // Het antwoord gaat ongewijzigd terug in de geschiedenis: daarin zitten
+    // ook de "thought signatures" die Gemini bij de volgende beurt nodig heeft.
+    contents.push({ role: "model", parts: content.parts });
+
+    const tekst = tekstUit(content);
+    const oproepen = content.parts.filter((p) => p.functionCall).map((p) => p.functionCall);
+
+    if (tekst && (oproepen.length > 0 || toonEind)) {
+      ctx.meld({ type: "tekst", agent: teamlid.id, tekst });
+    }
+    if (oproepen.length === 0) return tekst;
+
+    const antwoorden = await Promise.all(
+      oproepen.map(async (oproep) => {
+        const f = functies[oproep.name];
+        let resultaat;
+        if (!f) {
+          resultaat = { error: `Onbekende functie ${oproep.name}.` };
+        } else {
+          const invoer = f.schema.safeParse(oproep.args ?? {});
+          if (!invoer.success) {
+            resultaat = { error: `Ongeldige invoer: ${invoer.error.message}` };
+          } else {
+            try {
+              resultaat = { output: await f.uitvoeren(invoer.data) };
+            } catch (err) {
+              if (ctx.signal?.aborted) throw err;
+              resultaat = { error: err.message };
+            }
+          }
+        }
+        return { functionResponse: { id: oproep.id, name: oproep.name, response: resultaat } };
+      }),
+    );
+    contents.push({ role: "user", parts: antwoorden });
   }
+  throw new Error(`${teamlid.naam} had het maximum aantal stappen bereikt voor hij klaar was.`);
+}
+
+// --- Zoeken op het web ------------------------------------------------------
+// Een aparte, korte vraag aan Gemini met Google Zoeken aan. Zo kan het zoeken
+// naast de eigen functies gebruikt worden.
+
+async function zoekOpWeb(zoekvraag, teamlid, ctx) {
+  ctx.meld({ type: "zoekt", agent: teamlid.id, zoekterm: zoekvraag });
+  const res = await vraagGemini(
+    {
+      model: teamlid.model || MODEL,
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text:
+                `Zoek dit op met Google en geef een feitelijk, beknopt overzicht. ` +
+                `Vermeld bij elk bedrijf of feit de website of bron. Verzin niets.\n\n${zoekvraag}`,
+            },
+          ],
+        },
+      ],
+      config: { tools: [{ googleSearch: {} }] },
+    },
+    teamlid,
+    ctx,
+  );
+  const content = controleer(res, teamlid);
+  const bronnen = (res.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [])
+    .map((c) => c.web)
+    .filter((w) => w?.uri)
+    .map((w) => `- ${w.title || w.uri}: ${w.uri}`);
+  return `${tekstUit(content)}${bronnen.length ? `\n\nBronnen:\n${bronnen.join("\n")}` : ""}`;
 }
 
 // --- Specialisten -----------------------------------------------------------
@@ -164,7 +256,9 @@ HOE JE WERKT
 - Doe de opdracht zo volledig mogelijk in één keer. Je kunt geen vragen terugstellen tijdens het
   werk: ontbreekt er informatie, maak dan een redelijke aanname en zeg welke, of zet een
   [PLAATSHOUDER].
-- Verzin geen feiten, cijfers, klanten of contactgegevens.
+- Verzin geen feiten, cijfers, klanten of contactgegevens.${
+    teamlid.zoeken ? "\n- Gebruik zoek_op_web om feiten, bedrijven en contactgegevens op te zoeken." : ""
+  }
 - Je eindantwoord is je rapport aan ${VOORZITTER.naam}: wat je gedaan hebt, het resultaat, wat er
   klaarstaat ter goedkeuring, en wat er nog ontbreekt. Geen inleiding, geen herhaling.
 
@@ -177,49 +271,55 @@ async function laatWerken(specialistId, opdracht, ctx) {
   ctx.meld({ type: "start", agent: teamlid.id, opdracht });
 
   const klaargezet = [];
-  const terGoedkeuring = betaZodTool({
-    name: "ter_goedkeuring",
-    description:
-      "Zet iets klaar dat naar buiten zou gaan (een e-mail, bericht, post, video, website, " +
-      "offerte, ...) zodat de eigenaars het kunnen goedkeuren of afwijzen. Dit verstuurt NIETS. " +
-      "Gebruik dit voor elk afzonderlijk stuk: tien e-mails zijn tien keer ter_goedkeuring.",
-    inputSchema: z.object({
-      soort: z.enum(SOORTEN).describe("Wat voor stuk dit is."),
-      aan: z
-        .string()
-        .describe("Naar wie of waar het zou gaan: e-mailadres, bedrijfsnaam, platform (bv. Instagram), domein."),
-      onderwerp: z.string().describe("Korte titel of onderwerpregel."),
-      inhoud: z.string().describe("De volledige tekst of code, precies zoals hij naar buiten zou gaan."),
-      toelichting: z
-        .string()
-        .optional()
-        .describe("Waarom dit, en wat de eigenaars moeten nakijken voor ze akkoord geven."),
-    }),
-    run: async (input) => {
-      const item = zetKlaar({ ...input, opdrachtId: ctx.opdrachtId, door: teamlid.id });
-      klaargezet.push(item);
-      ctx.meld({ type: "goedkeuring", item });
-      return `Klaargezet ter goedkeuring met nummer ${item.id}. Er is niets verstuurd: de eigenaars beslissen.`;
+  const functies = {
+    ter_goedkeuring: {
+      omschrijving:
+        "Zet iets klaar dat naar buiten zou gaan (een e-mail, bericht, post, video, website, " +
+        "offerte, ...) zodat de eigenaars het kunnen goedkeuren of afwijzen. Dit verstuurt NIETS. " +
+        "Gebruik dit voor elk afzonderlijk stuk: tien e-mails zijn tien keer ter_goedkeuring.",
+      schema: z.object({
+        soort: z.enum(SOORTEN).describe("Wat voor stuk dit is."),
+        aan: z
+          .string()
+          .describe("Naar wie of waar het zou gaan: e-mailadres, bedrijfsnaam, platform (bv. Instagram), domein."),
+        onderwerp: z.string().describe("Korte titel of onderwerpregel."),
+        inhoud: z.string().describe("De volledige tekst of code, precies zoals hij naar buiten zou gaan."),
+        toelichting: z
+          .string()
+          .optional()
+          .describe("Waarom dit, en wat de eigenaars moeten nakijken voor ze akkoord geven."),
+      }),
+      uitvoeren: async (invoer) => {
+        const item = zetKlaar({ ...invoer, opdrachtId: ctx.opdrachtId, door: teamlid.id });
+        klaargezet.push(item);
+        ctx.meld({ type: "goedkeuring", item });
+        return `Klaargezet ter goedkeuring met nummer ${item.id}. Er is niets verstuurd: de eigenaars beslissen.`;
+      },
     },
-  });
+  };
 
-  const tools = [terGoedkeuring];
-  if (teamlid.zoeken) tools.push(WEB_ZOEKEN);
-
-  const runner = client.beta.messages.toolRunner(
-    basisParams(teamlid, specialistSysteem(teamlid), tools, opdracht, 15),
-    { signal: ctx.signal },
-  );
-
-  let laatste;
-  for await (const bericht of runner) {
-    laatste = bericht;
-    meldBeurt(teamlid, bericht, ctx);
+  if (teamlid.zoeken) {
+    functies.zoek_op_web = {
+      omschrijving:
+        "Zoek iets op met Google. Geeft een overzicht met bronnen terug. " +
+        "Stel een concrete zoekvraag, bv. 'kapsalons in Antwerpen centrum met website en e-mailadres'.",
+      schema: z.object({ zoekvraag: z.string().describe("Wat je wilt opzoeken.") }),
+      uitvoeren: ({ zoekvraag }) => zoekOpWeb(zoekvraag, teamlid, ctx),
+    };
   }
-  controleerEinde(teamlid, laatste);
+
+  const rapport =
+    (await werkLus({
+      teamlid,
+      systeem: specialistSysteem(teamlid),
+      functies,
+      eersteBericht: opdracht,
+      maxBeurten: 15,
+      ctx,
+    })) || "(geen rapport)";
+
   ctx.meld({ type: "klaar", agent: teamlid.id });
 
-  const rapport = tekstUit(laatste) || "(geen rapport)";
   const lijst = klaargezet.length
     ? `\n\nKlaargezet ter goedkeuring:\n${klaargezet
         .map((i) => `- [${i.id}] ${i.soort} aan ${i.aan}: ${i.onderwerp}`)
@@ -248,7 +348,7 @@ HOE JE WERKT
   Heeft iemand het werk van een ander nodig (bv. Salma schrijft berichten voor de bedrijven die
   Youssef vond), wacht dan op het eerste rapport en geef het resultaat mee in de volgende opdracht.
 - Controleer de rapporten. Is iets onvolledig of fout, geef dan een gerichte vervolgopdracht.
-  Hou het efficiënt: elke opdracht kost geld.
+  Hou het efficiënt: het team draait op een gratis versie met een beperkt aantal aanvragen.
 
 ${GOUDEN_REGEL.trim()}
 
@@ -271,7 +371,7 @@ function recentWerk(huidigId) {
   const regels = vorige
     .map((o) => `- (${o.gestart.slice(0, 10)}) "${o.tekst.slice(0, 200)}"\n  ${o.samenvatting.slice(0, 600).replace(/\n+/g, " ")}`)
     .join("\n");
-  return `<recent_werk>\nTer info, de laatste opdrachten van het team:\n${regels}\n</recent_werk>\n\n`;
+  return `Ter info, de laatste opdrachten van het team:\n${regels}\n\n`;
 }
 
 /**
@@ -280,66 +380,58 @@ function recentWerk(huidigId) {
  * live kan meekijken. Geeft het eindrapport van Driss en het verbruik terug.
  */
 export async function voerUit({ opdrachtId, tekst, meld, signal }) {
-  const ctx = { opdrachtId, meld, signal, verbruik: nieuwVerbruik() };
+  const ctx = { opdrachtId, meld, signal, verbruik: { aanvragen: 0, tokens: 0 } };
 
-  const geefOpdracht = betaZodTool({
-    name: "geef_opdracht",
-    description:
-      "Zet een specialist van het team aan het werk en wacht op zijn of haar rapport. " +
-      "Geef een volledige, op zichzelf staande opdracht: de specialist weet verder niets.",
-    inputSchema: z.object({
-      aan: z.enum(SPECIALISTEN.map((s) => s.id)).describe("Welke specialist."),
-      opdracht: z.string().describe("De volledige opdracht met alle context die nodig is."),
-    }),
-    run: async ({ aan, opdracht }) => {
-      try {
-        return await laatWerken(aan, opdracht, ctx);
-      } catch (err) {
-        if (signal?.aborted) throw err;
-        const melding = err instanceof Anthropic.APIError ? `API-fout: ${err.message}` : err.message;
-        ctx.meld({ type: "fout_lid", agent: aan, tekst: melding });
-        return `Het werk van ${lid(aan).naam} is mislukt: ${melding}`;
-      }
+  const functies = {
+    geef_opdracht: {
+      omschrijving:
+        "Zet een specialist van het team aan het werk en wacht op zijn of haar rapport. " +
+        "Geef een volledige, op zichzelf staande opdracht: de specialist weet verder niets.",
+      schema: z.object({
+        aan: z.enum(SPECIALISTEN.map((s) => s.id)).describe("Welke specialist."),
+        opdracht: z.string().describe("De volledige opdracht met alle context die nodig is."),
+      }),
+      uitvoeren: async ({ aan, opdracht }) => {
+        try {
+          return await laatWerken(aan, opdracht, ctx);
+        } catch (err) {
+          if (signal?.aborted) throw err;
+          const melding = beschrijfFout(err);
+          ctx.meld({ type: "fout_lid", agent: aan, tekst: melding });
+          return `Het werk van ${lid(aan).naam} is mislukt: ${melding}`;
+        }
+      },
     },
-  });
+  };
 
   meld({ type: "start", agent: VOORZITTER.id, opdracht: tekst });
 
-  const runner = client.beta.messages.toolRunner(
-    basisParams(
-      VOORZITTER,
-      voorzitterSysteem(),
-      [geefOpdracht],
-      `${recentWerk(opdrachtId)}Opdracht van de eigenaars:\n${tekst}`,
-      12,
-    ),
-    { signal },
-  );
-
-  let laatste;
-  for await (const bericht of runner) {
-    laatste = bericht;
-    meldBeurt(VOORZITTER, bericht, ctx);
-  }
-  controleerEinde(VOORZITTER, laatste);
+  const rapport = await werkLus({
+    teamlid: VOORZITTER,
+    systeem: voorzitterSysteem(),
+    functies,
+    eersteBericht: `${recentWerk(opdrachtId)}Opdracht van de eigenaars:\n${tekst}`,
+    maxBeurten: 12,
+    ctx,
+    // Het eindrapport van Driss verschijnt apart onderaan; niet dubbel tonen.
+    toonEind: false,
+  });
   meld({ type: "klaar", agent: VOORZITTER.id });
 
-  return {
-    rapport: tekstUit(laatste),
-    verbruik: { ...ctx.verbruik, dollar: kostprijs(ctx.verbruik) },
-  };
+  return { rapport, verbruik: ctx.verbruik };
 }
 
 /** Zet een fout om in een begrijpelijke melding. */
 export function beschrijfFout(err) {
-  if (err instanceof Anthropic.AuthenticationError)
-    return "De API-sleutel is ongeldig of ontbreekt. Controleer ANTHROPIC_API_KEY.";
-  if (err instanceof Anthropic.PermissionDeniedError) return "Deze sleutel mag dit model niet gebruiken.";
-  if (err instanceof Anthropic.NotFoundError) return "Dit model is niet beschikbaar voor jouw account.";
-  if (err instanceof Anthropic.RateLimitError) return "Te veel verzoeken naar de API. Wacht even en probeer opnieuw.";
-  if (err instanceof Anthropic.BadRequestError) return `Ongeldig verzoek: ${err.message}`;
-  if (err instanceof Anthropic.InternalServerError) return "De API heeft het even te druk. Probeer zo opnieuw.";
-  if (err instanceof Anthropic.APIConnectionError) return "Geen verbinding met de API.";
-  if (err instanceof Anthropic.APIError) return `API-fout: ${err.message}`;
+  if (err instanceof ApiError) {
+    if (err.status === 400 && /api key/i.test(err.message))
+      return "De Gemini-sleutel is ongeldig. Controleer GEMINI_API_KEY.";
+    if (err.status === 401 || err.status === 403)
+      return "De Gemini-sleutel is ongeldig of heeft geen toegang. Controleer GEMINI_API_KEY.";
+    if (err.status === 404) return `Het model ${MODEL} bestaat niet (meer). Zet een ander model in GEMINI_MODEL.`;
+    if (err.status === 429) return "De dagelijkse limiet van de gratis versie is bereikt. Probeer het later of morgen opnieuw.";
+    if (err.status >= 500) return "Gemini heeft het even te druk. Probeer het zo opnieuw.";
+    return `Fout van Gemini: ${err.message}`;
+  }
   return err?.message || "Onbekende fout.";
 }

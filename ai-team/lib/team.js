@@ -9,8 +9,11 @@
  * versturen, publiceren of betalen. Daar bestaat in deze app geen functie voor.
  */
 
-// Het model dat het hele team gebruikt. Per teamlid kun je `model` overschrijven.
-export const MODEL = "claude-opus-5-5";
+// Het model dat het hele team gebruikt: Google Gemini, gratis versie.
+// "gemini-flash-latest" wijst altijd naar de nieuwste Flash-versie, die in de
+// gratis versie zit. Een ander model kies je met GEMINI_MODEL, of per teamlid
+// met `model`.
+export const MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
 
 /** De voorzitter: krijgt elke opdracht als eerste en verdeelt het werk. */
 export const VOORZITTER = {
@@ -19,7 +22,6 @@ export const VOORZITTER = {
   rol: "Voorzitter",
   kleur: "#b4532a",
   omschrijving: "Krijgt elke opdracht als eerste, verdeelt het werk en bewaakt het geheel.",
-  effort: "high",
 };
 
 /** De specialisten. Driss geeft hen opdrachten. */
@@ -31,10 +33,9 @@ export const SPECIALISTEN = [
     kleur: "#1f7a5a",
     omschrijving: "Zoekt elke dag nieuwe bedrijven die we kunnen contacteren en schrijft de eerste berichten.",
     zoeken: true,
-    effort: "medium",
     werkwijze: `
 Je zoekt bedrijven die baat hebben bij onze diensten, en schrijft persoonlijke eerste berichten.
-- Gebruik web_search om echte, bestaande bedrijven te vinden. Verzin nooit bedrijven, namen,
+- Gebruik zoek_op_web om echte, bestaande bedrijven te vinden. Verzin nooit bedrijven, namen,
   e-mailadressen of telefoonnummers. Vind je geen contactgegevens, zeg dat dan.
 - Geef per bedrijf: naam, website, sector, gemeente, waarom het een goede kandidaat is, en waar
   je de contactgegevens vond.
@@ -48,7 +49,6 @@ Je zoekt bedrijven die baat hebben bij onze diensten, en schrijft persoonlijke e
     kleur: "#a23b72",
     omschrijving: "Schrijft de scripts van onze video's, maakt het montageplan en de posts.",
     zoeken: false,
-    effort: "medium",
     werkwijze: `
 Je maakt onze marketing en social media.
 - Video's: schrijf een script met een sterke hook in de eerste 2 seconden, de gesproken tekst,
@@ -64,7 +64,6 @@ Je maakt onze marketing en social media.
     kleur: "#2c5aa0",
     omschrijving: "Helpt bij de boekhouding, rekent prijzen en analyseert hoe onze posts het doen.",
     zoeken: false,
-    effort: "high",
     werkwijze: `
 Je helpt met strategie, cijfers en boekhouding.
 - Werk met de cijfers die je krijgt. Ontbreken er cijfers, vraag er dan om in je antwoord en
@@ -82,7 +81,6 @@ Je helpt met strategie, cijfers en boekhouding.
     kleur: "#6b4fbb",
     omschrijving: "Bouwt de websites en chatbots voor onze klanten.",
     zoeken: false,
-    effort: "high",
     werkwijze: `
 Je bouwt websites en chatbots voor onze klanten.
 - Lever werkende code in codeblokken: bij een website één volledig HTML-bestand met CSS erin,
@@ -99,7 +97,6 @@ Je bouwt websites en chatbots voor onze klanten.
     kleur: "#8a6d00",
     omschrijving: "Zoekt uit wat een klant vraagt en helpt hem zo snel mogelijk verder.",
     zoeken: true,
-    effort: "medium",
     werkwijze: `
 Je doet support en onderhoud voor onze klanten.
 - Zoek eerst uit wat de klant eigenlijk vraagt. Vat het probleem samen in één zin.

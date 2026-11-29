@@ -20,7 +20,6 @@ const STATUS_LABEL = {
 
 let leden = new Map();
 let huidige = null; // { id, bron: EventSource }
-let kosten = null;
 
 // --- Hulpjes ----------------------------------------------------------------
 
@@ -120,7 +119,7 @@ async function laadTeam() {
     li.append(tekst, status);
     ul.append(li);
   }
-  if (!heeftSleutel) toonMelding("Er is nog geen API-sleutel ingesteld. Zet ANTHROPIC_API_KEY in .env en herstart de server.");
+  if (!heeftSleutel) toonMelding("Er is nog geen Gemini-sleutel ingesteld. Maak er gratis een op aistudio.google.com en zet hem als GEMINI_API_KEY in de instellingen.");
 }
 
 function zetBezig(id, bezig) {
@@ -241,8 +240,7 @@ function verwerk(g) {
       const r = $("#rapport");
       r.innerHTML = `<h2>Rapport van Driss</h2>${markdown(g.rapport || "(geen rapport)")}`;
       r.hidden = false;
-      kosten = g.verbruik;
-      $("#live-kosten").textContent = `Geschatte kost: $${g.verbruik.dollar.toFixed(2)}`;
+      $("#live-kosten").textContent = `${g.verbruik.aanvragen} aanvragen aan Gemini (gratis versie)`;
       $("#live-status").textContent = "Klaar";
       break;
     }
@@ -263,7 +261,6 @@ function verwerk(g) {
 function volg(id) {
   huidige?.bron.close();
   allesRust();
-  kosten = null;
   $("#feed").innerHTML = "";
   $("#rapport").hidden = true;
   $("#live-kosten").textContent = "";

@@ -70,7 +70,7 @@ services:
     startCommand: npm start
     healthCheckPath: /gezond
     envVars:
-      - key: ANTHROPIC_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
       # Verplicht online: anders kan iedereen met het adres opdrachten geven.
       - key: TEAM_WACHTWOORD

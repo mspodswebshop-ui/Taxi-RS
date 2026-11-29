@@ -117,7 +117,7 @@ app.get("/api/opdrachten", (_req, res) => {
 app.post("/api/opdrachten", (req, res) => {
   if (!heeftSleutel()) {
     return res.status(400).json({
-      error: "Er is geen API-sleutel ingesteld. Zet ANTHROPIC_API_KEY in .env en herstart de server.",
+      error: "Er is geen Gemini-sleutel ingesteld. Zet GEMINI_API_KEY in de instellingen en herstart de server.",
     });
   }
   const tekst = typeof req.body?.tekst === "string" ? req.body.tekst.trim() : "";
@@ -186,6 +186,6 @@ ruimOnderbrokenOp();
 
 app.listen(PORT, () => {
   console.log(`AI-team draait op http://localhost:${PORT}`);
-  if (!heeftSleutel()) console.warn("Let op: ANTHROPIC_API_KEY ontbreekt. Zet hem in .env.");
+  if (!heeftSleutel()) console.warn("Let op: GEMINI_API_KEY ontbreekt. Maak er gratis een op aistudio.google.com.");
   if (!WACHTWOORD) console.warn("Let op: TEAM_WACHTWOORD is niet ingesteld. Zet er een voor je de app online zet.");
 });
