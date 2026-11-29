@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ons AI-team</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="merk">
+      <span class="logo" aria-hidden="true">◆</span>
+      <span>Ons AI-team</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab actief" data-tab="werk" role="tab">Opdrachten</button>
+      <button class="tab" data-tab="akkoord" role="tab">Wacht op akkoord <span class="teller" id="teller" hidden>0</span></button>
+      <button class="tab" data-tab="beslist" role="tab">Beslist</button>
+    </nav>
+  </header>
+
+  <div id="melding" class="melding" hidden></div>
+
+  <main>
+    <!-- Opdrachten -->
+    <section class="paneel" id="tab-werk">
+      <aside class="team">
+        <h2>Het team</h2>
+        <ul id="leden" class="leden"></ul>
+        <p class="regel">Niets gaat naar buiten zonder jullie akkoord. Het team zet alles klaar; jullie beslissen.</p>
+      </aside>
+
+      <div class="werk">
+        <form id="opdracht-form" class="opdracht">
+          <label for="opdracht">Wat moet het team doen? <span class="zacht">Driss verdeelt het werk.</span></label>
+          <textarea id="opdracht" rows="3" placeholder="Bv. Zoek 5 kapsalons in Antwerpen zonder goede website en schrijf voor elk een eerste bericht."></textarea>
+          <div class="voorbeelden" id="voorbeelden"></div>
+          <div class="acties">
+            <button type="submit" class="knop hoofd" id="start">Geef aan Driss</button>
+            <button type="button" class="knop" id="stop" hidden>Stop</button>
+          </div>
+        </form>
+
+        <div id="live" class="live" hidden>
+          <div class="live-kop">
+            <div>
+              <div class="zacht" id="live-status">Bezig</div>
+              <div class="live-titel" id="live-titel"></div>
+            </div>
+            <div class="zacht" id="live-kosten"></div>
+          </div>
+          <ol id="feed" class="feed"></ol>
+          <div id="rapport" class="rapport" hidden></div>
+        </div>
+
+        <div class="geschiedenis">
+          <h2>Eerdere opdrachten</h2>
+          <ul id="historie" class="historie"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wacht op akkoord -->
+    <section class="paneel enkel" id="tab-akkoord" hidden>
+      <p class="uitleg">Dit wil het team naar buiten sturen. Pas aan wat moet, en keur goed of af. Goedgekeurd betekent: jullie versturen het zelf, met de tekst zoals hij hier staat.</p>
+      <div id="akkoord-lijst" class="kaarten"></div>
+    </section>
+
+    <!-- Beslist -->
+    <section class="paneel enkel" id="tab-beslist" hidden>
+      <div id="beslist-lijst" class="kaarten"></div>
+    </section>
+  </main>
+
+  <template id="kaart-sjabloon">
+    <article class="kaart">
+      <header class="kaart-kop">
+        <span class="avatar"></span>
+        <div class="kaart-meta">
+          <div class="kaart-titel"></div>
+          <div class="zacht kaart-sub"></div>
+        </div>
+        <span class="soort"></span>
+      </header>
+      <p class="toelichting"></p>
+      <textarea class="inhoud" rows="8"></textarea>
+      <input class="opmerking" type="text" placeholder="Opmerking (optioneel)">
+      <footer class="kaart-acties">
+        <button class="knop hoofd goed">Goedkeuren</button>
+        <button class="knop af">Afwijzen</button>
+        <button class="knop kopieer">Kopieer</button>
+        <button class="knop terug" hidden>Terug naar wachtlijst</button>
+      </footer>
+    </article>
+  </template>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

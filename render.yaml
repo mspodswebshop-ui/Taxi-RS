@@ -56,3 +56,24 @@ services:
         sync: false
       - key: NODE_VERSION
         value: "22"
+
+  # Ons AI-team: een voorzitter die het werk verdeelt over vijf specialisten.
+  # Een opdracht duurt vaak minuten, daarom een doorlopende server en geen
+  # serverless functie. Let op: op het gratis plan is de schijf niet blijvend;
+  # zie ai-team/README.md.
+  - type: web
+    name: ai-team
+    runtime: node
+    plan: free
+    rootDir: ai-team
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /gezond
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # Verplicht online: anders kan iedereen met het adres opdrachten geven.
+      - key: TEAM_WACHTWOORD
+        sync: false
+      - key: NODE_VERSION
+        value: "22"
