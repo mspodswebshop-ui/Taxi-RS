@@ -1,0 +1,872 @@
+<title>Ons AI-team</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: werkplaats met het team links, de opdracht en het live verloop rechts; aparte tabbladen voor de goedkeuringslijst en het bedrijfsprofiel. */
+:root {
+  --bg: #f4f5f9;
+  --vlak: #ffffff;
+  --vlak-2: #eceef5;
+  --tekst: #161a2b;
+  --zacht: #5d6378;
+  --rand: #dcdfea;
+  --accent: #2747c9;          /* majorelle-blauw */
+  --accent-zacht: #e3e8fb;
+  --accent-tekst: #ffffff;
+  --saffraan: #b97a12;
+  --goed: #1d7a55;
+  --af: #b3261e;
+  --wacht: #9a6a00;
+  --schaduw: 0 1px 2px rgb(22 26 43 / 0.05), 0 6px 20px rgb(22 26 43 / 0.05);
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10121a; --vlak: #181b26; --vlak-2: #222636; --tekst: #e9ebf3; --zacht: #a2a8bd;
+    --rand: #2f3447; --accent: #8a9dff; --accent-zacht: #232b4f; --accent-tekst: #0d1020;
+    --saffraan: #e0a740; --goed: #4fc193; --af: #f07b72; --wacht: #dcb44a;
+    --schaduw: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10121a; --vlak: #181b26; --vlak-2: #222636; --tekst: #e9ebf3; --zacht: #a2a8bd;
+  --rand: #2f3447; --accent: #8a9dff; --accent-zacht: #232b4f; --accent-tekst: #0d1020;
+  --saffraan: #e0a740; --goed: #4fc193; --af: #f07b72; --wacht: #dcb44a;
+  --schaduw: none; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { background: var(--bg); color: var(--tekst); }
+body {
+  font: 15px/1.55 var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+h1, h2, h3 { text-wrap: balance; }
+.label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--zacht); margin: 0 0 10px; }
+.zacht { color: var(--zacht); }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Kop */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9;
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  max-width: 1200px; margin: 0 auto; padding-block: 14px;
+  background: var(--bg); border-bottom: 1px solid var(--rand);
+}
+.merk { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+.ster { width: 26px; height: 26px; color: var(--accent); flex: none; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab { border: 0; background: none; color: var(--zacht); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.tab:hover { background: var(--vlak-2); color: var(--tekst); }
+.tab[aria-selected="true"] { background: var(--vlak); color: var(--tekst); box-shadow: var(--schaduw); }
+.teller { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--saffraan); color: #fff; font-size: 12px; font-weight: 800; text-align: center; }
+
+main { max-width: 1200px; margin: 0 auto; padding-top: 22px; }
+.paneel { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start; }
+.paneel.smal { display: block; max-width: 860px; margin: 0 auto; }
+
+.melding { max-width: 1200px; margin: 14px auto 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rand); background: var(--vlak); }
+.melding.fout { border-color: color-mix(in srgb, var(--af) 45%, transparent); background: color-mix(in srgb, var(--af) 8%, var(--vlak)); }
+.melding.tip { border-color: color-mix(in srgb, var(--saffraan) 45%, transparent); background: color-mix(in srgb, var(--saffraan) 8%, var(--vlak)); }
+.linkknop { border: 0; background: none; color: var(--accent); padding: 0; cursor: pointer; font-weight: 700; text-decoration: underline; }
+
+/* Team */
+.team { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 78px); }
+.leden { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lid { display: grid; grid-template-columns: 36px minmax(0, 1fr) 10px; gap: 10px; align-items: center; padding: 10px; background: var(--vlak); border: 1px solid var(--rand); border-radius: var(--r); }
+.lid-naam { font-weight: 700; }
+.lid-rol { font-size: 13px; color: var(--zacht); }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; flex: none; }
+.status { width: 9px; height: 9px; border-radius: 50%; background: var(--rand); }
+.lid.bezig .status { background: var(--goed); animation: puls 1.4s infinite; }
+@keyframes puls { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--goed) 50%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+@media (prefers-reduced-motion: reduce) { .lid.bezig .status { animation: none; } }
+.regel { margin-top: 14px; padding: 10px 12px; font-size: 13px; color: var(--zacht); background: var(--vlak); border: 1px solid var(--rand); border-left: 3px solid var(--saffraan); border-radius: 0 10px 10px 0; }
+.regel b { color: var(--tekst); }
+
+/* Werk */
+.werk { display: grid; gap: 22px; min-width: 0; }
+.kaartvlak { background: var(--vlak); border: 1px solid var(--rand); border-radius: var(--r); padding: 18px; box-shadow: var(--schaduw); min-width: 0; }
+.opdracht label { display: block; font-weight: 700; margin-bottom: 8px; }
+textarea, input[type="text"] { width: 100%; font: inherit; color: var(--tekst); background: var(--vlak-2); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+textarea:focus, input[type="text"]:focus { outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 0; }
+.voorbeelden { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.chip { border: 1px solid var(--rand); background: none; color: var(--zacht); font-size: 13px; padding: 4px 10px; border-radius: 999px; cursor: pointer; text-align: left; max-width: 100%; }
+.chip:hover { color: var(--tekst); border-color: var(--zacht); }
+.acties { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.knop { font-weight: 700; padding: 9px 15px; border-radius: 10px; cursor: pointer; border: 1px solid var(--rand); background: var(--vlak); color: var(--tekst); }
+.knop:hover { background: var(--vlak-2); }
+.knop.hoofd { background: var(--accent); border-color: var(--accent); color: var(--accent-tekst); }
+.knop.hoofd:hover { filter: brightness(1.07); }
+.knop.goed { color: var(--goed); }
+.knop.af { color: var(--af); }
+.knop:disabled { opacity: 0.5; cursor: default; }
+
+/* Live verloop */
+.live-kop { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 14px; }
+.live-titel { font-size: 17px; font-weight: 700; margin: 2px 0 0; overflow-wrap: anywhere; }
+.pil { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--vlak-2); color: var(--zacht); }
+.pil.bezig { background: var(--accent-zacht); color: var(--accent); }
+.pil.klaar { background: color-mix(in srgb, var(--goed) 14%, transparent); color: var(--goed); }
+.pil.mislukt, .pil.gestopt, .pil.onderbroken { background: color-mix(in srgb, var(--af) 12%, transparent); color: var(--af); }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.stap { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+.stap .avatar { width: 30px; height: 30px; font-size: 13px; }
+.stap-kop { font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.stap-kop b { font-weight: 800; }
+.opdrachttekst { margin: 4px 0 0; font-size: 14px; color: var(--zacht); }
+.tekst { overflow-wrap: anywhere; min-width: 0; }
+.tekst > :first-child { margin-top: 4px; }
+.tekst > :last-child { margin-bottom: 0; }
+.tekst h3 { font-size: 15px; margin: 12px 0 4px; }
+.tekst ul { padding-left: 20px; margin: 6px 0; }
+.tekst p { margin: 6px 0; }
+.ingeklapt { max-height: 200px; overflow: hidden; position: relative; }
+.ingeklapt::after { content: ""; position: absolute; inset: auto 0 0 0; height: 56px; background: linear-gradient(transparent, var(--vlak)); }
+.meer { border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 0; }
+pre { background: var(--vlak-2); padding: 10px 12px; border-radius: 8px; overflow-x: auto; font: 13px/1.5 var(--mono); }
+code { font-family: var(--mono); font-size: 0.9em; }
+.mini { font: 12px var(--mono); color: var(--zacht); }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.badge { font-size: 13px; padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--saffraan) 14%, transparent); }
+.rapport { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rand); }
+
+/* Geschiedenis */
+.historie { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.historie button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; color: var(--tekst); background: var(--vlak); border: 1px solid var(--rand); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+.historie button:hover, .historie button[aria-current="true"] { border-color: var(--accent); }
+.h-tekst { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.h-meta { font-size: 13px; color: var(--zacht); flex: none; }
+.leeg { color: var(--zacht); font-size: 14px; }
+
+/* Goedkeuringen */
+.uitleg { color: var(--zacht); margin: 0 0 16px; max-width: 65ch; }
+.kaarten { display: grid; gap: 16px; }
+.gk { background: var(--vlak); border: 1px solid var(--rand); border-radius: var(--r); padding: 16px; box-shadow: var(--schaduw); display: grid; gap: 10px; min-width: 0; }
+.gk.goedgekeurd { border-left: 4px solid var(--goed); }
+.gk.afgewezen { border-left: 4px solid var(--af); }
+.gk-kop { display: flex; gap: 10px; align-items: center; }
+.gk-meta { flex: 1; min-width: 0; }
+.gk-titel { font-weight: 800; overflow-wrap: anywhere; }
+.gk-sub { font-size: 13px; color: var(--zacht); overflow-wrap: anywhere; }
+.nummer { font: 600 12px var(--mono); padding: 2px 7px; border-radius: 6px; background: var(--accent-zacht); color: var(--accent); flex: none; }
+.soort { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--vlak-2); color: var(--zacht); flex: none; }
+.toelichting { margin: 0; font-size: 14px; color: var(--zacht); }
+.gk textarea.inhoud { min-height: 140px; }
+
+/* Bedrijf */
+.bedrijf textarea { min-height: 380px; font: 14px/1.6 var(--mono); }
+
+@media (max-width: 860px) {
+  .paneel { grid-template-columns: 1fr; }
+  .team { position: static; order: 2; }
+  .leden { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .top { gap: 10px; }
+}
+</style>
+
+<header class="top">
+  <div class="merk">
+    <svg class="ster" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14"/><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"/></g><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>
+    <span>Ons AI-team</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-werk" data-tab="werk" aria-selected="true">Opdrachten</button>
+    <button class="tab" role="tab" id="tab-akkoord" data-tab="akkoord" aria-selected="false">Wacht op akkoord<span class="teller" id="teller" hidden>0</span></button>
+    <button class="tab" role="tab" id="tab-beslist" data-tab="beslist" aria-selected="false">Beslist</button>
+    <button class="tab" role="tab" id="tab-bedrijf" data-tab="bedrijf" aria-selected="false">Ons bedrijf</button>
+  </nav>
+</header>
+
+<div id="melding" class="melding" hidden></div>
+
+<main>
+  <section class="paneel" id="p-werk">
+    <aside class="team">
+      <p class="label">Het team</p>
+      <ul class="leden" id="leden"></ul>
+      <p class="regel"><b>De gouden regel:</b> niets gaat naar buiten zonder jullie akkoord. Het team zet alles klaar in de lijst; jullie beslissen en versturen zelf.</p>
+    </aside>
+
+    <div class="werk">
+      <div id="tip-bedrijf" class="melding tip" hidden>Het team weet nog niets over jullie zaak. <button class="linkknop" data-ga="bedrijf">Vul eerst "Ons bedrijf" in</button> voor beter werk.</div>
+
+      <form id="opdracht-form" class="kaartvlak opdracht">
+        <label for="opdracht">Wat moet het team doen? <span class="zacht">Driss verdeelt het werk.</span></label>
+        <textarea id="opdracht" rows="3" placeholder="Bv. Schrijf voor deze 3 kapsalons een eerste bericht: Salon Lina (Antwerpen), Knipperlicht (Mechelen), Studio Haar (Gent)."></textarea>
+        <div class="voorbeelden" id="voorbeelden"></div>
+        <div class="acties">
+          <button type="submit" class="knop hoofd" id="start">Geef aan Driss</button>
+          <button type="button" class="knop" id="stop" hidden>Stop</button>
+          <span class="zacht" id="start-info" style="font-size:13px">Gebruikt jouw eigen Claude-account.</span>
+        </div>
+      </form>
+
+      <div id="live" class="kaartvlak" hidden>
+        <div class="live-kop">
+          <div style="min-width:0">
+            <span class="pil" id="live-status">Bezig</span>
+            <p class="live-titel" id="live-titel"></p>
+          </div>
+        </div>
+        <ol class="feed" id="feed"></ol>
+        <div class="rapport" id="rapport" hidden></div>
+      </div>
+
+      <div>
+        <p class="label">Eerdere opdrachten</p>
+        <ul class="historie" id="historie"><li class="leeg">Opdrachten laden...</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="paneel smal" id="p-akkoord" hidden>
+    <p class="uitleg">Dit wil het team naar buiten sturen. Pas aan wat moet en keur goed of af. Goedgekeurd betekent: jullie versturen het zelf, met de tekst zoals hij hier staat.</p>
+    <div class="kaarten" id="akkoord-lijst"></div>
+  </section>
+
+  <section class="paneel smal" id="p-beslist" hidden>
+    <div class="kaarten" id="beslist-lijst"></div>
+  </section>
+
+  <section class="paneel smal bedrijf" id="p-bedrijf" hidden>
+    <p class="uitleg">Het hele team leest dit bij elke opdracht. Hoe concreter (diensten, prijzen, doelgroep, regio, toon), hoe beter het werk.</p>
+    <form id="bedrijf-form" class="kaartvlak" style="display:grid;gap:12px">
+      <label for="bedrijf-tekst" class="label" style="margin:0">Ons bedrijf</label>
+      <textarea id="bedrijf-tekst" placeholder="Naam, wat jullie doen, voor wie, prijzen, regio, contact, toon..."></textarea>
+      <div class="acties">
+        <button type="submit" class="knop hoofd" id="bedrijf-bewaar">Bewaar</button>
+        <span class="zacht" id="bedrijf-info" style="font-size:13px"></span>
+      </div>
+    </form>
+  </section>
+</main>
+
+<template id="gk-sjabloon">
+  <article class="gk">
+    <header class="gk-kop">
+      <span class="avatar"></span>
+      <div class="gk-meta"><div class="gk-titel"></div><div class="gk-sub"></div></div>
+      <span class="nummer"></span>
+      <span class="soort"></span>
+    </header>
+    <p class="toelichting"></p>
+    <textarea class="inhoud" rows="8" aria-label="Inhoud"></textarea>
+    <input class="opmerking" type="text" placeholder="Opmerking (optioneel)" aria-label="Opmerking">
+    <footer class="acties">
+      <button class="knop hoofd ja">Goedkeuren</button>
+      <button class="knop af nee">Afwijzen</button>
+      <button class="knop kopieer">Kopieer</button>
+      <button class="knop terug" hidden>Terug naar wachtlijst</button>
+    </footer>
+  </article>
+</template>
+
+<script>
+// ---------------------------------------------------------------------------
+// Het team
+// ---------------------------------------------------------------------------
+const VOORZITTER = { id: "driss", naam: "Driss", rol: "Voorzitter", kleur: "#b4532a" };
+const SPECIALISTEN = [
+  { id: "youssef", naam: "Youssef", rol: "Sales & Outreach", kleur: "#1d7a55",
+    omschrijving: "Zoekt bedrijven die we kunnen contacteren en schrijft de eerste berichten.",
+    werkwijze: `Je zoekt nieuwe klanten en schrijft persoonlijke eerste berichten.
+- Je kunt NIET op het web zoeken. Werk met de bedrijven die de eigenaars opgeven.
+- Geven ze geen bedrijven, beschrijf dan het ideale klantprofiel, geef concrete zoektermen voor Google Maps en waar ze zulke bedrijven vinden, en schrijf berichtsjablonen met [BEDRIJFSNAAM]-plaatshouders.
+- Verzin NOOIT bedrijven, namen, e-mailadressen of telefoonnummers.
+- Elk bericht dat naar een bedrijf zou gaan, is een apart stuk ter goedkeuring.` },
+  { id: "salma", naam: "Salma", rol: "Marketing & Social media", kleur: "#a23b72",
+    omschrijving: "Schrijft de scripts van onze video's, het montageplan en de posts.",
+    werkwijze: `Je maakt onze marketing en social media.
+- Video: script met een sterke hook in de eerste 2 seconden, gesproken tekst, wat er per shot in beeld komt, ondertitels en een montageplan (volgorde, duur, muziek, tekst op het scherm). Je monteert zelf niet: je levert het plan.
+- Posts: caption, hashtags en een idee voor de visual, aangepast aan het platform.
+- Elke post, video of advertentie die online zou komen, is een stuk ter goedkeuring.` },
+  { id: "karim", naam: "Karim", rol: "Strategie & Financiën", kleur: "#2c5aa0",
+    omschrijving: "Helpt bij de boekhouding, rekent prijzen en analyseert onze posts.",
+    werkwijze: `Je helpt met strategie, cijfers en boekhouding.
+- Werk met de cijfers die je krijgt. Ontbreken ze, vraag erom en verzin ze niet. Markeer schattingen als schatting.
+- Reken stap voor stap en laat zien hoe je aan een bedrag komt.
+- Bij posts: kijk naar bereik, interactie en wat werkt, en geef 3 concrete verbeteringen.
+- Zeg erbij wanneer iets door de boekhouder moet worden nagekeken (btw, aangiftes, afschrijvingen).
+- Een offerte of factuur die naar buiten zou gaan, is een stuk ter goedkeuring.` },
+  { id: "amine", naam: "Amine", rol: "Websites & Chatbots", kleur: "#6b4fbb",
+    omschrijving: "Bouwt de websites en chatbots voor onze klanten.",
+    werkwijze: `Je bouwt websites en chatbots voor onze klanten.
+- Website: één volledig HTML-bestand met de CSS erin, responsive en eenvoudig, tenzij anders gevraagd. Hou het compact.
+- Chatbot: het systeemprompt, de vragen die hij moet kunnen beantwoorden, en hoe hij doorverwijst naar een mens.
+- Gebruik alleen gegevens die je kreeg. Ontbreekt iets (adres, prijzen, openingsuren), zet dan een duidelijke [PLAATSHOUDER].
+- Iets dat online of naar de klant zou gaan, is een stuk ter goedkeuring.` },
+  { id: "mehdi", naam: "Mehdi", rol: "Support & Onderhoud", kleur: "#8a6d00",
+    omschrijving: "Zoekt uit wat een klant vraagt en helpt hem zo snel mogelijk verder.",
+    werkwijze: `Je doet support en onderhoud voor onze klanten.
+- Zoek eerst uit wat de klant eigenlijk vraagt en vat het probleem samen in één zin.
+- Geef de oplossing of de volgende stap. Is iets onduidelijk, formuleer de vragen die we de klant moeten stellen.
+- Het antwoord aan de klant (vriendelijk, kort, in de taal van de klant) is een stuk ter goedkeuring.` },
+];
+const TEAM = [VOORZITTER, ...SPECIALISTEN];
+const lid = (id) => TEAM.find((l) => l.id === id) ?? { id, naam: id, rol: "", kleur: "#777" };
+
+const GOUDEN_REGEL = `DE GOUDEN REGEL: niets gaat naar buiten zonder het akkoord van de twee eigenaars. Je kunt niets versturen, publiceren of betalen. Alles wat naar een klant, een bedrijf of het publiek zou gaan, lever je als apart stuk "ter goedkeuring". Zeg nooit dat iets verstuurd of gepost is.`;
+
+const SOORTEN = { email: "E-mail", bericht: "Bericht", social_post: "Social post", video: "Video", website: "Website", chatbot: "Chatbot", offerte: "Offerte", factuur: "Factuur", ander: "Ander" };
+const STATUS = { bezig: "Bezig", klaar: "Klaar", mislukt: "Mislukt", gestopt: "Gestopt", onderbroken: "Onderbroken" };
+
+const VOORBEELDEN = [
+  "Schrijf voor deze 3 kapsalons een eerste bericht: Salon Lina (Antwerpen), Knipperlicht (Mechelen), Studio Haar (Gent).",
+  "Maak een script voor een Instagram-reel van 30 seconden over waarom een chatbot een zaak tijd bespaart.",
+  "Een klant mailt: 'Mijn contactformulier werkt niet meer sinds gisteren.' Zoek uit wat er kan mislopen en schrijf een antwoord.",
+  "Maak een prijsvoorstel voor een website met chatbot voor een frituur, met maandelijks onderhoud.",
+];
+
+// ---------------------------------------------------------------------------
+// Toestand
+// ---------------------------------------------------------------------------
+const $ = (s) => document.querySelector(s);
+const S = {
+  db: null, sample: null, user: null, uid: null, magSchrijven: true,
+  opdrachten: [], goedkeuringen: [], bedrijf: "", bedrijfGeladen: false,
+  huidig: null, stappen: [], stopStappen: null,
+  lopend: new Map(),        // opdracht-id -> AbortController (alleen in dit venster)
+  voortgang: new Map(),     // "opdracht/stap" -> aantal tekens geschreven
+  driss: new Map(),         // opdracht-id -> live tekst van het eindrapport
+  namen: {},
+};
+
+// ---------------------------------------------------------------------------
+// Hulpjes
+// ---------------------------------------------------------------------------
+function esc(t) {
+  return String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+/** Kleine, veilige markdown: eerst alles escapen, dan eigen opmaak toevoegen. */
+function md(bron) {
+  const blokken = [];
+  const tekst = esc(bron).replace(/```[\w-]*\n([\s\S]*?)```/g, (_m, code) => {
+    blokken.push(`<pre><code>${code.replace(/\n$/, "")}</code></pre>`);
+    return `\u0000${blokken.length - 1}\u0000`;
+  });
+  const inline = (s) => s
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  const html = []; let lijst = null;
+  const sluit = () => { if (lijst) { html.push(`<ul>${lijst.join("")}</ul>`); lijst = null; } };
+  for (const r of tekst.split("\n")) {
+    const b = r.match(/^\u0000(\d+)\u0000$/), k = r.match(/^#{1,4}\s+(.*)$/), p = r.match(/^\s*(?:[-*]|\d+\.)\s+(.*)$/);
+    if (b) { sluit(); html.push(blokken[+b[1]]); }
+    else if (k) { sluit(); html.push(`<h3>${inline(k[1])}</h3>`); }
+    else if (p) { (lijst ??= []).push(`<li>${inline(p[1])}</li>`); }
+    else if (!r.trim()) sluit();
+    else { sluit(); html.push(`<p>${inline(r)}</p>`); }
+  }
+  sluit();
+  return html.join("");
+}
+function avatar(id, el = document.createElement("span")) {
+  const l = lid(id);
+  el.className = "avatar"; el.style.background = l.kleur; el.textContent = l.naam[0]; el.title = `${l.naam}, ${l.rol}`;
+  return el;
+}
+const nu = () => new Date().toISOString();
+const tijd = (iso) => { try { return new Date(iso).toLocaleString("nl-BE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return ""; } };
+function toon(tekst, soort = "fout") {
+  const el = $("#melding"); el.textContent = tekst || ""; el.className = `melding ${soort}`; el.hidden = !tekst;
+}
+function foutTekst(e) {
+  switch (e?.code) {
+    case "not_granted": return "Deze pagina mag Claude niet gebruiken. Herlaad de pagina en kies Toestaan wanneer Claude het vraagt.";
+    case "rate_limited": return e.reason === "usage_limit" ? "Je hebt je Claude-gebruikslimiet bereikt. Probeer het later opnieuw." : "Te veel vragen tegelijk aan Claude. Wacht even en probeer opnieuw.";
+    case "sampling_disabled": return "Claude is niet beschikbaar voor dit account.";
+    case "refused": return "Claude weigerde dit verzoek. Formuleer de opdracht anders.";
+    case "invalid_json": return "Het antwoord kwam niet in het juiste formaat terug, misschien omdat het te lang werd. Vraag minder tegelijk en probeer opnieuw.";
+    case "prompt_too_large": return "De opdracht of het bedrijfsprofiel is te lang. Maak het korter.";
+    case "session_expired": return "Je sessie is verlopen. Log opnieuw in bij Claude.";
+    case "empty_completion": return "Claude gaf een leeg antwoord. Probeer het opnieuw met een duidelijkere opdracht.";
+    default: return "Er ging iets mis bij Claude. Probeer het opnieuw.";
+  }
+}
+const dbFout = (e) => e?.code === "quota_exceeded" ? "De opslag is vol. Verwijder oude opdrachten." : "Opslaan lukte niet. Probeer het opnieuw.";
+
+// ---------------------------------------------------------------------------
+// De prompts
+// ---------------------------------------------------------------------------
+function bedrijfsprofiel() {
+  return S.bedrijf.trim() ? S.bedrijf.trim().slice(0, 8000) : "(De eigenaars hebben nog geen bedrijfsprofiel ingevuld. Maak geen aannames over prijzen of diensten; gebruik [PLAATSHOUDERS].)";
+}
+function recentWerk(behalve) {
+  const vorige = S.opdrachten.filter((o) => o.id !== behalve && o.status === "klaar" && o.rapport).slice(0, 5);
+  if (!vorige.length) return "";
+  return "\n\nRECENT WERK VAN HET TEAM (ter info):\n" + vorige.map((o) => `- "${String(o.tekst).slice(0, 160)}": ${String(o.rapport).replace(/\s+/g, " ").slice(0, 400)}`).join("\n");
+}
+function planPrompt(tekst, id) {
+  const team = SPECIALISTEN.map((s) => `- ${s.id}: ${s.naam}, ${s.rol}. ${s.omschrijving}`).join("\n");
+  return `Je bent Driss, de voorzitter van het AI-team van een kleine Belgische zaak, gerund door twee broers (de eigenaars). Elke opdracht van hen komt eerst bij jou. Jij beslist wie van het team wat doet.
+
+HET TEAM
+${team}
+
+${GOUDEN_REGEL}
+
+OVER ONS BEDRIJF
+${bedrijfsprofiel()}${recentWerk(id)}
+
+OPDRACHT VAN DE EIGENAARS
+${tekst}
+
+WAT JE DOET
+- Kies alleen de specialisten die echt nodig zijn (meestal 1 tot 3, maximaal 5 taken).
+- Een specialist ziet de opdracht van de eigenaars niet: schrijf elke taak volledig en op zichzelf staand, met alle context, het doel en wat je terug wilt.
+- Taken die los van elkaar kunnen, krijgen fase 1. Heeft een taak het resultaat van een andere nodig (bv. Salma schrijft posts op basis van Karims prijsvoorstel), geef ze dan fase 2: ze krijgt de rapporten van fase 1 mee.
+- Is de vraag eenvoudig en heeft ze geen specialist nodig, beantwoord ze dan zelf in "zelf_antwoord" en laat "taken" leeg.
+
+Antwoord met alleen dit JSON-object, in het Nederlands zoals in Vlaanderen:
+{"verdeling": "2-3 zinnen: wie doet wat en waarom", "taken": [{"aan": "youssef", "fase": 1, "taak": "..."}], "zelf_antwoord": null}`;
+}
+function specialistPrompt(s, taak, eerder) {
+  const ctx = eerder.length ? `\n\nRAPPORTEN VAN COLLEGA'S (gebruik dit)\n${eerder.map((r) => `--- ${lid(r.agent).naam} ---\n${r.rapport}${r.items.length ? "\nKlaargezet: " + r.items.map((i) => `${i.nummer} ${i.onderwerp}`).join("; ") : ""}`).join("\n\n")}` : "";
+  return `Je bent ${s.naam}, ${s.rol} in het AI-team van een kleine Belgische zaak, gerund door twee broers. Je krijgt je taak van Driss, de voorzitter.
+
+JOUW ROL
+${s.werkwijze}
+
+${GOUDEN_REGEL}
+
+HOE JE WERKT
+- Schrijf in het Nederlands zoals in Vlaanderen, met "je", tenzij een klant een andere taal spreekt.
+- Doe de taak volledig in één keer. Ontbreekt er informatie, maak een redelijke aanname en zeg welke, of zet een [PLAATSHOUDER].
+- Verzin geen feiten, cijfers, klanten of contactgegevens.
+
+OVER ONS BEDRIJF
+${bedrijfsprofiel()}${ctx}
+
+JOUW TAAK VAN DRISS
+${taak}
+
+Antwoord met alleen dit JSON-object:
+{"rapport": "je rapport aan Driss in markdown: wat je deed, het resultaat, wat ontbreekt. Herhaal de stukken ter goedkeuring hier NIET.",
+ "ter_goedkeuring": [{"soort": "email|bericht|social_post|video|website|chatbot|offerte|factuur|ander", "aan": "naar wie of welk platform", "onderwerp": "korte titel", "inhoud": "de volledige tekst precies zoals hij zou vertrekken", "toelichting": "wat de eigenaars moeten nakijken"}]}
+Laat "ter_goedkeuring" leeg als er niets naar buiten zou gaan.`;
+}
+function eindPrompt(o, verdeling, rapporten) {
+  const lijst = rapporten.map((r) => `--- ${lid(r.agent).naam}, ${lid(r.agent).rol} ---\n${r.rapport}\nKlaargezet: ${r.items.length ? r.items.map((i) => `${i.nummer} (${SOORTEN[i.soort] ?? i.soort} aan ${i.aan}: ${i.onderwerp})`).join("; ") : "niets"}`).join("\n\n");
+  return `Je bent Driss, de voorzitter van het AI-team van een kleine Belgische zaak, gerund door twee broers. Je verdeelde deze opdracht en kreeg de rapporten terug. Schrijf nu je eindrapport aan de eigenaars.
+
+OPDRACHT: ${o}
+JOUW VERDELING: ${verdeling}
+
+RAPPORTEN
+${lijst}
+
+${GOUDEN_REGEL}
+
+Schrijf kort en zakelijk, in het Nederlands zoals in Vlaanderen, in markdown met precies deze kopjes:
+**Wat er gedaan is** (per teamlid in een paar zinnen)
+**Wacht op jullie akkoord** (de stukken met hun nummer, bv. A1; staat er niets klaar, zeg dat)
+**Open vragen** (alleen als er iets ontbreekt; laat het kopje anders weg)`;
+}
+
+// ---------------------------------------------------------------------------
+// Een opdracht uitvoeren
+// ---------------------------------------------------------------------------
+async function voerUit(tekst) {
+  const ref = S.db.collection("opdrachten").doc();
+  const id = ref.id;
+  const ctl = new AbortController();
+  S.lopend.set(id, ctl);
+  await ref.set({ tekst, status: "bezig", gestart: nu(), door: S.uid ?? null, verdeling: "", rapport: "" });
+  selecteer(id);
+  renderAlles();
+
+  let teller = 0;
+  const opties = () => ({ signal: ctl.signal, cache: false });
+  try {
+    // 1. Driss verdeelt het werk.
+    const plan = await S.sample.json(planPrompt(tekst, id), opties());
+    const ids = new Set(SPECIALISTEN.map((s) => s.id));
+    const taken = (Array.isArray(plan?.taken) ? plan.taken : [])
+      .filter((t) => ids.has(String(t?.aan)) && String(t?.taak ?? "").trim())
+      .slice(0, 5)
+      .map((t, i) => ({ aan: String(t.aan), fase: Number(t.fase) === 2 ? 2 : 1, taak: String(t.taak), volgorde: i }));
+    const verdeling = String(plan?.verdeling ?? "").trim();
+    await ref.update({ verdeling, aantalTaken: taken.length });
+
+    if (!taken.length) {
+      const antwoord = String(plan?.zelf_antwoord ?? verdeling ?? "").trim() || "(Driss gaf geen antwoord.)";
+      await ref.update({ status: "klaar", rapport: antwoord, klaar: nu() });
+      return;
+    }
+
+    // 2. De specialisten werken: fase 1 tegelijk, daarna fase 2 met de rapporten van fase 1.
+    const rapporten = [];
+    for (const fase of [1, 2]) {
+      const groep = taken.filter((t) => t.fase === fase);
+      const eerder = rapporten.slice();
+      const uit = await Promise.all(groep.map((t) => werkTaak(ref, id, t, eerder, opties, () => `A${++teller}`)));
+      rapporten.push(...uit);
+      if (ctl.signal.aborted) throw { code: "cancelled" };
+    }
+
+    // 3. Driss schrijft het eindrapport.
+    S.driss.set(id, "");
+    const { text } = await S.sample(eindPrompt(tekst, verdeling, rapporten), {
+      ...opties(),
+      onText: ({ text }) => { S.driss.set(id, text); if (S.huidig === id) renderRapport(); },
+    });
+    await ref.update({ status: "klaar", rapport: text, klaar: nu() });
+  } catch (e) {
+    const gestopt = e?.code === "cancelled" || ctl.signal.aborted;
+    try { await ref.update({ status: gestopt ? "gestopt" : "mislukt", fout: gestopt ? "" : foutTekst(e), klaar: nu() }); } catch {}
+    if (!gestopt) toon(foutTekst(e));
+  } finally {
+    S.lopend.delete(id);
+    S.driss.delete(id);
+    renderAlles();
+  }
+}
+
+async function werkTaak(ref, opdrachtId, t, eerder, opties, nieuwNummer) {
+  const s = lid(t.aan);
+  const stapRef = ref.collection("stappen").doc(`s${t.volgorde}`);
+  const sleutel = `${opdrachtId}/s${t.volgorde}`;
+  await stapRef.set({ agent: t.aan, taak: t.taak, fase: t.fase, volgorde: t.volgorde, status: "bezig", gestart: nu() });
+  try {
+    const res = await S.sample.json(specialistPrompt(s, t.taak, eerder), {
+      ...opties(),
+      onText: ({ text }) => { S.voortgang.set(sleutel, text.length); if (S.huidig === opdrachtId) renderFeed(); },
+    });
+    const items = [];
+    for (const g of Array.isArray(res?.ter_goedkeuring) ? res.ter_goedkeuring : []) {
+      const inhoud = String(g?.inhoud ?? "").trim();
+      if (!inhoud) continue;
+      const item = {
+        opdrachtId, nummer: nieuwNummer(), door: t.aan,
+        soort: SOORTEN[g?.soort] ? g.soort : "ander",
+        aan: String(g?.aan ?? "").slice(0, 300) || "(niet opgegeven)",
+        onderwerp: String(g?.onderwerp ?? "").slice(0, 300) || "(zonder titel)",
+        inhoud: inhoud.slice(0, 120000),
+        toelichting: String(g?.toelichting ?? "").slice(0, 2000),
+        status: "wacht", aangemaakt: nu(),
+      };
+      await S.db.collection("goedkeuringen").add(item);
+      items.push(item);
+    }
+    const rapport = String(res?.rapport ?? "").trim() || "(geen rapport)";
+    await stapRef.update({ status: "klaar", rapport, klaargezet: items.map((i) => `${i.nummer} ${i.onderwerp}`), klaar: nu() });
+    return { agent: t.aan, rapport, items };
+  } catch (e) {
+    if (e?.code === "cancelled") { try { await stapRef.update({ status: "gestopt" }); } catch {} throw e; }
+    const melding = foutTekst(e);
+    try { await stapRef.update({ status: "mislukt", fout: melding }); } catch {}
+    return { agent: t.aan, rapport: `(Dit werk is mislukt: ${melding})`, items: [] };
+  } finally {
+    S.voortgang.delete(sleutel);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Weergave
+// ---------------------------------------------------------------------------
+function statusVan(o) {
+  if (o.status !== "bezig") return o.status;
+  if (S.lopend.has(o.id)) return "bezig";
+  const leeftijd = Date.now() - new Date(o.gestart).getTime();
+  return leeftijd > 20 * 60 * 1000 ? "onderbroken" : "bezig";
+}
+
+function renderTeam() {
+  const bezig = new Set();
+  if (S.huidig && S.lopend.has(S.huidig)) {
+    bezig.add("driss");
+    for (const st of S.stappen) if (st.status === "bezig") bezig.add(st.agent);
+  }
+  const ul = $("#leden");
+  if (!ul.children.length) {
+    for (const l of TEAM) {
+      const li = document.createElement("li");
+      li.className = "lid"; li.dataset.id = l.id; li.title = l.omschrijving ?? "Krijgt elke opdracht als eerste en verdeelt het werk.";
+      const t = document.createElement("div");
+      t.innerHTML = `<div class="lid-naam">${esc(l.naam)}</div><div class="lid-rol">${esc(l.rol)}</div>`;
+      const st = document.createElement("span"); st.className = "status";
+      li.append(avatar(l.id), t, st); ul.append(li);
+    }
+  }
+  for (const li of ul.children) li.classList.toggle("bezig", bezig.has(li.dataset.id));
+}
+
+function renderHistorie() {
+  const ul = $("#historie");
+  ul.innerHTML = "";
+  if (!S.opdrachten.length) { ul.innerHTML = '<li class="leeg">Nog geen opdrachten. Geef het team hierboven zijn eerste opdracht.</li>'; return; }
+  for (const o of S.opdrachten) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    if (o.id === S.huidig) b.setAttribute("aria-current", "true");
+    const st = statusVan(o);
+    b.innerHTML = `<span class="h-tekst"></span><span class="h-meta">${esc(STATUS[st] ?? st)} · ${esc(tijd(o.gestart))}</span>`;
+    b.querySelector(".h-tekst").textContent = o.tekst;
+    b.addEventListener("click", () => { selecteer(o.id); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    li.append(b); ul.append(li);
+  }
+}
+
+function stapLi(agentId, kopHtml, inhoudHtml, inklappen) {
+  const li = document.createElement("li"); li.className = "stap";
+  const div = document.createElement("div"); div.style.minWidth = "0";
+  div.innerHTML = `<div class="stap-kop">${kopHtml}</div>${inhoudHtml}`;
+  li.append(avatar(agentId), div);
+  if (inklappen) {
+    const t = div.querySelector(".tekst");
+    if (t) {
+      t.classList.add("ingeklapt");
+      const knop = document.createElement("button"); knop.className = "meer"; knop.textContent = "Toon alles";
+      knop.addEventListener("click", () => { const dicht = t.classList.toggle("ingeklapt"); knop.textContent = dicht ? "Toon alles" : "Minder tonen"; });
+      div.append(knop);
+    }
+  }
+  return li;
+}
+
+function renderFeed() {
+  const o = S.opdrachten.find((x) => x.id === S.huidig);
+  const live = $("#live");
+  if (!o) { live.hidden = true; return; }
+  live.hidden = false;
+  const st = statusVan(o);
+  const pil = $("#live-status"); pil.textContent = STATUS[st] ?? st; pil.className = `pil ${st}`;
+  $("#live-titel").textContent = o.tekst;
+  const lokaal = S.lopend.has(o.id);
+  $("#stop").hidden = !lokaal;
+
+  const feed = $("#feed"); feed.innerHTML = "";
+  if (o.verdeling) feed.append(stapLi("driss", "<b>Driss</b><span class='zacht'>verdeelt het werk</span>", `<div class="tekst">${md(o.verdeling)}</div>`));
+  else if (st === "bezig") feed.append(stapLi("driss", "<b>Driss</b><span class='zacht'>leest de opdracht...</span>", ""));
+
+  for (const s of S.stappen) {
+    const l = lid(s.agent);
+    const tekens = S.voortgang.get(`${o.id}/${s.id}`);
+    let status = "";
+    if (s.status === "bezig") status = tekens ? `<span class="mini">schrijft... ${tekens.toLocaleString("nl-BE")} tekens</span>` : `<span class="mini">denkt na...</span>`;
+    else if (s.status === "mislukt") status = `<span class="pil mislukt">Mislukt</span>`;
+    else if (s.status === "gestopt") status = `<span class="pil gestopt">Gestopt</span>`;
+    let html = `<p class="opdrachttekst">Taak: ${esc(String(s.taak).slice(0, 400))}${String(s.taak).length > 400 ? "..." : ""}</p>`;
+    if (s.rapport) html += `<div class="tekst">${md(s.rapport)}</div>`;
+    if (s.fout) html += `<p class="opdrachttekst">${esc(s.fout)}</p>`;
+    if (Array.isArray(s.klaargezet) && s.klaargezet.length) html += `<div class="badges">${s.klaargezet.map((k) => `<span class="badge">${esc(k)}</span>`).join("")}</div>`;
+    feed.append(stapLi(s.agent, `<b>${esc(l.naam)}</b><span class="zacht">${esc(l.rol)}</span>${status}`, html, (s.rapport ?? "").length > 700));
+  }
+  if (st === "mislukt" && o.fout) feed.append(stapLi("driss", "<b>Er ging iets mis</b>", `<p class="opdrachttekst">${esc(o.fout)}</p>`));
+  renderRapport();
+}
+
+function renderRapport() {
+  const o = S.opdrachten.find((x) => x.id === S.huidig);
+  const el = $("#rapport");
+  const tekst = S.driss.has(S.huidig) ? S.driss.get(S.huidig) : o?.rapport;
+  if (!o || (!tekst && !S.driss.has(S.huidig))) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<p class="label">Rapport van Driss</p><div class="tekst">${tekst ? md(tekst) : '<p class="zacht">Driss schrijft zijn rapport...</p>'}</div>`;
+}
+
+function selecteer(id) {
+  if (S.huidig === id) { renderFeed(); renderHistorie(); return; }
+  S.huidig = id; S.stappen = [];
+  S.stopStappen?.();
+  S.stopStappen = null;
+  if (id && S.db) {
+    S.stopStappen = S.db.collection(`opdrachten/${id}/stappen`).orderBy("volgorde").onSnapshot(
+      (snap) => { S.stappen = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderFeed(); renderTeam(); },
+      () => {},
+    );
+  }
+  renderFeed(); renderHistorie(); renderTeam();
+}
+
+function renderGoedkeuringen() {
+  const wacht = S.goedkeuringen.filter((g) => g.status === "wacht");
+  const beslist = S.goedkeuringen.filter((g) => g.status !== "wacht");
+  $("#teller").textContent = wacht.length; $("#teller").hidden = !wacht.length;
+  vul($("#akkoord-lijst"), wacht, "Er wacht niets op jullie akkoord.");
+  vul($("#beslist-lijst"), beslist, "Nog niets beslist.");
+}
+function vul(container, items, leeg) {
+  // Niet herbouwen terwijl iemand in een kaart aan het typen is.
+  if (container.contains(document.activeElement) && document.activeElement.matches("textarea, input")) return;
+  container.innerHTML = "";
+  if (!items.length) { container.innerHTML = `<p class="leeg">${leeg}</p>`; return; }
+  for (const g of items) container.append(kaart(g));
+}
+function kaart(g) {
+  const el = $("#gk-sjabloon").content.firstElementChild.cloneNode(true);
+  el.classList.add(g.status);
+  avatar(g.door, el.querySelector(".avatar"));
+  el.querySelector(".gk-titel").textContent = g.onderwerp;
+  const opdracht = S.opdrachten.find((o) => o.id === g.opdrachtId);
+  const beslisser = g.beslistDoor ? (S.namen[g.beslistDoor] || "een van jullie") : "";
+  const stand = g.status === "goedgekeurd" ? ` · goedgekeurd door ${beslisser}: verstuur het nu zelf` : g.status === "afgewezen" ? ` · afgewezen door ${beslisser}` : "";
+  el.querySelector(".gk-sub").textContent = `Aan ${g.aan} · van ${lid(g.door).naam} · ${tijd(g.aangemaakt)}${stand}${opdracht ? ` · opdracht: ${String(opdracht.tekst).slice(0, 60)}` : ""}`;
+  el.querySelector(".nummer").textContent = g.nummer ?? "";
+  el.querySelector(".soort").textContent = SOORTEN[g.soort] ?? g.soort;
+  const tl = el.querySelector(".toelichting"); tl.textContent = g.toelichting || ""; tl.hidden = !g.toelichting;
+  const inhoud = el.querySelector(".inhoud");
+  inhoud.value = g.inhoud; inhoud.id = `inhoud-${g.id}`;
+  inhoud.rows = Math.min(20, Math.max(6, String(g.inhoud).split("\n").length + 1));
+  const opm = el.querySelector(".opmerking"); opm.value = g.opmerking || ""; opm.id = `opm-${g.id}`;
+  const besloten = g.status !== "wacht";
+  inhoud.readOnly = besloten || !S.magSchrijven; opm.readOnly = besloten || !S.magSchrijven; opm.hidden = besloten && !g.opmerking;
+  el.querySelector(".ja").hidden = besloten || !S.magSchrijven;
+  el.querySelector(".nee").hidden = besloten || !S.magSchrijven;
+  el.querySelector(".terug").hidden = !besloten || !S.magSchrijven;
+
+  const beslis = async (status) => {
+    for (const b of el.querySelectorAll("button")) b.disabled = true;
+    try {
+      const wijziging = { status, opmerking: opm.value.slice(0, 2000), beslistDoor: S.uid ?? null, beslist: nu() };
+      if (status !== "wacht" && inhoud.value !== g.inhoud) { wijziging.inhoud = inhoud.value; if (!g.origineel) wijziging.origineel = g.inhoud; }
+      document.activeElement?.blur();
+      await S.db.doc(`goedkeuringen/${g.id}`).update(wijziging);
+    } catch (e) {
+      toon(dbFout(e));
+      for (const b of el.querySelectorAll("button")) b.disabled = false;
+    }
+  };
+  el.querySelector(".ja").addEventListener("click", () => beslis("goedgekeurd"));
+  el.querySelector(".nee").addEventListener("click", () => beslis("afgewezen"));
+  el.querySelector(".terug").addEventListener("click", () => beslis("wacht"));
+  el.querySelector(".kopieer").addEventListener("click", (e) => {
+    const knop = e.currentTarget;
+    navigator.clipboard.writeText(inhoud.value).then(
+      () => { knop.textContent = "Gekopieerd"; setTimeout(() => (knop.textContent = "Kopieer"), 1500); },
+      () => { inhoud.select(); knop.textContent = "Selecteer en kopieer"; },
+    );
+  });
+  return el;
+}
+
+function renderBedrijf() {
+  $("#tip-bedrijf").hidden = !S.bedrijfGeladen || !!S.bedrijf.trim();
+  const ta = $("#bedrijf-tekst");
+  if (document.activeElement !== ta && !ta.dataset.gewijzigd) ta.value = S.bedrijf;
+}
+
+async function laadNamen() {
+  if (!S.user?.profiles) return;
+  const ids = [...new Set(S.goedkeuringen.map((g) => g.beslistDoor).filter(Boolean))].filter((i) => !(i in S.namen));
+  if (!ids.length) return;
+  try {
+    const ps = await S.user.profiles(ids);
+    for (const i of ids) S.namen[i] = ps?.[i]?.name || "";
+    renderGoedkeuringen();
+  } catch {}
+}
+
+function renderAlles() { renderTeam(); renderHistorie(); renderFeed(); renderGoedkeuringen(); renderBedrijf(); }
+
+// ---------------------------------------------------------------------------
+// Bediening
+// ---------------------------------------------------------------------------
+for (const tab of document.querySelectorAll(".tab")) {
+  tab.addEventListener("click", () => kiesTab(tab.dataset.tab));
+}
+function kiesTab(naam) {
+  for (const t of document.querySelectorAll(".tab")) t.setAttribute("aria-selected", String(t.dataset.tab === naam));
+  for (const p of document.querySelectorAll("main > section")) p.hidden = p.id !== `p-${naam}`;
+}
+document.addEventListener("click", (e) => { const ga = e.target.closest("[data-ga]"); if (ga) kiesTab(ga.dataset.ga); });
+
+for (const v of VOORBEELDEN) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.title = v;
+  b.textContent = v.length > 64 ? v.slice(0, 61) + "..." : v;
+  b.addEventListener("click", () => { $("#opdracht").value = v; $("#opdracht").focus(); });
+  $("#voorbeelden").append(b);
+}
+$("#opdracht").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("#opdracht-form").requestSubmit(); });
+
+$("#opdracht-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const tekst = $("#opdracht").value.trim();
+  if (!tekst) { $("#opdracht").focus(); return; }
+  if (!S.sample || !S.db) { toon("Claude of de opslag is niet beschikbaar in deze weergave. Open de pagina op claude.ai terwijl je bent ingelogd."); return; }
+  toon("");
+  $("#opdracht").value = "";
+  $("#start").disabled = true;
+  try { await voerUit(tekst.slice(0, 20000)); }
+  catch (err) { toon(dbFout(err)); }
+  finally { $("#start").disabled = false; }
+});
+$("#stop").addEventListener("click", () => { S.lopend.get(S.huidig)?.abort(); });
+
+$("#bedrijf-tekst").addEventListener("input", (e) => { e.target.dataset.gewijzigd = "1"; $("#bedrijf-info").textContent = "Niet bewaard"; });
+$("#bedrijf-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!S.db) return;
+  const ta = $("#bedrijf-tekst");
+  $("#bedrijf-bewaar").disabled = true;
+  try {
+    await S.db.doc("instellingen/bedrijf").set({ tekst: ta.value.slice(0, 20000), bijgewerkt: nu(), door: S.uid ?? null });
+    delete ta.dataset.gewijzigd;
+    $("#bedrijf-info").textContent = "Bewaard";
+  } catch (err) { $("#bedrijf-info").textContent = dbFout(err); }
+  finally { $("#bedrijf-bewaar").disabled = false; }
+});
+
+// ---------------------------------------------------------------------------
+// Opstarten
+// ---------------------------------------------------------------------------
+renderTeam();
+(async () => {
+  if (!window.claude?.use) {
+    toon("Open deze pagina op claude.ai om het team te gebruiken.");
+    $("#historie").innerHTML = '<li class="leeg">Niet beschikbaar buiten claude.ai.</li>';
+    return;
+  }
+  const [db, sample, user] = await Promise.all(["db", "sample", "user"].map((n) => claude.use(n).catch(() => null)));
+  S.db = db; S.sample = sample; S.user = user;
+  if (user) {
+    S.uid = await user.id().catch(() => null);
+    const mag = await user.can?.("data.write").catch(() => null);
+    if (mag === false) S.magSchrijven = false;
+  }
+  if (!sample) { $("#start").disabled = true; $("#start-info").textContent = "Claude is niet beschikbaar in deze weergave."; }
+  if (!db) {
+    toon("De opslag is niet beschikbaar. Log in op claude.ai om het team te gebruiken.");
+    $("#historie").innerHTML = '<li class="leeg">Niet beschikbaar zonder opslag.</li>';
+    return;
+  }
+  if (!S.magSchrijven) { $("#start").disabled = true; $("#start-info").textContent = "Je kunt meekijken, maar geen opdrachten geven of beslissen."; }
+
+  const laadTimer = setTimeout(() => toon("De gegevens laden nog niet. Controleer je verbinding.", "tip"), 10000);
+  const klaarMetLaden = (snap) => { if (!snap.metadata.fromCache) clearTimeout(laadTimer); };
+
+  db.collection("opdrachten").orderBy("gestart", "desc").limit(40).onSnapshot((snap) => {
+    klaarMetLaden(snap);
+    S.opdrachten = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!S.huidig) {
+      const bezig = S.opdrachten.find((o) => statusVan(o) === "bezig");
+      if (bezig) selecteer(bezig.id);
+    }
+    renderHistorie(); renderFeed(); renderTeam();
+  }, () => { clearTimeout(laadTimer); toon("De opdrachten konden niet geladen worden. Herlaad de pagina."); });
+
+  db.collection("goedkeuringen").orderBy("aangemaakt", "desc").limit(300).onSnapshot((snap) => {
+    klaarMetLaden(snap);
+    S.goedkeuringen = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderGoedkeuringen(); laadNamen();
+  }, () => toon("De goedkeuringslijst kon niet geladen worden. Herlaad de pagina."));
+
+  db.doc("instellingen/bedrijf").onSnapshot((snap) => {
+    S.bedrijf = snap.exists ? String(snap.data().tekst ?? "") : "";
+    if (!snap.metadata.fromCache) S.bedrijfGeladen = true;
+    renderBedrijf();
+  }, () => {});
+})();
+</script>
