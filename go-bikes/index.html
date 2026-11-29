@@ -190,10 +190,9 @@
     .info-line svg { flex: none; margin-top: 3px; }
     .info-line a { text-decoration: none; }
     .info-line a:hover { color: var(--accent); }
-    .hours { width: 100%; border-collapse: collapse; margin-top: 26px; font-size: 15px; }
-    .hours td { padding: 9px 0; border-top: 1px solid rgba(255,255,255,.12); }
-    .hours td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-    .hours tr.today td { color: var(--accent); font-weight: 700; }
+    .open247 { margin-top: 26px; padding: 20px 22px; border-radius: 14px; background: var(--accent); color: var(--ink); display: flex; align-items: center; gap: 16px; }
+    .open247 strong { font-size: 34px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+    .open247 span { font-weight: 600; line-height: 1.3; }
     form.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 38px; }
     .field { margin-bottom: 18px; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -285,7 +284,7 @@
   <div class="hero" id="top">
     <div class="wrap hero-grid">
       <div>
-        <span class="tag">Fatbikes · Proefrit · Advies</span>
+        <span class="tag">Fatbikes · 24/7 bereikbaar</span>
         <h1>Dikke<br>banden.<br><em>Go.</em></h1>
         <p class="lead">Bij Go Bikes koop je een stoere fatbike met brede banden, vering voor en achter en een uitneembare accu. Kom langs voor een proefrit en voel het verschil.</p>
         <div class="hero-cta">
@@ -351,7 +350,7 @@
             <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0f1110" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>Uitneembare accu in het frame</li>
           </ul>
           <div class="price-block">
-            <div class="price">Prijs op aanvraag<small>Vraag naar de actuele prijs en levertijd</small></div>
+            <div class="price">€ 750<small>Vraag gerust naar de levertijd</small></div>
             <a href="#contact" class="btn btn-dark">Proefrit plannen</a>
           </div>
         </div>
@@ -410,11 +409,11 @@
       <div class="cta-band">
         <div>
           <h2>Zin in een proefrit?</h2>
-          <p>Stuur ons een berichtje en we spreken een moment af. Snel geregeld.</p>
+          <p>We zijn 24/7 bereikbaar. Stuur een berichtje en we spreken een moment af.</p>
         </div>
         <div class="btns">
-          <!-- Vervang 31600000000 door jullie WhatsApp-nummer (zonder + en zonder 0 vooraan) -->
-          <a href="https://wa.me/31600000000" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp ons</a>
+          <!-- WhatsApp-nummer: landcode + nummer, zonder + en zonder 0 vooraan -->
+          <a href="https://wa.me/32469226035" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp ons</a>
           <a href="#contact" class="btn btn-dark">Stuur een bericht</a>
         </div>
       </div>
@@ -422,38 +421,33 @@
   </section>
 
   <!-- ===================== CONTACT ===================== -->
-  <!-- Vul hieronder jullie echte adres, telefoonnummer, e-mail en openingstijden in. -->
+  <!-- Vul hieronder nog het echte adres en e-mailadres in. -->
   <section id="contact">
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Contact</span>
         <h2>Kom langs of stuur ons een bericht</h2>
-        <p>Vragen over een fatbike, de prijs of een proefrit? We helpen je graag.</p>
+        <p>Vragen over een fatbike of een proefrit? We zijn 24/7 bereikbaar en helpen je graag.</p>
       </div>
       <div class="contact">
         <div class="info-card">
           <h3>Go Bikes</h3>
           <div class="info-line">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8f031" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <div>Straatnaam 1<br>1234 AB Plaatsnaam</div>
+            <div>Straatnaam 1<br>0000 Gemeente</div>
           </div>
           <div class="info-line">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8f031" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            <a href="tel:+31600000000">+31 6 00 00 00 00</a>
+            <a href="tel:+32469226035">+32 469 22 60 35</a>
           </div>
           <div class="info-line">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c8f031" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>
             <a href="mailto:info@gobikes.nl">info@gobikes.nl</a>
           </div>
-          <table class="hours" id="hours">
-            <tr data-day="1"><td>Maandag</td><td>Op afspraak</td></tr>
-            <tr data-day="2"><td>Dinsdag</td><td>10:00 – 18:00</td></tr>
-            <tr data-day="3"><td>Woensdag</td><td>10:00 – 18:00</td></tr>
-            <tr data-day="4"><td>Donderdag</td><td>10:00 – 18:00</td></tr>
-            <tr data-day="5"><td>Vrijdag</td><td>10:00 – 18:00</td></tr>
-            <tr data-day="6"><td>Zaterdag</td><td>10:00 – 17:00</td></tr>
-            <tr data-day="0"><td>Zondag</td><td>Op afspraak</td></tr>
-          </table>
+          <div class="open247">
+            <strong>24/7</strong>
+            <span>Dag en nacht bereikbaar, 7 dagen per week</span>
+          </div>
         </div>
 
         <!-- Op Netlify werkt dit formulier direct (Netlify Forms). Elders: koppel een eigen formulierdienst. -->
@@ -501,8 +495,8 @@
     </div>
   </footer>
 
-  <!-- Zwevende WhatsApp-knop: vervang ook hier het nummer -->
-  <a href="https://wa.me/31600000000" class="wa-float" target="_blank" rel="noopener" aria-label="Stuur ons een WhatsApp-bericht">
+  <!-- Zwevende WhatsApp-knop -->
+  <a href="https://wa.me/32469226035" class="wa-float" target="_blank" rel="noopener" aria-label="Stuur ons een WhatsApp-bericht">
     <svg width="32" height="32" viewBox="0 0 24 24" fill="#fff"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zM20.5 3.5A11.8 11.8 0 0 0 1.9 17.7L.2 24l6.4-1.7A11.8 11.8 0 0 0 24 12c0-3.2-1.2-6.1-3.5-8.5z"/></svg>
   </a>
 
@@ -518,10 +512,6 @@
       nav.classList.remove('open');
       menuBtn.setAttribute('aria-expanded', 'false');
     }));
-
-    // Vandaag oplichten in de openingstijden
-    const row = document.querySelector('#hours tr[data-day="' + new Date().getDay() + '"]');
-    if (row) row.classList.add('today');
 
     // Jaartal in de footer
     document.getElementById('year').textContent = new Date().getFullYear();

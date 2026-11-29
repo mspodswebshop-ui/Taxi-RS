@@ -7,10 +7,8 @@ Geen buildstap nodig: open `index.html` in een browser om het te bekijken.
 
 Zoek in `index.html` naar deze plekken (er staat een opmerking bij):
 
-- **Contact**: adres (`Straatnaam 1`), telefoonnummer (`+31 6 00 00 00 00`) en e-mail (`info@gobikes.nl`).
-- **WhatsApp**: vervang `31600000000` (komt 2x voor) door jullie nummer.
-- **Openingstijden**: de tabel onder het adres.
-- **Fatbike V8**: prijs (nu "Prijs op aanvraag") en eventueel extra specificaties.
+- **Contact**: adres (`Straatnaam 1`) en e-mail (`info@gobikes.nl`). Telefoon en WhatsApp: +32 469 22 60 35.
+- **Fatbike V8**: prijs € 750; eventueel extra specificaties toevoegen.
 - **Meer modellen**: kopieer het hele `<article class="model">`-blok en zet een nieuwe foto in `img/`.
 - **Kleuren**: bovenaan in `:root` (`--accent`, `--ink`).
 
