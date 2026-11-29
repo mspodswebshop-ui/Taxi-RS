@@ -1,16 +1,18 @@
 # Go Bikes – website
 
-Eén los bestand (`index.html`), geen buildstap nodig. Open het in een browser om het te bekijken.
+Website voor Go Bikes, verkoop van fatbikes. Eén HTML-bestand (`index.html`) plus de map `img/`.
+Geen buildstap nodig: open `index.html` in een browser om het te bekijken.
 
 ## Wat je nog moet aanpassen
 
 Zoek in `index.html` naar deze plekken (er staat een opmerking bij):
 
-- **Contact**: adres (`Straatnaam 1`), telefoonnummer (`+31 (0)0 000 0000`) en e-mail (`info@gobikes.nl`).
+- **Contact**: adres (`Straatnaam 1`), telefoonnummer (`+31 6 00 00 00 00`) en e-mail (`info@gobikes.nl`).
+- **WhatsApp**: vervang `31600000000` (komt 2x voor) door jullie nummer.
 - **Openingstijden**: de tabel onder het adres.
-- **Aanbod**: namen, beschrijvingen en prijzen van de vier fietsen.
-- **Verhuur**: de huurprijzen in de tabel.
-- **Kleuren**: bovenaan in `:root` (`--accent`, `--ink`, `--green`).
+- **Fatbike V8**: prijs (nu "Prijs op aanvraag") en eventueel extra specificaties.
+- **Meer modellen**: kopieer het hele `<article class="model">`-blok en zet een nieuwe foto in `img/`.
+- **Kleuren**: bovenaan in `:root` (`--accent`, `--ink`).
 
 ## Online zetten
 
