@@ -28,7 +28,7 @@ toevoegen doe je met één regel in `lib/sectoren.js`.
 5. **Jij keurt goed.** Je leest de berichten, past aan wat je wil en keurt goed.
    Er vertrekt niets zonder jouw klik.
 6. **Versturen.** Goedgekeurde mails gaan één voor één weg, standaard om de
-   1 à 2 minuten en hoogstens 30 per dag. Kappers zonder e-mailadres krijgen
+   1 à 2 minuten en hoogstens 30 per dag. Bedrijven zonder e-mailadres krijgen
    een WhatsApp-knop: die opent WhatsApp met het bericht al ingevuld, jij drukt
    zelf op verzenden.
 7. **Opvolgen.** Antwoorden komen gewoon in je Gmail. In het dashboard zet je een
