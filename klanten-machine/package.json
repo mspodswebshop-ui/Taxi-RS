@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build": "node build-standalone.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -18,5 +19,8 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "nodemailer": "^7.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }

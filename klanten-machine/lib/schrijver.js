@@ -99,7 +99,7 @@ export function heeftClaude() {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
-async function claudeBericht(lead, ins) {
+async function claudeBericht(lead, ins, cl) {
   const feiten = {
     taal: ins.taal === "en" ? "Engels" : "Nederlands (Vlaams mag)",
     bedrijf: lead.naam,
@@ -113,7 +113,7 @@ async function claudeBericht(lead, ins) {
     demoLink: ins.demoLink || null,
     handtekening: [ins.naam, ins.bedrijf, ins.telefoon].filter(Boolean).join("\n"),
   };
-  const res = await claude().beta.messages.create({
+  const res = await cl.beta.messages.create({
     model: MODEL,
     max_tokens: 4000,
     system: SYSTEEM,
@@ -132,11 +132,15 @@ async function claudeBericht(lead, ins) {
   return data;
 }
 
-/** Geeft {onderwerp, bericht, geschrevenDoor}. Valt terug op het sjabloon. */
-export async function schrijfBericht(lead, ins) {
-  if (heeftClaude()) {
+/**
+ * Geeft {onderwerp, bericht, geschrevenDoor}. Valt terug op het sjabloon.
+ * De HTML-versie geeft zelf een client mee (met de sleutel uit de browser).
+ */
+export async function schrijfBericht(lead, ins, { client: eigenClient } = {}) {
+  const cl = eigenClient ?? (heeftClaude() ? claude() : null);
+  if (cl) {
     try {
-      return { ...(await claudeBericht(lead, ins)), geschrevenDoor: "Claude" };
+      return { ...(await claudeBericht(lead, ins, cl)), geschrevenDoor: "Claude" };
     } catch (e) {
       console.error(`Claude kon geen bericht schrijven voor ${lead.naam}:`, e.message);
     }

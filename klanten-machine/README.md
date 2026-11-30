@@ -34,6 +34,26 @@ toevoegen doe je met één regel in `lib/sectoren.js`.
 7. **Opvolgen.** Antwoorden komen gewoon in je Gmail. In het dashboard zet je een
    bedrijf op "Heeft geantwoord" of "Geen interesse".
 
+## Als één HTML-bestand (geen installatie)
+
+`klanten-machine.html` is de hele machine in één bestand. Dubbelklik erop en
+hij opent in je browser. Je kunt hem ook op Netlify of je eigen webruimte zetten.
+
+Verschillen met de serverversie hieronder:
+
+- **Websites nakijken doet Claude.** Een browser mag de website van een ander
+  bedrijf niet lezen, dus vul je Claude API-sleutel in. Zonder sleutel kijk je
+  ze zelf na: open de website en klik "Kan al online boeken" of "Kan nog niet".
+- **Versturen doe jij.** Een browser kan zelf geen mail versturen. Klik
+  "Verstuur via Gmail", "Via mail-app" of "Via WhatsApp": het bericht staat
+  klaar, jij drukt op verzenden. Met "Verstuur volgende" ga je zo snel de hele
+  lijst door.
+- **Afmelden:** onder elke mail staat "Antwoord gewoon 'stop'". Doet iemand dat,
+  klik dan "Wil niets meer"; die komt nooit meer in je lijst.
+- **Alles staat in je browser,** ook je sleutels. Download af en toe een backup.
+
+Na een wijziging in de code maak je het bestand opnieuw met `npm run build`.
+
 ## Starten op je eigen computer (het eenvoudigst)
 
 Je hebt [Node.js](https://nodejs.org) 20 of nieuwer nodig.
@@ -103,4 +123,5 @@ npm test
 - `lib/schrijver.js`: Claude of het sjabloon
 - `lib/verzender.js`: e-mail via SMTP, met afmeldlink
 - `public/index.html`: het dashboard
+- `standalone/`: de HTML-versie; `npm run build` maakt er `klanten-machine.html` van
 - `data/db.json`: je lijst (wordt niet mee in git gezet)

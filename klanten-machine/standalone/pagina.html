@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klanten-machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
+.links a.alt{background:#fff;color:var(--ink);border:1px solid #cfc8bc}
+.voet{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.voet label{display:inline-flex}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Klanten-machine</h1><div style="color:#bdb7ad;font-size:14px">Zoeken, nakijken, schrijven. Jij verstuurt.</div></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <div id="waarschuwingen" class="row"></div>
+
+  <details class="card" id="insCard">
+    <summary><b>Jouw gegevens, aanbod en sleutels</b> <small style="color:var(--mut)">blijven in deze browser</small></summary>
+    <form id="insForm" class="grid2" style="margin-top:14px">
+      <label>Jouw naam<input id="i-naam" autocomplete="name"></label>
+      <label>Bedrijfsnaam<input id="i-bedrijf"></label>
+      <label>Telefoon<input id="i-telefoon" autocomplete="tel"></label>
+      <label>Link naar een voorbeeld<input id="i-demoLink" placeholder="https://"></label>
+      <label>Prijs<input id="i-prijs"></label>
+      <label>Taal van de berichten<select id="i-taal"><option value="nl">Nederlands</option><option value="en">Engels</option></select></label>
+      <label style="grid-column:1/-1">Wat je verkoopt <small>komt letterlijk in elk bericht, dus schrijf alleen op wat echt klopt</small><textarea id="i-aanbod"></textarea></label>
+      <label>Landcode voor WhatsApp<select id="i-landcode"><option value="32">België (+32)</option><option value="31">Nederland (+31)</option><option value="33">Frankrijk (+33)</option><option value="49">Duitsland (+49)</option></select></label>
+      <label>Claude API-sleutel <small>kijkt websites na en schrijft de berichten</small><input id="k-claude" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+      <label>Google Places-sleutel <small>optioneel, vindt veel meer bedrijven</small><input id="k-google" type="password" autocomplete="off"></label>
+      <div class="row" style="align-self:end"><button class="dark" type="submit">Bewaren</button><span id="insOk" style="color:var(--green)"></span></div>
+    </form>
+  </details>
+
+  <section class="card">
+    <h2>1. Zoek bedrijven</h2>
+    <form id="zoekForm" class="zoek">
+      <label>Soort bedrijf<select id="sector"></select></label>
+      <label id="eigenWrap" hidden>Zelf typen<input id="eigenTerm" maxlength="60" placeholder="bv. hondentrimsalon"></label>
+      <label>Stad of gemeente<input id="stad" placeholder="bv. Antwerpen" required></label>
+      <label>Wie zoek je?<select id="doel"></select></label>
+      <button class="go" type="submit" id="zoekKnop">Zoeken</button>
+    </form>
+    <div id="taak" hidden style="margin-top:12px"><div id="taakTekst"></div><div class="bar"><i id="taakBar"></i></div></div>
+    <div id="melding" style="margin-top:10px;font-size:14px" role="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Kijk na, schrijf, keur goed en verstuur</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="scroll"><table>
+      <thead><tr><th><input type="checkbox" id="alles" aria-label="Alles selecteren"></th><th>Bedrijf</th><th>Online?</th><th>Contact</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rijen"></tbody>
+    </table></div>
+  </section>
+
+  <div class="sticky" id="acties">
+    <span id="selTekst">0 geselecteerd</span>
+    <div class="row">
+      <button id="bNakijken">Websites nakijken</button>
+      <button id="bSchrijf">Schrijf berichten</button>
+      <button id="bKeur">Keur goed</button>
+      <button class="go" id="bVolgende">Verstuur volgende</button>
+    </div>
+  </div>
+
+  <section class="card voet">
+    <b>Je lijst bewaren</b>
+    <button id="bBackup" type="button">Backup downloaden</button>
+    <label><button id="bTerug" type="button">Backup terugzetten</button><input id="terugBestand" type="file" accept=".json,application/json" hidden></label>
+    <button id="bCsv" type="button">CSV downloaden</button>
+    <small style="color:var(--mut)">Alles staat in deze browser. Wis je je browsergegevens, dan is de lijst weg, dus download af en toe een backup.</small>
+  </section>
+</main>
+
+<dialog id="dlg"><form method="dialog" class="dlg" id="dlgForm">
+  <h3 id="dNaam"></h3>
+  <div id="dInfo" style="font-size:14px;color:var(--mut)"></div>
+  <div class="row" id="dKlasse">
+    <span style="font-size:14px">Zelf nagekeken?</span>
+    <button value="isOnline" formnovalidate>Kan al online boeken</button>
+    <button value="nietOnline" formnovalidate>Kan nog niet online boeken</button>
+  </div>
+  <label>E-mailadres<input id="dEmail" type="email"></label>
+  <label>Onderwerp<input id="dOnderwerp"></label>
+  <label>Bericht <small>Onderaan komt automatisch: "Liever geen berichten meer? Antwoord gewoon 'stop'."</small><textarea id="dBericht" style="min-height:240px"></textarea></label>
+  <label>Notitie<input id="dNotitie" placeholder="bv. belde terug, wil demo dinsdag"></label>
+  <div class="row">
+    <button class="dark" value="opslaan">Opslaan</button>
+    <button value="goedgekeurd">Opslaan en goedkeuren</button>
+  </div>
+  <div id="dVerstuur">
+    <div style="font-size:14px;margin-bottom:6px">Versturen: het bericht staat klaar, jij drukt op verzenden. De machine zet het meteen op "Verstuurd".</div>
+    <div class="links">
+      <a id="dGmail" target="_blank" rel="noopener">Verstuur via Gmail</a>
+      <a id="dMail" class="alt">Via mail-app</a>
+      <a id="dWa" class="alt" target="_blank" rel="noopener">Via WhatsApp</a>
+    </div>
+  </div>
+  <div class="row">
+    <button value="beantwoord">Heeft geantwoord</button>
+    <button value="geen_interesse">Geen interesse</button>
+    <button value="afgemeld">Wil niets meer</button>
+    <button value="overgeslagen">Overslaan</button>
+    <button value="annuleer" formnovalidate>Sluiten</button>
+  </div>
+</form></dialog>
+
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
