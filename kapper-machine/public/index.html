@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapper-machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#16161a;--mut:#6b665f;--line:#e3ddd3;--red:#d7262f;--blue:#2453d6;--green:#1f8a55;--amber:#b7791f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:20px max(4vw,16px);display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;border-left:10px solid;border-image:repeating-linear-gradient(-45deg,var(--red) 0 12px,#fff 12px 24px,var(--blue) 24px 36px,#fff 36px 48px) 10}
+h1{font:400 40px/1 Anton,sans-serif;margin:0;letter-spacing:.01em}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px}
+.stat b{display:block;font:400 30px/1 Anton,sans-serif}
+.stat span{font-size:13px;color:#bdb7ad}
+main{padding:20px max(4vw,16px) 60px;display:grid;gap:18px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{font-size:18px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 18px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--mut)}
+input,textarea,select{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid #cfc8bc;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+button{font:600 15px Inter,sans-serif;border:1px solid #cfc8bc;background:#fff;color:var(--ink);border-radius:999px;min-height:42px;padding:0 18px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.check{display:flex;gap:8px;align-items:center;font-weight:400}
+.check input{width:auto}
+.notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.p-telefoon{background:#fde4e5;color:#a3121a}.p-online{background:#eceae6;color:var(--mut)}.p-onbekend{background:#fdf1dc;color:#8a5a12}
+.s-nieuw{background:#eceae6}.s-geschreven{background:#e2e9fb;color:#1c3f9e}.s-goedgekeurd{background:#dff3e8;color:#16683f}.s-wachtrij{background:#fdf1dc;color:#8a5a12}
+.s-verstuurd{background:var(--ink);color:#fff}.s-beantwoord{background:var(--green);color:#fff}.s-mislukt,.s-afgemeld{background:#fde4e5;color:#a3121a}.s-geen_interesse,.s-overgeslagen{background:#eceae6;color:var(--mut)}
+.bar{height:8px;background:#eceae6;border-radius:4px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .4s}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{min-height:36px;padding:0 14px;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td small{display:block;color:var(--mut)}
+td a{color:var(--blue)}
+tr:hover td{background:#faf8f4}
+.sticky{position:sticky;bottom:0;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sticky button{background:#fff}
+.sticky button.go{background:var(--red);color:#fff}
+.warn{background:#fdf1dc;border:1px solid #f1d7a8;color:#6d4710;border-radius:10px;padding:10px 14px;font-size:14px}
+.log{font-size:13px;color:var(--mut);max-height:220px;overflow:auto;margin:0;padding-left:18px}
+dialog{border:0;border-radius:16px;padding:0;width:min(720px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(10,10,12,.55)}
+.dlg{padding:20px;display:grid;gap:12px;overflow:auto;max-height:92vh}
+.dlg h3{margin:0;font-size:22px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+@media(max-width:700px){h1{font-size:32px}.sticky{padding:8px 10px;gap:6px}.sticky .row{gap:6px}.sticky button{min-height:34px;padding:0 11px;font-size:13px}#selTekst{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Kapper-machine</h1><div style="color:#bdb7ad;font-size:14px">Zoeken, schrijven, versturen. Jij keurt goed.</div></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <div id="waarschuwingen" class="row"></div>
+
+  <details class="card" id="insCard">
+    <summary><b>Jouw gegevens en aanbod</b> <small style="color:var(--mut)">komt in elk bericht</small></summary>
+    <form id="insForm" class="grid2" style="margin-top:14px">
+      <label>Jouw naam<input id="i-naam" autocomplete="name"></label>
+      <label>Bedrijfsnaam <small>verplicht vermeld bij zakelijke mails</small><input id="i-bedrijf"></label>
+      <label>Telefoon<input id="i-telefoon" autocomplete="tel"></label>
+      <label>Link naar een voorbeeldpagina<input id="i-demoLink" placeholder="https://"></label>
+      <label>Prijs<input id="i-prijs"></label>
+      <label>Taal van de berichten<select id="i-taal"><option value="nl">Nederlands</option><option value="en">Engels</option></select></label>
+      <label style="grid-column:1/-1">Wat je verkoopt <small>Claude gebruikt alleen wat hier staat, dus schrijf alleen op wat echt klopt</small><textarea id="i-aanbod"></textarea></label>
+      <label>Landcode voor WhatsApp<select id="i-landcode"><option value="32">België (+32)</option><option value="31">Nederland (+31)</option><option value="33">Frankrijk (+33)</option><option value="49">Duitsland (+49)</option></select></label>
+      <div class="row" style="align-self:end"><button class="dark" type="submit">Bewaren</button><span id="insOk" style="color:var(--green)"></span></div>
+    </form>
+  </details>
+
+  <section class="card">
+    <h2>1. Zoek kappers</h2>
+    <form id="zoekForm" class="row">
+      <input id="stad" placeholder="Stad of gemeente, bv. Antwerpen" style="max-width:320px" required>
+      <label class="check"><input type="checkbox" id="alleenBarbers" checked> Alleen barbers en herenkappers</label>
+      <button class="go" type="submit" id="zoekKnop">Zoeken</button>
+    </form>
+    <div id="taak" hidden style="margin-top:12px"><div id="taakTekst"></div><div class="bar"><i id="taakBar"></i></div></div>
+    <div id="melding" style="margin-top:10px;font-size:14px"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Schrijf, keur goed en verstuur</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="scroll"><table>
+      <thead><tr><th><input type="checkbox" id="alles" aria-label="Alles selecteren"></th><th>Zaak</th><th>Hoe ze boeken</th><th>Contact</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rijen"></tbody>
+    </table></div>
+  </section>
+
+  <div class="sticky" id="acties">
+    <span id="selTekst">0 geselecteerd</span>
+    <div class="row">
+      <button id="bSchrijf">Schrijf berichten</button>
+      <button id="bKeur">Keur goed</button>
+      <button class="go" id="bVerstuur">Verstuur goedgekeurde</button>
+      <button id="bStop">Stop wachtrij</button>
+      <a href="/api/export.csv" style="color:#fff;font-size:14px">CSV</a>
+    </div>
+  </div>
+
+  <section class="card"><h2>Logboek</h2><ul class="log" id="log"></ul></section>
+</main>
+
+<dialog id="dlg"><form method="dialog" class="dlg" id="dlgForm">
+  <h3 id="dNaam"></h3>
+  <div id="dInfo" style="font-size:14px;color:var(--mut)"></div>
+  <label>E-mailadres<input id="dEmail" type="email"></label>
+  <label>Onderwerp<input id="dOnderwerp"></label>
+  <label>Bericht <small>Onder elke mail komt automatisch een afmeldlink.</small><textarea id="dBericht" style="min-height:260px"></textarea></label>
+  <label>Notitie<input id="dNotitie" placeholder="bv. belde terug, wil demo dinsdag"></label>
+  <div class="row">
+    <button class="dark" value="opslaan">Opslaan</button>
+    <button class="go" value="goedgekeurd">Opslaan en goedkeuren</button>
+    <a id="dWa" target="_blank" rel="noopener">Open in WhatsApp</a>
+  </div>
+  <div class="row">
+    <button value="beantwoord">Heeft geantwoord</button>
+    <button value="geen_interesse">Geen interesse</button>
+    <button value="overgeslagen">Overslaan</button>
+    <button value="annuleer" formnovalidate>Sluiten</button>
+  </div>
+</form></dialog>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const STATUS = { nieuw: "Nieuw", geschreven: "Bericht klaar", goedgekeurd: "Goedgekeurd", wachtrij: "In wachtrij", verstuurd: "Verstuurd", mislukt: "Mislukt", beantwoord: "Geantwoord", geen_interesse: "Geen interesse", overgeslagen: "Overgeslagen", afgemeld: "Afgemeld" };
+const TABS = [
+  ["doel", "Doelgroep", (l) => l.boeking === "telefoon" && !["verstuurd", "beantwoord", "geen_interesse", "overgeslagen", "afgemeld"].includes(l.status)],
+  ["mail", "Met e-mail", (l) => l.boeking === "telefoon" && l.email && ["nieuw", "geschreven", "goedgekeurd", "mislukt"].includes(l.status)],
+  ["tel", "Alleen telefoon", (l) => l.boeking === "telefoon" && !l.email && !["verstuurd", "beantwoord", "geen_interesse", "overgeslagen", "afgemeld"].includes(l.status)],
+  ["weg", "Verstuurd", (l) => ["wachtrij", "verstuurd"].includes(l.status)],
+  ["ant", "Antwoorden", (l) => l.status === "beantwoord"],
+  ["alle", "Alle", () => true],
+];
+let st = null, tab = "doel", sel = new Set(), huidig = null;
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, { headers: { "content-type": "application/json" }, ...opts, body: opts.body && JSON.stringify(opts.body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.fout || "Er ging iets mis");
+  return d;
+}
+
+function render() {
+  const L = st.leads, c = st.config;
+  const tel = L.filter((l) => l.boeking === "telefoon");
+  $("stats").innerHTML = [
+    [L.length, "gevonden"], [tel.length, "boeken per telefoon"], [tel.filter((l) => l.email).length, "met e-mail"],
+    [`${c.verstuurdVandaag}/${c.maxPerDag}`, "vandaag verstuurd"], [L.filter((l) => l.status === "beantwoord").length, "antwoorden"],
+  ].map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+
+  const w = [];
+  if (c.testmodus) w.push("Testmodus: mails worden niet echt verstuurd. Vul SMTP_USER en SMTP_PASS in om echt te versturen.");
+  if (!c.claude) w.push("Geen ANTHROPIC_API_KEY: berichten komen uit een sjabloon in plaats van door Claude geschreven.");
+  if (!c.google) w.push("Alleen OpenStreetMap als bron. Met GOOGLE_PLACES_API_KEY vind je veel meer zaken.");
+  if (!st.instellingen.naam || !st.instellingen.bedrijf) w.push("Vul eerst je naam en bedrijfsnaam in bij 'Jouw gegevens'.");
+  $("waarschuwingen").innerHTML = w.map((t) => `<div class="warn">${esc(t)}</div>`).join("");
+
+  const t = st.taak;
+  $("taak").hidden = !t.bezig;
+  $("taakTekst").textContent = `${t.stap}${t.totaal ? ` (${t.klaar}/${t.totaal})` : ""}`;
+  $("taakBar").style.width = t.totaal ? (100 * t.klaar) / t.totaal + "%" : "15%";
+  $("melding").textContent = t.bezig ? "" : t.melding || "";
+  for (const id of ["zoekKnop", "bSchrijf"]) $(id).disabled = t.bezig;
+
+  $("tabs").innerHTML = TABS.map(([k, n, f]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${n} (${L.filter(f).length})</button>`).join("");
+  const filter = TABS.find((x) => x[0] === tab)[2];
+  const rijen = L.filter(filter);
+  $("rijen").innerHTML = rijen.length ? rijen.map((l) => `<tr>
+    <td><input type="checkbox" data-sel="${esc(l.id)}" ${sel.has(l.id) ? "checked" : ""} aria-label="Selecteer ${esc(l.naam)}"></td>
+    <td><b>${esc(l.naam)}</b><small>${esc(l.adres || l.stad)}</small></td>
+    <td><span class="pill p-${esc(l.boeking)}">${l.boeking === "telefoon" ? "Telefoon" : l.boeking === "online" ? "Al online" : "Onbekend"}</span><small>${esc(l.reden)}</small></td>
+    <td>${l.email ? esc(l.email) : '<small>geen e-mail</small>'}${l.telefoon ? `<small>${esc(l.telefoon)}${l.whatsapp ? ` · <a href="${esc(l.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</small>` : ""}${l.website ? `<small><a href="${esc(l.website)}" target="_blank" rel="noopener">website</a></small>` : ""}</td>
+    <td><span class="pill s-${esc(l.status)}">${esc(STATUS[l.status] || l.status)}</span>${l.fout ? `<small>${esc(l.fout)}</small>` : ""}${l.verstuurdOp ? `<small>${esc(new Date(l.verstuurdOp).toLocaleString("nl-BE"))}</small>` : ""}</td>
+    <td><button type="button" data-open="${esc(l.id)}">${l.bericht ? "Bekijk" : "Open"}</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="empty">${L.length ? "Niets in deze lijst." : "Nog geen kappers. Zoek hierboven in een stad."}</td></tr>`;
+  $("alles").checked = rijen.length > 0 && rijen.every((l) => sel.has(l.id));
+  $("selTekst").textContent = `${sel.size} geselecteerd`;
+  $("log").innerHTML = st.log.map((x) => `<li>${esc(new Date(x.op).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" }))} ${esc(x.tekst)}</li>`).join("");
+}
+
+function vulInstellingen() {
+  for (const [k, v] of Object.entries(st.instellingen)) if ($("i-" + k)) $("i-" + k).value = v;
+  if (!st.instellingen.naam) $("insCard").open = true;
+}
+
+async function ververs() {
+  try { st = await api("/api/status"); render(); } catch (e) { $("melding").textContent = e.message; }
+}
+
+$("insForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const body = {};
+  for (const k of Object.keys(st.instellingen)) if ($("i-" + k)) body[k] = $("i-" + k).value;
+  await api("/api/instellingen", { method: "PUT", body });
+  $("insOk").textContent = "Bewaard"; setTimeout(() => ($("insOk").textContent = ""), 2000);
+  ververs();
+};
+
+$("zoekForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try { await api("/api/zoek", { method: "POST", body: { stad: $("stad").value, alleenBarbers: $("alleenBarbers").checked } }); }
+  catch (err) { $("melding").textContent = err.message; }
+  ververs();
+};
+
+$("tabs").onclick = (e) => { const k = e.target.dataset.tab; if (k) { tab = k; render(); } };
+$("rijen").onclick = (e) => {
+  const s = e.target.dataset.sel; if (s) { e.target.checked ? sel.add(s) : sel.delete(s); render(); }
+  const o = e.target.dataset.open; if (o) open(o);
+};
+$("alles").onchange = (e) => {
+  const f = TABS.find((x) => x[0] === tab)[2];
+  for (const l of st.leads.filter(f)) e.target.checked ? sel.add(l.id) : sel.delete(l.id);
+  render();
+};
+
+async function bulk(url, label) {
+  if (!sel.size) return ($("melding").textContent = "Selecteer eerst kappers in de lijst.");
+  try {
+    const r = await api(url, { method: "POST", body: { ids: [...sel] } });
+    if (label) $("melding").textContent = label(r);
+  } catch (e) { $("melding").textContent = e.message; }
+  ververs();
+}
+$("bSchrijf").onclick = () => bulk("/api/schrijf");
+$("bKeur").onclick = () => bulk("/api/goedkeuren", (r) => `${r.goedgekeurd} berichten goedgekeurd.`);
+$("bVerstuur").onclick = () => {
+  const n = st.leads.filter((l) => sel.has(l.id) && l.status === "goedgekeurd" && l.email).length;
+  if (!n) return ($("melding").textContent = "Geen goedgekeurde berichten met e-mailadres geselecteerd.");
+  $("melding").textContent = "";
+  if ($("bVerstuur").dataset.zeker !== "1") {
+    $("bVerstuur").dataset.zeker = "1";
+    $("bVerstuur").textContent = `Zeker? ${n} mails versturen`;
+    setTimeout(() => { $("bVerstuur").dataset.zeker = ""; $("bVerstuur").textContent = "Verstuur goedgekeurde"; }, 5000);
+    return;
+  }
+  $("bVerstuur").dataset.zeker = ""; $("bVerstuur").textContent = "Verstuur goedgekeurde";
+  bulk("/api/verstuur", (r) => `${r.inWachtrij} mails in de wachtrij. Ze vertrekken één voor één, ongeveer om de ${Math.round(st.config.vertragingSec / 60 * 10) / 10} minuut.`);
+};
+$("bStop").onclick = async () => { const r = await api("/api/wachtrij/stop", { method: "POST" }); $("melding").textContent = `${r.gestopt} mails tegengehouden.`; ververs(); };
+
+function open(id) {
+  huidig = st.leads.find((l) => l.id === id);
+  $("dNaam").textContent = huidig.naam;
+  $("dInfo").textContent = [huidig.adres, huidig.telefoon, huidig.reden, huidig.geschrevenDoor && `geschreven door ${huidig.geschrevenDoor}`].filter(Boolean).join(" · ");
+  $("dEmail").value = huidig.email || "";
+  $("dOnderwerp").value = huidig.onderwerp || "";
+  $("dBericht").value = huidig.bericht || "";
+  $("dNotitie").value = huidig.notitie || "";
+  $("dWa").hidden = !huidig.whatsapp; $("dWa").href = huidig.whatsapp || "#";
+  $("dlg").showModal();
+}
+$("dlg").addEventListener("close", async () => {
+  const v = $("dlg").returnValue;
+  if (!huidig || !v || v === "annuleer") return;
+  const body = { email: $("dEmail").value.trim(), onderwerp: $("dOnderwerp").value, bericht: $("dBericht").value, notitie: $("dNotitie").value };
+  if (v !== "opslaan") body.status = v;
+  else if (huidig.status === "nieuw" && body.bericht) body.status = "geschreven";
+  try { await api("/api/leads/" + encodeURIComponent(huidig.id), { method: "PUT", body }); } catch (e) { $("melding").textContent = e.message; }
+  ververs();
+});
+
+(async () => { await ververs(); if (st) vulInstellingen(); setInterval(ververs, 2500); })();
+}
+</script>
+</body>
+</html>

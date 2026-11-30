@@ -1,0 +1,167 @@
+/**
+ * Zoekt kapperszaken in een stad.
+ *
+ * Bron 1 (altijd, gratis): OpenStreetMap via de Overpass API.
+ * Bron 2 (als GOOGLE_PLACES_API_KEY is ingevuld): Google Places. Die kent
+ * veel meer zaken, vooral kleine barbershops. Kost een paar cent per zoektocht.
+ */
+
+const OVERPASS = process.env.OVERPASS_URL ? [process.env.OVERPASS_URL] : [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
+
+const BARBER_NAAM = /barb|fade|cuts?\b|kapsalon\s*heren|herenkapper|men'?s|gentle|blade|razor|trim|coiffeur\s*homme|scheer/i;
+
+const regexVeilig = (s) => s.replace(/[.*+?^${}()|[\]\\"]/g, "\\$&");
+
+export function overpassQuery(stad) {
+  const s = regexVeilig(stad.trim());
+  return `[out:json][timeout:90];
+(
+  area["boundary"="administrative"]["name"~"^${s}$",i];
+  area["boundary"="administrative"]["name:nl"~"^${s}$",i];
+)->.a;
+(
+  nwr["shop"="hairdresser"](area.a);
+  nwr["shop"="barber"](area.a);
+  nwr["craft"="hairdresser"](area.a);
+);
+out center tags;`;
+}
+
+/** Zet de ruwe Overpass-uitvoer om naar leads. */
+export function leesOverpass(json, stad) {
+  return (json.elements || [])
+    .filter((el) => el.tags?.name)
+    .map((el) => {
+      const t = el.tags;
+      const straat = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
+      const plaats = [t["addr:postcode"], t["addr:city"]].filter(Boolean).join(" ");
+      return {
+        id: `osm-${el.type}-${el.id}`,
+        bron: "OpenStreetMap",
+        naam: t.name,
+        adres: [straat, plaats].filter(Boolean).join(", "),
+        stad,
+        telefoon: t.phone || t["contact:phone"] || t["contact:mobile"] || "",
+        website: t.website || t["contact:website"] || t.url || "",
+        email: t.email || t["contact:email"] || "",
+        instagram: t["contact:instagram"] || "",
+        barber:
+          t.shop === "barber" ||
+          /barber|male/i.test(t.hairdresser || "") ||
+          BARBER_NAAM.test(t.name),
+      };
+    });
+}
+
+async function zoekOverpass(stad) {
+  const body = "data=" + encodeURIComponent(overpassQuery(stad));
+  let laatsteFout;
+  for (const url of OVERPASS) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        body,
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        signal: AbortSignal.timeout(100_000),
+      });
+      if (!res.ok) throw new Error(`Overpass gaf HTTP ${res.status}`);
+      return leesOverpass(await res.json(), stad);
+    } catch (e) {
+      laatsteFout = e;
+    }
+  }
+  throw new Error(`OpenStreetMap niet bereikbaar: ${laatsteFout?.message}`);
+}
+
+/** Google Places (New) Text Search, tot 60 resultaten per zoekterm. */
+async function zoekGoogle(stad, sleutel) {
+  const velden = [
+    "places.id",
+    "places.displayName",
+    "places.formattedAddress",
+    "places.internationalPhoneNumber",
+    "places.nationalPhoneNumber",
+    "places.websiteUri",
+    "places.businessStatus",
+    "nextPageToken",
+  ].join(",");
+  const leads = [];
+  for (const term of [`barber in ${stad}`, `herenkapper in ${stad}`]) {
+    let pageToken;
+    for (let pagina = 0; pagina < 3; pagina++) {
+      const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "X-Goog-Api-Key": sleutel,
+          "X-Goog-FieldMask": velden,
+        },
+        body: JSON.stringify({ textQuery: term, pageSize: 20, ...(pageToken && { pageToken }) }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!res.ok) throw new Error(`Google Places gaf HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const data = await res.json();
+      for (const p of data.places || []) {
+        if (p.businessStatus && p.businessStatus !== "OPERATIONAL") continue;
+        leads.push({
+          id: `g-${p.id}`,
+          bron: "Google",
+          naam: p.displayName?.text || "",
+          adres: p.formattedAddress || "",
+          stad,
+          telefoon: p.internationalPhoneNumber || p.nationalPhoneNumber || "",
+          website: p.websiteUri || "",
+          email: "",
+          instagram: "",
+          barber: true,
+        });
+      }
+      pageToken = data.nextPageToken;
+      if (!pageToken) break;
+      // Google wil een korte pauze voor de volgende pagina klaarstaat.
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+  return leads;
+}
+
+/** Sleutel om dezelfde zaak uit twee bronnen samen te voegen. */
+export function dubbelSleutel(lead) {
+  const cijfers = String(lead.telefoon || "").replace(/\D/g, "");
+  // Laatste 8 cijfers: zo matcht "+32 3 123 45 67" met "03 123 45 67".
+  if (cijfers.length >= 8) return "tel:" + cijfers.slice(-8);
+  return "naam:" + String(lead.naam).toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+export function voegSamen(lijsten) {
+  const per = new Map();
+  for (const lead of lijsten.flat()) {
+    if (!lead.naam) continue;
+    const k = dubbelSleutel(lead);
+    const bestaand = per.get(k);
+    if (!bestaand) {
+      per.set(k, { ...lead });
+      continue;
+    }
+    for (const veld of ["telefoon", "website", "email", "adres", "instagram"]) {
+      if (!bestaand[veld] && lead[veld]) bestaand[veld] = lead[veld];
+    }
+    bestaand.barber ||= lead.barber;
+    if (!bestaand.bron.includes(lead.bron)) bestaand.bron += " + " + lead.bron;
+  }
+  return [...per.values()];
+}
+
+/** Zoekt in alle beschikbare bronnen. Geeft ook terug welke bron faalde. */
+export async function zoekKappers(stad, { googleSleutel } = {}) {
+  const taken = [zoekOverpass(stad)];
+  if (googleSleutel) taken.push(zoekGoogle(stad, googleSleutel));
+  const resultaten = await Promise.allSettled(taken);
+  const fouten = resultaten.filter((r) => r.status === "rejected").map((r) => r.reason.message);
+  const lijsten = resultaten.filter((r) => r.status === "fulfilled").map((r) => r.value);
+  if (!lijsten.length) throw new Error(fouten.join(" / "));
+  return { leads: voegSamen(lijsten), fouten };
+}

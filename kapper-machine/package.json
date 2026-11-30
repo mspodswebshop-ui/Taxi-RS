@@ -1,0 +1,22 @@
+{
+  "name": "kapper-machine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vindt kappers die nog telefonisch boeken, schrijft hen een persoonlijk bericht en verstuurt het na jouw goedkeuring",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "nodemailer": "^7.0.0"
+  }
+}

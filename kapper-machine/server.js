@@ -1,0 +1,305 @@
+/**
+ * Kapper-machine: vindt kappers die nog telefonisch boeken, schrijft hen een
+ * persoonlijk bericht en verstuurt dat na jouw goedkeuring, in een rustig tempo.
+ *
+ * Starten: npm start, daarna http://localhost:3000
+ */
+import "dotenv/config";
+import crypto from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import { laad, bewaar, bewaarNu } from "./lib/opslag.js";
+import { zoekKappers } from "./lib/zoeker.js";
+import { controleerWebsite } from "./lib/website.js";
+import { schrijfBericht, standaardInstellingen, heeftClaude, whatsappNummer } from "./lib/schrijver.js";
+import { verstuur, isTestmodus, controleerToken, volledigeTekst } from "./lib/verzender.js";
+
+const hier = path.dirname(fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT || 3000);
+const MAX_PER_DAG = Number(process.env.MAX_PER_DAG || 30);
+const VERTRAGING_SEC = Number(process.env.VERTRAGING_SEC || 90);
+
+const db = laad({ leads: [], instellingen: standaardInstellingen(), afgemeld: [], log: [] });
+db.instellingen = { ...standaardInstellingen(), ...db.instellingen };
+
+// Wat de machine op dit moment doet; het dashboard toont dit als voortgang.
+let taak = { bezig: false, soort: "", stap: "", klaar: 0, totaal: 0, melding: "" };
+
+const app = express();
+app.use(express.json({ limit: "1mb" }));
+
+// --- Afmelden: moet zonder wachtwoord werken, want de kapper klikt erop. ---
+app.get("/afmelden", (req, res) => {
+  const lead = db.leads.find((l) => l.id === req.query.id);
+  const ok = lead && controleerToken(lead.id, req.query.t);
+  if (ok && lead.status !== "afgemeld") {
+    lead.status = "afgemeld";
+    db.afgemeld.push({ email: lead.email, telefoon: lead.telefoon, naam: lead.naam, op: new Date().toISOString() });
+    logboek(`${lead.naam} heeft zich afgemeld`);
+    bewaar(db);
+  }
+  res.type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afgemeld</title><body style="font:18px/1.5 system-ui,sans-serif;max-width:520px;margin:15vh auto;padding:0 20px">
+<h1 style="font-size:28px">${ok ? "Je bent afgemeld" : "Deze link werkt niet"}</h1>
+<p>${ok ? "Je krijgt geen berichten meer van mij. Sorry voor de moeite." : "Misschien is de link onvolledig gekopieerd. Antwoord gewoon op de mail met 'stop' en ik haal je van de lijst."}</p></body>`);
+});
+
+app.get("/health", (_req, res) => res.json({ ok: true }));
+
+// --- Al de rest zit achter een wachtwoord zodra de app online staat. ---
+const WACHTWOORD = process.env.ADMIN_WACHTWOORD || "";
+app.use((req, res, next) => {
+  if (!WACHTWOORD) {
+    if (process.env.NODE_ENV === "production")
+      return res.status(503).send("Zet eerst ADMIN_WACHTWOORD in de omgevingsvariabelen.");
+    return next();
+  }
+  const [soort, waarde] = (req.headers.authorization || "").split(" ");
+  const pw = soort === "Basic" ? Buffer.from(waarde || "", "base64").toString().split(":").slice(1).join(":") : "";
+  const a = crypto.createHash("sha256").update(pw).digest();
+  const b = crypto.createHash("sha256").update(WACHTWOORD).digest();
+  if (crypto.timingSafeEqual(a, b)) return next();
+  res.set("WWW-Authenticate", 'Basic realm="Kapper-machine"').status(401).send("Wachtwoord nodig");
+});
+
+app.use(express.static(path.join(hier, "public")));
+
+function logboek(tekst) {
+  db.log.unshift({ op: new Date().toISOString(), tekst });
+  db.log = db.log.slice(0, 300);
+}
+
+function vandaag() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function verstuurdVandaag() {
+  return db.leads.filter((l) => l.verstuurdOp?.startsWith(vandaag())).length;
+}
+
+function isAfgemeld(lead) {
+  const tel = (lead.telefoon || "").replace(/\D/g, "").slice(-8);
+  return db.afgemeld.some(
+    (a) =>
+      (a.email && lead.email && a.email.toLowerCase() === lead.email.toLowerCase()) ||
+      (tel && a.telefoon && a.telefoon.replace(/\D/g, "").slice(-8) === tel),
+  );
+}
+
+function metLinks(lead) {
+  const wa = whatsappNummer(lead.telefoon, db.instellingen.landcode);
+  return {
+    ...lead,
+    whatsapp: wa && lead.bericht ? `https://wa.me/${wa}?text=${encodeURIComponent(lead.bericht)}` : wa ? `https://wa.me/${wa}` : "",
+  };
+}
+
+app.get("/api/status", (_req, res) => {
+  res.json({
+    leads: db.leads.map(metLinks),
+    instellingen: db.instellingen,
+    log: db.log.slice(0, 40),
+    taak,
+    config: {
+      claude: heeftClaude(),
+      google: Boolean(process.env.GOOGLE_PLACES_API_KEY),
+      testmodus: isTestmodus(),
+      maxPerDag: MAX_PER_DAG,
+      vertragingSec: VERTRAGING_SEC,
+      verstuurdVandaag: verstuurdVandaag(),
+    },
+  });
+});
+
+app.put("/api/instellingen", (req, res) => {
+  const toegestaan = Object.keys(standaardInstellingen());
+  for (const k of toegestaan) if (typeof req.body[k] === "string") db.instellingen[k] = req.body[k].slice(0, 2000);
+  bewaar(db);
+  res.json(db.instellingen);
+});
+
+// --- Stap 1: zoeken ---
+app.post("/api/zoek", (req, res) => {
+  const stad = String(req.body.stad || "").trim();
+  if (!stad) return res.status(400).json({ fout: "Vul een stad of gemeente in." });
+  if (taak.bezig) return res.status(409).json({ fout: "De machine is nog bezig." });
+  const alleenBarbers = req.body.alleenBarbers !== false;
+  taak = { bezig: true, soort: "zoeken", stap: `Kappers zoeken in ${stad}`, klaar: 0, totaal: 0, melding: "" };
+  res.json({ ok: true });
+  zoekEnControleer(stad, alleenBarbers).catch((e) => {
+    taak = { ...taak, bezig: false, melding: e.message };
+    logboek(`Zoeken in ${stad} mislukt: ${e.message}`);
+  });
+});
+
+async function zoekEnControleer(stad, alleenBarbers) {
+  const { leads, fouten } = await zoekKappers(stad, { googleSleutel: process.env.GOOGLE_PLACES_API_KEY });
+  const bekend = new Set(db.leads.map((l) => l.id));
+  const nieuw = leads.filter((l) => !bekend.has(l.id) && (!alleenBarbers || l.barber));
+  taak = { ...taak, stap: "Websites nakijken: kunnen ze al online boeken?", totaal: nieuw.length };
+
+  // Vier websites tegelijk, zodat het vlot gaat zonder iemand te overbelasten.
+  let volgende = 0;
+  async function werker() {
+    while (volgende < nieuw.length) {
+      const lead = nieuw[volgende++];
+      const r = await controleerWebsite(lead);
+      lead.boeking = r.boeking;
+      lead.reden = r.reden;
+      lead.emails = [...new Set([lead.email, ...r.emails].filter(Boolean))];
+      lead.email = lead.emails[0] || "";
+      lead.status = "nieuw";
+      lead.gevondenOp = new Date().toISOString();
+      if (isAfgemeld(lead)) lead.status = "afgemeld";
+      db.leads.push(lead);
+      taak.klaar++;
+      bewaar(db);
+    }
+  }
+  await Promise.all([werker(), werker(), werker(), werker()]);
+
+  const tel = nieuw.filter((l) => l.boeking === "telefoon").length;
+  const metMail = nieuw.filter((l) => l.boeking === "telefoon" && l.email).length;
+  const msg =
+    `${stad}: ${leads.length} zaken gevonden, ${nieuw.length} nieuw. ${tel} boeken nog per telefoon, ${metMail} daarvan met e-mailadres.` +
+    (fouten.length ? ` Let op: ${fouten.join(" / ")}` : "");
+  logboek(msg);
+  taak = { ...taak, bezig: false, stap: "Klaar", melding: msg };
+}
+
+// --- Stap 2: berichten schrijven ---
+app.post("/api/schrijf", (req, res) => {
+  if (taak.bezig) return res.status(409).json({ fout: "De machine is nog bezig." });
+  const ids = new Set(req.body.ids || []);
+  const doel = db.leads.filter((l) => ids.has(l.id) && !["afgemeld", "verstuurd", "wachtrij"].includes(l.status));
+  if (!doel.length) return res.status(400).json({ fout: "Geen kappers geselecteerd om voor te schrijven." });
+  taak = { bezig: true, soort: "schrijven", stap: "Berichten schrijven", klaar: 0, totaal: doel.length, melding: "" };
+  res.json({ ok: true });
+  (async () => {
+    let volgende = 0;
+    async function werker() {
+      while (volgende < doel.length) {
+        const lead = doel[volgende++];
+        const b = await schrijfBericht(lead, db.instellingen);
+        Object.assign(lead, b, { status: "geschreven" });
+        taak.klaar++;
+        bewaar(db);
+      }
+    }
+    await Promise.all([werker(), werker(), werker()]);
+    logboek(`${doel.length} berichten geschreven`);
+    taak = { ...taak, bezig: false, stap: "Klaar", melding: `${doel.length} berichten klaar. Lees ze na en keur goed wat mag vertrekken.` };
+  })().catch((e) => {
+    taak = { ...taak, bezig: false, melding: e.message };
+  });
+});
+
+// --- Een lead aanpassen: bericht bewerken, goedkeuren, antwoord noteren ---
+const STATUSSEN = new Set(["nieuw", "geschreven", "goedgekeurd", "beantwoord", "geen_interesse", "overgeslagen"]);
+app.put("/api/leads/:id", (req, res) => {
+  const lead = db.leads.find((l) => l.id === req.params.id);
+  if (!lead) return res.status(404).json({ fout: "Niet gevonden" });
+  if (lead.status === "afgemeld") return res.status(400).json({ fout: "Deze zaak heeft zich afgemeld." });
+  for (const k of ["onderwerp", "bericht", "email", "notitie"]) if (typeof req.body[k] === "string") lead[k] = req.body[k];
+  if (req.body.status) {
+    if (!STATUSSEN.has(req.body.status)) return res.status(400).json({ fout: "Onbekende status" });
+    if (req.body.status === "goedgekeurd" && !lead.bericht) return res.status(400).json({ fout: "Schrijf eerst een bericht." });
+    lead.status = req.body.status;
+  }
+  bewaar(db);
+  res.json(metLinks(lead));
+});
+
+app.post("/api/goedkeuren", (req, res) => {
+  const ids = new Set(req.body.ids || []);
+  let n = 0;
+  for (const l of db.leads) if (ids.has(l.id) && l.status === "geschreven" && l.bericht) (l.status = "goedgekeurd"), n++;
+  bewaar(db);
+  res.json({ goedgekeurd: n });
+});
+
+// --- Stap 3: versturen (alleen goedgekeurde, met e-mail, in een rustig tempo) ---
+app.post("/api/verstuur", (req, res) => {
+  const ids = new Set(req.body.ids || []);
+  let n = 0;
+  for (const l of db.leads) {
+    if (!ids.has(l.id) || l.status !== "goedgekeurd" || !l.email) continue;
+    if (isAfgemeld(l)) {
+      l.status = "afgemeld";
+      continue;
+    }
+    l.status = "wachtrij";
+    n++;
+  }
+  bewaar(db);
+  if (n) logboek(`${n} berichten in de wachtrij gezet`);
+  res.json({ inWachtrij: n });
+  planWerker(1000);
+});
+
+app.post("/api/wachtrij/stop", (_req, res) => {
+  let n = 0;
+  for (const l of db.leads) if (l.status === "wachtrij") (l.status = "goedgekeurd"), n++;
+  bewaar(db);
+  logboek(`Versturen gestopt, ${n} berichten terug naar goedgekeurd`);
+  res.json({ gestopt: n });
+});
+
+let werkerTimer;
+function planWerker(ms) {
+  clearTimeout(werkerTimer);
+  werkerTimer = setTimeout(verzendVolgende, ms);
+}
+
+async function verzendVolgende() {
+  const lead = db.leads.find((l) => l.status === "wachtrij");
+  if (!lead) return;
+  if (verstuurdVandaag() >= MAX_PER_DAG) {
+    // Daglimiet bereikt: morgen verder. We kijken elk halfuur opnieuw.
+    return planWerker(30 * 60 * 1000);
+  }
+  try {
+    const r = await verstuur(lead, db.instellingen);
+    lead.status = "verstuurd";
+    lead.verstuurdOp = new Date().toISOString();
+    lead.verzondenTekst = volledigeTekst(lead, db.instellingen.taal);
+    lead.fout = "";
+    logboek(`${r.test ? "[TEST] " : ""}Verstuurd naar ${lead.naam} (${lead.email})`);
+  } catch (e) {
+    lead.status = "mislukt";
+    lead.fout = e.message;
+    logboek(`Versturen naar ${lead.naam} mislukt: ${e.message}`);
+  }
+  bewaar(db);
+  // Wat variatie in het tempo, zodat het niet als een spambot oogt.
+  const wacht = VERTRAGING_SEC * 1000 * (0.7 + Math.random() * 0.6);
+  planWerker(isTestmodus() ? 1500 : wacht);
+}
+
+app.get("/api/export.csv", (_req, res) => {
+  const kol = ["naam", "adres", "telefoon", "email", "website", "boeking", "reden", "status", "verstuurdOp", "bron"];
+  const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rijen = [kol.join(";"), ...db.leads.map((l) => kol.map((k) => cel(l[k])).join(";"))];
+  res.type("text/csv").attachment("kappers.csv").send("﻿" + rijen.join("\n"));
+});
+
+app.delete("/api/leads", (req, res) => {
+  const ids = new Set(req.body.ids || []);
+  const voor = db.leads.length;
+  db.leads = db.leads.filter((l) => !ids.has(l.id) || ["verstuurd", "afgemeld"].includes(l.status));
+  bewaar(db);
+  res.json({ verwijderd: voor - db.leads.length });
+});
+
+// Na een herstart gaat de wachtrij gewoon verder.
+planWerker(5000);
+process.on("SIGTERM", () => {
+  bewaarNu(db);
+  process.exit(0);
+});
+
+app.listen(PORT, () => {
+  console.log(`Kapper-machine draait op http://localhost:${PORT}`);
+  console.log(`Claude: ${heeftClaude() ? "aan" : "uit (sjabloon)"} · Google: ${process.env.GOOGLE_PLACES_API_KEY ? "aan" : "uit"} · Mail: ${isTestmodus() ? "TESTMODUS" : "echt"}`);
+});
