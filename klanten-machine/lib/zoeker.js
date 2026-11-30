@@ -1,39 +1,47 @@
 /**
- * Zoekt kapperszaken in een stad.
+ * Zoekt bedrijven van één sector in een stad.
  *
  * Bron 1 (altijd, gratis): OpenStreetMap via de Overpass API.
  * Bron 2 (als GOOGLE_PLACES_API_KEY is ingevuld): Google Places. Die kent
- * veel meer zaken, vooral kleine barbershops. Kost een paar cent per zoektocht.
+ * veel meer zaken, vooral kleine. Kost een paar cent per zoektocht.
  */
 
-const OVERPASS = process.env.OVERPASS_URL ? [process.env.OVERPASS_URL] : [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-];
+const OVERPASS = process.env.OVERPASS_URL
+  ? [process.env.OVERPASS_URL]
+  : ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 
-const BARBER_NAAM = /barb|fade|cuts?\b|kapsalon\s*heren|herenkapper|men'?s|gentle|blade|razor|trim|coiffeur\s*homme|scheer/i;
+const regexVeilig = (s) => String(s).replace(/[.*+?^${}()|[\]\\"]/g, "\\$&");
 
-const regexVeilig = (s) => s.replace(/[.*+?^${}()|[\]\\"]/g, "\\$&");
-
-export function overpassQuery(stad) {
+export function overpassQuery(stad, sector) {
   const s = regexVeilig(stad.trim());
+  const delen = sector.osm.map((tag) => {
+    const [k, v] = tag.split("=");
+    return `  nwr["${k}"="${v}"](area.a);`;
+  });
+  if (sector.naamZoek) delen.push(`  nwr["name"~"${regexVeilig(sector.naamZoek)}",i](area.a);`);
   return `[out:json][timeout:90];
 (
   area["boundary"="administrative"]["name"~"^${s}$",i];
   area["boundary"="administrative"]["name:nl"~"^${s}$",i];
 )->.a;
 (
-  nwr["shop"="hairdresser"](area.a);
-  nwr["shop"="barber"](area.a);
-  nwr["craft"="hairdresser"](area.a);
+${delen.join("\n")}
 );
 out center tags;`;
 }
 
+/** Past dit OSM-element binnen de sector (bv. alleen barbers bij kappers)? */
+function pastInSector(tags, sector) {
+  if (!sector.naam_filter && !sector.tag_filter) return true;
+  if (tags.shop === "barber") return true;
+  if (sector.tag_filter && sector.tag_filter.test(tags.hairdresser || "")) return true;
+  return Boolean(sector.naam_filter && sector.naam_filter.test(tags.name || ""));
+}
+
 /** Zet de ruwe Overpass-uitvoer om naar leads. */
-export function leesOverpass(json, stad) {
+export function leesOverpass(json, stad, sector) {
   return (json.elements || [])
-    .filter((el) => el.tags?.name)
+    .filter((el) => el.tags?.name && pastInSector(el.tags, sector))
     .map((el) => {
       const t = el.tags;
       const straat = [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" ");
@@ -44,20 +52,18 @@ export function leesOverpass(json, stad) {
         naam: t.name,
         adres: [straat, plaats].filter(Boolean).join(", "),
         stad,
+        sector: sector.naam,
         telefoon: t.phone || t["contact:phone"] || t["contact:mobile"] || "",
         website: t.website || t["contact:website"] || t.url || "",
         email: t.email || t["contact:email"] || "",
         instagram: t["contact:instagram"] || "",
-        barber:
-          t.shop === "barber" ||
-          /barber|male/i.test(t.hairdresser || "") ||
-          BARBER_NAAM.test(t.name),
       };
     });
 }
 
-async function zoekOverpass(stad) {
-  const body = "data=" + encodeURIComponent(overpassQuery(stad));
+async function zoekOverpass(stad, sector) {
+  if (!sector.osm.length && !sector.naamZoek) return [];
+  const body = "data=" + encodeURIComponent(overpassQuery(stad, sector));
   let laatsteFout;
   for (const url of OVERPASS) {
     try {
@@ -68,7 +74,7 @@ async function zoekOverpass(stad) {
         signal: AbortSignal.timeout(100_000),
       });
       if (!res.ok) throw new Error(`Overpass gaf HTTP ${res.status}`);
-      return leesOverpass(await res.json(), stad);
+      return leesOverpass(await res.json(), stad, sector);
     } catch (e) {
       laatsteFout = e;
     }
@@ -77,7 +83,7 @@ async function zoekOverpass(stad) {
 }
 
 /** Google Places (New) Text Search, tot 60 resultaten per zoekterm. */
-async function zoekGoogle(stad, sleutel) {
+async function zoekGoogle(stad, sector, sleutel) {
   const velden = [
     "places.id",
     "places.displayName",
@@ -89,7 +95,8 @@ async function zoekGoogle(stad, sleutel) {
     "nextPageToken",
   ].join(",");
   const leads = [];
-  for (const term of [`barber in ${stad}`, `herenkapper in ${stad}`]) {
+  for (const sjabloon of sector.google) {
+    const term = sjabloon.replace("{stad}", stad);
     let pageToken;
     for (let pagina = 0; pagina < 3; pagina++) {
       const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
@@ -112,11 +119,11 @@ async function zoekGoogle(stad, sleutel) {
           naam: p.displayName?.text || "",
           adres: p.formattedAddress || "",
           stad,
+          sector: sector.naam,
           telefoon: p.internationalPhoneNumber || p.nationalPhoneNumber || "",
           website: p.websiteUri || "",
           email: "",
           instagram: "",
-          barber: true,
         });
       }
       pageToken = data.nextPageToken;
@@ -149,16 +156,15 @@ export function voegSamen(lijsten) {
     for (const veld of ["telefoon", "website", "email", "adres", "instagram"]) {
       if (!bestaand[veld] && lead[veld]) bestaand[veld] = lead[veld];
     }
-    bestaand.barber ||= lead.barber;
     if (!bestaand.bron.includes(lead.bron)) bestaand.bron += " + " + lead.bron;
   }
   return [...per.values()];
 }
 
 /** Zoekt in alle beschikbare bronnen. Geeft ook terug welke bron faalde. */
-export async function zoekKappers(stad, { googleSleutel } = {}) {
-  const taken = [zoekOverpass(stad)];
-  if (googleSleutel) taken.push(zoekGoogle(stad, googleSleutel));
+export async function zoekBedrijven(stad, sector, { googleSleutel } = {}) {
+  const taken = [zoekOverpass(stad, sector)];
+  if (googleSleutel) taken.push(zoekGoogle(stad, sector, googleSleutel));
   const resultaten = await Promise.allSettled(taken);
   const fouten = resultaten.filter((r) => r.status === "rejected").map((r) => r.reason.message);
   const lijsten = resultaten.filter((r) => r.status === "fulfilled").map((r) => r.value);

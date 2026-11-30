@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analyseerHtml, vindEmails, classificeer, isSocialeMedia, vindContactLink } from "../lib/website.js";
+import { analyseerHtml, vindEmails, classificeer, isSocialeMedia, vindContactLink, inDoelgroep } from "../lib/website.js";
 
 test("herkent een boekingsplatform", () => {
   const a = analyseerHtml('<a href="https://widget.salonized.com/xyz">Afspraak</a>');
@@ -43,4 +43,21 @@ test("vindt e-mailadressen, ook verstopt, en zet het eigen domein eerst", () => 
 test("vindt de contactpagina op dezelfde site", () => {
   const html = '<a href="https://facebook.com/contact">fb</a><a href="/contact">Contact</a>';
   assert.equal(vindContactLink(html, "https://kapper.be/"), "https://kapper.be/contact");
+});
+
+test("herkent reservatiesystemen van restaurants", () => {
+  const a = analyseerHtml('<iframe src="https://www.resengo.com/widget"></iframe>');
+  assert.deepEqual(a.platformen, ["Resengo"]);
+  assert.equal(analyseerHtml("<a>Reserveer online</a>").onlineTekst, true);
+});
+
+test("doelgroep hangt af van wat je zoekt", () => {
+  const zonderSite = classificeer({ website: "" });
+  const siteZonderBoeking = classificeer({ website: "https://x.be", analyse: analyseerHtml("<p>Welkom</p>") });
+  const online = classificeer({ website: "https://x.be", analyse: analyseerHtml("calendly.com/x") });
+  assert.equal(inDoelgroep(zonderSite, "website"), true);
+  assert.equal(inDoelgroep(siteZonderBoeking, "website"), false);
+  assert.equal(inDoelgroep(siteZonderBoeking, "boeken"), true);
+  assert.equal(inDoelgroep(online, "boeken"), false);
+  assert.equal(inDoelgroep(online, "alle"), true);
 });

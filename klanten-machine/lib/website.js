@@ -1,14 +1,14 @@
 /**
- * Kijkt naar de website van een kapper en beantwoordt twee vragen:
- *   1. Kun je er al online boeken? (dan is het geen klant voor ons)
+ * Kijkt naar de website van een bedrijf en beantwoordt twee vragen:
+ *   1. Kun je er al online boeken of reserveren? (dan is het minder interessant)
  *   2. Staat er een e-mailadres op? (dan kunnen we mailen)
  *
  * De herkenning is bewust pure logica op een stuk HTML, zodat de tests ze
  * kunnen controleren zonder internet.
  */
 
-// Boekingssystemen die kappers vaak gebruiken. Staat een link of script van
-// een van deze op de site, dan kun je er al online boeken.
+// Boekings- en reservatiesystemen. Staat een link of script van een van deze
+// op de site, dan kun je er al online boeken of reserveren.
 export const BOEKINGSPLATFORMS = [
   ["Salonized", /salonized\.com/i],
   ["Treatwell", /treatwell\.(nl|be|com|fr|de|co\.uk)/i],
@@ -29,11 +29,35 @@ export const BOEKINGSPLATFORMS = [
   ["Google Reserve", /reserve\.google\.com/i],
   ["Zenoti", /zenoti\.com/i],
   ["Bookla", /bookla\.com/i],
+  // Restaurants en cafés
+  ["TheFork", /thefork\.|lafourchette\./i],
+  ["Resengo", /resengo\.com/i],
+  ["Zenchef", /zenchef\.com/i],
+  ["OpenTable", /opentable\./i],
+  ["Formitable", /formitable\.com/i],
+  ["Quandoo", /quandoo\./i],
+  ["Tablebooker", /tablebooker\.(be|com)/i],
+  ["Guestplan", /guestplan\.com/i],
+  ["Resmio", /resmio\.com/i],
+  ["SevenRooms", /sevenrooms\.com/i],
+  ["Bookingkit", /bookingkit\.(net|de)/i],
+  // Zorg
+  ["Doctoranytime", /doctoranytime\./i],
+  ["Doctena", /doctena\./i],
+  ["Rosa", /rosa\.be/i],
+  ["Zorgdomein", /zorgdomein\.nl/i],
+  // Sport en les
+  ["Mindbody", /mindbodyonline\.com|mindbody\.io/i],
+  ["Virtuagym", /virtuagym\.com/i],
+  ["Glofox", /glofox\.com/i],
+  ["Eversports", /eversports\./i],
+  ["Momoyoga", /momoyoga\.com/i],
+  ["bsport", /bsport\.io/i],
 ];
 
 // Tekst die duidelijk zegt dat je online kunt boeken.
 const ONLINE_TEKST =
-  /online\s*(boeken|reserveren|een\s*afspraak)|boek\s*(nu\s*)?online|book\s*(now\s*)?online|r[ée]server\s*en\s*ligne|rendez-vous\s*en\s*ligne/i;
+  /online\s*(boeken|reserveren|een\s*afspraak|afspraak\s*maken)|reserveer\s*(nu\s*)?online|boek\s*(nu\s*)?online|book\s*(now\s*)?online|r[ée]server\s*en\s*ligne|rendez-vous\s*en\s*ligne/i;
 
 // Tekst die zegt dat je moet bellen. Geen bewijs, wel een sterke aanwijzing.
 const BEL_TEKST =
@@ -118,21 +142,33 @@ export function vindContactLink(html, basisUrl) {
 }
 
 /**
- * Beslist op basis van wat we weten hoe de kapper boekt.
- * Uitkomst: "telefoon" (doelgroep), "online" (heeft al iets) of "onbekend".
+ * Beslist op basis van wat we weten hoe het bedrijf werkt.
+ *   boeking  "telefoon" (nog niets online), "online" (heeft al iets) of "onbekend"
+ *   kenmerk  korte code die het sjabloonbericht gebruikt
+ *   eigenSite  heeft het een eigen website (niet enkel Facebook/Instagram)?
  */
 export function classificeer({ website, analyse, fout }) {
-  if (!website) return { boeking: "telefoon", reden: "Geen website" };
-  if (isSocialeMedia(website)) return { boeking: "telefoon", reden: "Alleen sociale media" };
-  if (fout) return { boeking: "onbekend", reden: `Website niet bereikbaar (${fout})` };
+  if (!website) return { boeking: "telefoon", kenmerk: "geen_website", eigenSite: false, reden: "Geen website" };
+  if (isSocialeMedia(website))
+    return { boeking: "telefoon", kenmerk: "social", eigenSite: false, reden: "Alleen sociale media" };
+  if (fout) return { boeking: "onbekend", kenmerk: "onbekend", eigenSite: true, reden: `Website niet bereikbaar (${fout})` };
   if (analyse.platformen.length)
-    return { boeking: "online", reden: `Boekt via ${analyse.platformen.join(", ")}` };
-  if (analyse.onlineTekst) return { boeking: "online", reden: "Website noemt online boeken" };
-  if (analyse.belTekst) return { boeking: "telefoon", reden: "Website zegt: bel voor een afspraak" };
-  return { boeking: "telefoon", reden: "Website zonder boekingssysteem" };
+    return { boeking: "online", kenmerk: "online", eigenSite: true, reden: `Boekt via ${analyse.platformen.join(", ")}` };
+  if (analyse.onlineTekst)
+    return { boeking: "online", kenmerk: "online", eigenSite: true, reden: "Website noemt online boeken" };
+  if (analyse.belTekst)
+    return { boeking: "telefoon", kenmerk: "bellen", eigenSite: true, reden: "Website zegt: bel voor een afspraak" };
+  return { boeking: "telefoon", kenmerk: "geen_boeking", eigenSite: true, reden: "Website zonder boekingssysteem" };
 }
 
-const UA = "Mozilla/5.0 (compatible; KapperMachine/1.0)";
+/** Hoort dit bedrijf bij wat je zoekt? (zie DOELEN in sectoren.js) */
+export function inDoelgroep(lead, doel) {
+  if (doel === "alle") return true;
+  if (doel === "website") return lead.eigenSite === false;
+  return lead.boeking === "telefoon";
+}
+
+const UA = "Mozilla/5.0 (compatible; KlantenMachine/1.0)";
 
 async function haalHtml(url) {
   const res = await fetch(url, {

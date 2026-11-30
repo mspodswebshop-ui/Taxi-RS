@@ -1,20 +1,29 @@
-# Kapper-machine
+# Klanten-machine
 
-Vindt kappers die nog telefonisch boeken, schrijft elk van hen een persoonlijk
-bericht en verstuurt dat, na jouw goedkeuring, rustig één voor één.
+Vindt lokale bedrijven die nog niets online doen, schrijft elk van hen een
+persoonlijk bericht en verstuurt dat, na jouw goedkeuring, rustig één voor één.
+
+Werkt voor 17 soorten bedrijven (barbers, kapsalons, schoonheidssalons,
+massage, tattooshops, restaurants, cafés, garages, fietsenmakers,
+kinesitherapeuten, tandartsen, dierenartsen, fitness en yoga, rijscholen,
+vaklui, fotografen, buurtwinkels) en voor alles wat je zelf intypt. Een sector
+toevoegen doe je met één regel in `lib/sectoren.js`.
 
 ## Wat de machine doet
 
-1. **Zoeken.** Je typt een stad. De machine haalt alle kappers op uit
-   OpenStreetMap (gratis) en, als je een sleutel invult, uit Google Maps.
-2. **Uitzoeken wie nog per telefoon boekt.** Ze bezoekt de website van elke zaak
-   en kijkt of er een boekingssysteem op staat (Salonized, Treatwell, Booksy,
-   Fresha, Planity, Salonkee en nog een tiental). Geen website, alleen
-   Instagram of Facebook, of een site zonder boekingssysteem: dan is het jouw
-   doelgroep. Zaken die al online boeken vallen af.
+1. **Zoeken.** Je kiest een soort bedrijf en een stad. De machine haalt ze op
+   uit OpenStreetMap (gratis) en, als je een sleutel invult, uit Google Maps.
+2. **Uitzoeken wat ze al online doen.** Ze bezoekt de website van elk bedrijf
+   en kijkt of er een boekings- of reservatiesysteem op staat (Salonized,
+   Treatwell, Booksy, Fresha, Calendly, TheFork, Resengo, Zenchef,
+   Doctoranytime, Mindbody en nog een twintigtal). Je kiest wie je zoekt:
+   - **Boekt nog per telefoon:** geen website, alleen Facebook of Instagram,
+     of een site zonder boekingssysteem. Wie al online boekt, valt af.
+   - **Heeft geen website:** alleen wie geen eigen site heeft.
+   - **Alle bedrijven:** iedereen, bijvoorbeeld als je iets anders verkoopt.
 3. **E-mailadres zoeken** op de website en de contactpagina.
-4. **Schrijven.** Per zaak een kort bericht met hun naam en straat, jouw aanbod
-   en je prijs. Met een `ANTHROPIC_API_KEY` schrijft Claude elk bericht apart,
+4. **Schrijven.** Per bedrijf een kort bericht met hun naam en straat, wat je
+   zag (bv. "nog geen eigen website"), jouw aanbod en je prijs. Met een `ANTHROPIC_API_KEY` schrijft Claude elk bericht apart,
    zonder sleutel gebruikt de machine een sjabloon.
 5. **Jij keurt goed.** Je leest de berichten, past aan wat je wil en keurt goed.
    Er vertrekt niets zonder jouw klik.
@@ -23,14 +32,14 @@ bericht en verstuurt dat, na jouw goedkeuring, rustig één voor één.
    een WhatsApp-knop: die opent WhatsApp met het bericht al ingevuld, jij drukt
    zelf op verzenden.
 7. **Opvolgen.** Antwoorden komen gewoon in je Gmail. In het dashboard zet je een
-   zaak op "Heeft geantwoord" of "Geen interesse".
+   bedrijf op "Heeft geantwoord" of "Geen interesse".
 
 ## Starten op je eigen computer (het eenvoudigst)
 
 Je hebt [Node.js](https://nodejs.org) 20 of nieuwer nodig.
 
 ```bash
-cd kapper-machine
+cd klanten-machine
 npm install
 cp .env.voorbeeld .env     # en vul .env in
 npm start
@@ -42,12 +51,15 @@ naam, bedrijfsnaam, prijs en wat je precies verkoopt in.
 Zolang `SMTP_USER` leeg is, staat de machine in **testmodus**: alles werkt,
 maar er gaat geen mail echt weg. Probeer zo eerst een stad uit.
 
+Pas "Wat je verkoopt" aan als je van sector wisselt: een restaurant wil iets
+anders horen dan een garage.
+
 ## Online zetten op Render
 
 Kan, maar let op: op het gratis plan van Render valt de app in slaap en verdwijnt
 je lijst bij elke herstart. Kies dus het betaalde Starter-plan met een schijf:
 
-- New > Web Service, deze repository, Root Directory `kapper-machine`
+- New > Web Service, deze repository, Root Directory `klanten-machine`
 - Build `npm install`, Start `npm start`
 - Disks: voeg een schijf toe op `/var/data` en zet `DATA_DIR=/var/data`
 - Vul `ADMIN_WACHTWOORD`, `BASE_URL` (het adres dat Render je geeft) en de
@@ -70,7 +82,7 @@ Waar je zelf op let, ruwweg:
 - **België:** mailen naar algemene zakelijke adressen (info@, hallo@) van een
   zaak mag, met afmeldlink. Een persoonlijk adres van de eigenaar (jan@...,
   of een gmail op naam) is beter niet.
-- **Nederland:** de meeste kappers zijn eenmanszaak of vof. Die mag je zonder
+- **Nederland:** de meeste kleine zaken zijn eenmanszaak of vof. Die mag je zonder
   toestemming vooraf niet mailen. Bel ze of stuur zelf een WhatsApp.
 - Stuur hoogstens één opvolgbericht, en reageer meteen op wie "stop" zegt.
 
@@ -85,8 +97,9 @@ npm test
 ## Bestanden
 
 - `server.js`: de server, de wachtrij en het afmelden
+- `lib/sectoren.js`: de soorten bedrijven en hoe je ze vindt
 - `lib/zoeker.js`: OpenStreetMap en Google Places
-- `lib/website.js`: herkent boekingssystemen en zoekt e-mailadressen
+- `lib/website.js`: herkent boekings- en reservatiesystemen en zoekt e-mailadressen
 - `lib/schrijver.js`: Claude of het sjabloon
 - `lib/verzender.js`: e-mail via SMTP, met afmeldlink
 - `public/index.html`: het dashboard

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kapper-machine</title>
+<title>Klanten-machine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,7 @@ button:hover{border-color:var(--ink)}
 button.go{background:var(--red);border-color:var(--red);color:#fff}
 button.dark{background:var(--ink);border-color:var(--ink);color:#fff}
 button:disabled{opacity:.45;cursor:default}
+.zoek{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
 .check{display:flex;gap:8px;align-items:center;font-weight:400}
 .check input{width:auto}
 .notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -62,7 +63,7 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
 </head>
 <body>
 <header>
-  <div><h1>Kapper-machine</h1><div style="color:#bdb7ad;font-size:14px">Zoeken, schrijven, versturen. Jij keurt goed.</div></div>
+  <div><h1>Klanten-machine</h1><div style="color:#bdb7ad;font-size:14px">Zoeken, schrijven, versturen. Jij keurt goed.</div></div>
   <div class="stats" id="stats"></div>
 </header>
 <main>
@@ -84,10 +85,12 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
   </details>
 
   <section class="card">
-    <h2>1. Zoek kappers</h2>
-    <form id="zoekForm" class="row">
-      <input id="stad" placeholder="Stad of gemeente, bv. Antwerpen" style="max-width:320px" required>
-      <label class="check"><input type="checkbox" id="alleenBarbers" checked> Alleen barbers en herenkappers</label>
+    <h2>1. Zoek bedrijven</h2>
+    <form id="zoekForm" class="zoek">
+      <label>Soort bedrijf<select id="sector"></select></label>
+      <label id="eigenWrap" hidden>Zelf typen<input id="eigenTerm" maxlength="60" placeholder="bv. hondentrimsalon"></label>
+      <label>Stad of gemeente<input id="stad" placeholder="bv. Antwerpen" required></label>
+      <label>Wie zoek je?<select id="doel"></select></label>
       <button class="go" type="submit" id="zoekKnop">Zoeken</button>
     </form>
     <div id="taak" hidden style="margin-top:12px"><div id="taakTekst"></div><div class="bar"><i id="taakBar"></i></div></div>
@@ -98,7 +101,7 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
     <h2>2. Schrijf, keur goed en verstuur</h2>
     <div class="tabs" id="tabs"></div>
     <div class="scroll"><table>
-      <thead><tr><th><input type="checkbox" id="alles" aria-label="Alles selecteren"></th><th>Zaak</th><th>Hoe ze boeken</th><th>Contact</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="alles" aria-label="Alles selecteren"></th><th>Bedrijf</th><th>Online?</th><th>Contact</th><th>Status</th><th></th></tr></thead>
       <tbody id="rijen"></tbody>
     </table></div>
   </section>
@@ -143,13 +146,15 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const STATUS = { nieuw: "Nieuw", geschreven: "Bericht klaar", goedgekeurd: "Goedgekeurd", wachtrij: "In wachtrij", verstuurd: "Verstuurd", mislukt: "Mislukt", beantwoord: "Geantwoord", geen_interesse: "Geen interesse", overgeslagen: "Overgeslagen", afgemeld: "Afgemeld" };
 const TABS = [
-  ["doel", "Doelgroep", (l) => l.boeking === "telefoon" && !["verstuurd", "beantwoord", "geen_interesse", "overgeslagen", "afgemeld"].includes(l.status)],
-  ["mail", "Met e-mail", (l) => l.boeking === "telefoon" && l.email && ["nieuw", "geschreven", "goedgekeurd", "mislukt"].includes(l.status)],
-  ["tel", "Alleen telefoon", (l) => l.boeking === "telefoon" && !l.email && !["verstuurd", "beantwoord", "geen_interesse", "overgeslagen", "afgemeld"].includes(l.status)],
+  ["doel", "Doelgroep", (l) => dg(l) && !["verstuurd", "beantwoord", "geen_interesse", "overgeslagen", "afgemeld"].includes(l.status)],
+  ["mail", "Met e-mail", (l) => dg(l) && l.email && ["nieuw", "geschreven", "goedgekeurd", "mislukt"].includes(l.status)],
+  ["tel", "Geen e-mail", (l) => dg(l) && !l.email && !["verstuurd", "beantwoord", "geen_interesse", "overgeslagen", "afgemeld"].includes(l.status)],
   ["weg", "Verstuurd", (l) => ["wachtrij", "verstuurd"].includes(l.status)],
   ["ant", "Antwoorden", (l) => l.status === "beantwoord"],
   ["alle", "Alle", () => true],
 ];
+// Oudere leads hebben nog geen doelgroep-veld: daar telde "boekt per telefoon".
+const dg = (l) => l.doelgroep ?? l.boeking === "telefoon";
 let st = null, tab = "doel", sel = new Set(), huidig = null;
 
 async function api(url, opts = {}) {
@@ -161,9 +166,9 @@ async function api(url, opts = {}) {
 
 function render() {
   const L = st.leads, c = st.config;
-  const tel = L.filter((l) => l.boeking === "telefoon");
+  const tel = L.filter(dg);
   $("stats").innerHTML = [
-    [L.length, "gevonden"], [tel.length, "boeken per telefoon"], [tel.filter((l) => l.email).length, "met e-mail"],
+    [L.length, "gevonden"], [tel.length, "in doelgroep"], [tel.filter((l) => l.email).length, "met e-mail"],
     [`${c.verstuurdVandaag}/${c.maxPerDag}`, "vandaag verstuurd"], [L.filter((l) => l.status === "beantwoord").length, "antwoorden"],
   ].map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
 
@@ -186,16 +191,22 @@ function render() {
   const rijen = L.filter(filter);
   $("rijen").innerHTML = rijen.length ? rijen.map((l) => `<tr>
     <td><input type="checkbox" data-sel="${esc(l.id)}" ${sel.has(l.id) ? "checked" : ""} aria-label="Selecteer ${esc(l.naam)}"></td>
-    <td><b>${esc(l.naam)}</b><small>${esc(l.adres || l.stad)}</small></td>
-    <td><span class="pill p-${esc(l.boeking)}">${l.boeking === "telefoon" ? "Telefoon" : l.boeking === "online" ? "Al online" : "Onbekend"}</span><small>${esc(l.reden)}</small></td>
+    <td><b>${esc(l.naam)}</b><small>${esc(l.adres || l.stad)}</small>${l.sector ? `<small>${esc(l.sector)}</small>` : ""}</td>
+    <td><span class="pill p-${esc(l.boeking)}">${l.boeking === "telefoon" ? "Nog niet" : l.boeking === "online" ? "Al online" : "Onbekend"}</span><small>${esc(l.reden)}</small></td>
     <td>${l.email ? esc(l.email) : '<small>geen e-mail</small>'}${l.telefoon ? `<small>${esc(l.telefoon)}${l.whatsapp ? ` · <a href="${esc(l.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</small>` : ""}${l.website ? `<small><a href="${esc(l.website)}" target="_blank" rel="noopener">website</a></small>` : ""}</td>
     <td><span class="pill s-${esc(l.status)}">${esc(STATUS[l.status] || l.status)}</span>${l.fout ? `<small>${esc(l.fout)}</small>` : ""}${l.verstuurdOp ? `<small>${esc(new Date(l.verstuurdOp).toLocaleString("nl-BE"))}</small>` : ""}</td>
     <td><button type="button" data-open="${esc(l.id)}">${l.bericht ? "Bekijk" : "Open"}</button></td></tr>`).join("")
-    : `<tr><td colspan="6" class="empty">${L.length ? "Niets in deze lijst." : "Nog geen kappers. Zoek hierboven in een stad."}</td></tr>`;
+    : `<tr><td colspan="6" class="empty">${L.length ? "Niets in deze lijst." : "Nog geen bedrijven. Zoek hierboven in een stad."}</td></tr>`;
   $("alles").checked = rijen.length > 0 && rijen.every((l) => sel.has(l.id));
   $("selTekst").textContent = `${sel.size} geselecteerd`;
   $("log").innerHTML = st.log.map((x) => `<li>${esc(new Date(x.op).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" }))} ${esc(x.tekst)}</li>`).join("");
 }
+
+function vulZoekvelden() {
+  $("sector").innerHTML = st.sectoren.map((x) => `<option value="${esc(x.id)}">${esc(x.naam)}</option>`).join("") + '<option value="eigen">Iets anders, zelf typen</option>';
+  $("doel").innerHTML = Object.entries(st.doelen).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
+}
+$("sector").onchange = () => { $("eigenWrap").hidden = $("sector").value !== "eigen"; $("eigenTerm").required = $("sector").value === "eigen"; };
 
 function vulInstellingen() {
   for (const [k, v] of Object.entries(st.instellingen)) if ($("i-" + k)) $("i-" + k).value = v;
@@ -217,7 +228,7 @@ $("insForm").onsubmit = async (e) => {
 
 $("zoekForm").onsubmit = async (e) => {
   e.preventDefault();
-  try { await api("/api/zoek", { method: "POST", body: { stad: $("stad").value, alleenBarbers: $("alleenBarbers").checked } }); }
+  try { await api("/api/zoek", { method: "POST", body: { stad: $("stad").value, sector: $("sector").value, eigenTerm: $("eigenTerm").value, doel: $("doel").value } }); }
   catch (err) { $("melding").textContent = err.message; }
   ververs();
 };
@@ -234,7 +245,7 @@ $("alles").onchange = (e) => {
 };
 
 async function bulk(url, label) {
-  if (!sel.size) return ($("melding").textContent = "Selecteer eerst kappers in de lijst.");
+  if (!sel.size) return ($("melding").textContent = "Selecteer eerst bedrijven in de lijst.");
   try {
     const r = await api(url, { method: "POST", body: { ids: [...sel] } });
     if (label) $("melding").textContent = label(r);
@@ -279,7 +290,7 @@ $("dlg").addEventListener("close", async () => {
   ververs();
 });
 
-(async () => { await ververs(); if (st) vulInstellingen(); setInterval(ververs, 2500); })();
+(async () => { await ververs(); if (st) { vulInstellingen(); vulZoekvelden(); } setInterval(ververs, 2500); })();
 }
 </script>
 </body>

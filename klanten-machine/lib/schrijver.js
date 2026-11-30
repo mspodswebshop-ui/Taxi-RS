@@ -1,9 +1,9 @@
 /**
- * Schrijft per kapper een kort, persoonlijk bericht.
+ * Schrijft per bedrijf een kort, persoonlijk bericht.
  *
  * Met ANTHROPIC_API_KEY schrijft Claude elk bericht apart. Zonder sleutel
- * gebruikt de machine een sjabloon dat de naam van de zaak en de straat invult.
- * In beide gevallen lees en keur jij het bericht goed voor het vertrekt.
+ * gebruikt de machine een sjabloon met de naam, de straat en wat we over het
+ * bedrijf weten. In beide gevallen lees en keur jij het bericht goed.
  */
 import Anthropic from "@anthropic-ai/sdk";
 
@@ -17,7 +17,7 @@ export function standaardInstellingen() {
     demoLink: "",
     prijs: "€200 eenmalig",
     aanbod:
-      "Een eigen boekingspagina met de naam en prijzen van de zaak. Klanten kiezen zelf een dienst en een uur, ook 's avonds, en de kapper krijgt elke boeking meteen door.",
+      "Een eigen boekingspagina met jullie naam en prijzen. Klanten kiezen zelf een dienst en een uur, ook 's avonds, en jullie krijgen elke boeking meteen door.",
     taal: "nl",
     landcode: "32",
   };
@@ -27,40 +27,57 @@ function straatVan(lead) {
   return (lead.adres || "").split(",")[0].trim();
 }
 
+// Wat we zagen, per kenmerk uit website.js, als stukje van een zin.
+const OBSERVATIE = {
+  nl: {
+    geen_website: "dat jullie nog geen eigen website hebben",
+    social: "dat jullie vooral via Facebook of Instagram te vinden zijn",
+    bellen: "dat afspraken bij jullie nog telefonisch gaan",
+    geen_boeking: "dat je op jullie website nog niet online kunt boeken",
+  },
+  en: {
+    geen_website: "that you don't have a website of your own yet",
+    social: "that people mainly find you through Facebook or Instagram",
+    bellen: "that appointments still go by phone",
+    geen_boeking: "that your website doesn't take online bookings yet",
+  },
+};
+
 /** Het sjabloon, voor als er geen Claude-sleutel is of Claude faalt. */
 export function sjabloonBericht(lead, ins) {
+  const en = ins.taal === "en";
   const straat = straatVan(lead);
-  const plek = straat ? ` in de ${straat}` : lead.stad ? ` in ${lead.stad}` : "";
-  const demo = ins.demoLink ? `\n\nZo ziet het eruit: ${ins.demoLink}` : "";
+  const obs = OBSERVATIE[en ? "en" : "nl"][lead.kenmerk];
+  const demo = ins.demoLink ? (en ? `\n\nHere's what it looks like: ${ins.demoLink}` : `\n\nZo ziet het eruit: ${ins.demoLink}`) : "";
+  const pijn = !en && lead.pijn && ["bellen", "geen_boeking", "social", "geen_website"].includes(lead.kenmerk) ? ` ${lead.pijn}` : "";
   const handtekening = [ins.naam, ins.bedrijf, ins.telefoon].filter(Boolean).join("\n");
-  if (ins.taal === "en") {
+  if (en) {
     return {
-      onderwerp: `Online booking for ${lead.naam}?`,
+      onderwerp: `A quick idea for ${lead.naam}`,
       bericht:
-        `Hi,\n\nI came across ${lead.naam}${straat ? ` on ${straat}` : ""} and noticed bookings still go by phone. ` +
-        `That means picking up between cuts, and people who call after hours often book somewhere else.\n\n` +
+        `Hi,\n\nI came across ${lead.naam}${straat ? ` on ${straat}` : ""}${obs ? ` and noticed ${obs}` : ""}.\n\n` +
         `What I offer: ${ins.aanbod}${demo}\n\nPrice: ${ins.prijs}.\n\n` +
-        `Interested? A short reply to this email is enough.\n\nBest,\n${handtekening}`,
+        `Interested? A short reply is enough.\n\nBest,\n${handtekening}`,
     };
   }
+  const plek = straat ? ` in de ${straat}` : lead.stad ? ` in ${lead.stad}` : "";
   return {
-    onderwerp: `Online boeken bij ${lead.naam}?`,
+    onderwerp: `Een idee voor ${lead.naam}`,
     bericht:
-      `Hallo,\n\nIk kwam ${lead.naam}${plek} tegen en zag dat afspraken bij jullie nog telefonisch gaan. ` +
-      `Dat betekent opnemen tussen twee knipbeurten door, en wie na sluitingstijd belt, boekt vaak ergens anders.\n\n` +
+      `Hallo,\n\nIk kwam ${lead.naam}${plek} tegen${obs ? ` en zag ${obs}` : ""}.${pijn}\n\n` +
       `Wat ik aanbied: ${ins.aanbod}${demo}\n\nPrijs: ${ins.prijs}.\n\n` +
-      `Interesse? Een kort antwoord op deze mail is genoeg.\n\nGroeten,\n${handtekening}`,
+      `Interesse? Een kort antwoord is genoeg.\n\nGroeten,\n${handtekening}`,
   };
 }
 
-const SYSTEEM = `Je schrijft een korte eerste e-mail van een zelfstandige aan een kapperszaak die afspraken nog telefonisch regelt. De afzender verkoopt een online boekingspagina.
+const SYSTEEM = `Je schrijft een korte eerste e-mail van een zelfstandige aan een lokaal bedrijf. De afzender verkoopt een dienst of product dat dit bedrijf kan helpen.
 
 Regels:
-- Gebruik alleen de feiten die je krijgt. Verzin niets over de zaak (geen reviews, geen drukte, geen namen van personen) en niets over het aanbod.
+- Gebruik alleen de feiten die je krijgt. Verzin niets over het bedrijf (geen reviews, geen drukte, geen namen van personen) en niets over het aanbod.
 - Hoogstens 110 woorden in het bericht. Gewone, vriendelijke spreektaal, geen marketingtaal, geen uitroeptekens.
-- Eén concrete reden waarom online boeken de kapper helpt, het aanbod, de prijs, en één eenvoudige vraag om te antwoorden.
+- Begin bij wat je echt zag (het veld "watWeZagen"), leg in één zin uit waarom het aanbod dit soort bedrijf helpt, noem het aanbod en de prijs, en eindig met één eenvoudige vraag om te antwoorden.
 - Sluit af met de handtekening die je krijgt. Voeg geen afmeldzin toe; die komt er automatisch onder.
-- Onderwerpregel van hoogstens 8 woorden, met de naam van de zaak.`;
+- Onderwerpregel van hoogstens 8 woorden, met de naam van het bedrijf.`;
 
 const SCHEMA = {
   type: "object",
@@ -85,10 +102,12 @@ export function heeftClaude() {
 async function claudeBericht(lead, ins) {
   const feiten = {
     taal: ins.taal === "en" ? "Engels" : "Nederlands (Vlaams mag)",
-    zaak: lead.naam,
+    bedrijf: lead.naam,
+    soortBedrijf: lead.sector || null,
     straat: straatVan(lead) || null,
     stad: lead.stad || null,
-    hoeZeNuBoeken: lead.reden,
+    watWeZagen: lead.reden,
+    mogelijkProbleem: lead.pijn || null,
     aanbod: ins.aanbod,
     prijs: ins.prijs,
     demoLink: ins.demoLink || null,

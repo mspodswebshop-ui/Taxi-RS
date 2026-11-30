@@ -1,6 +1,6 @@
 /**
- * Kapper-machine: vindt kappers die nog telefonisch boeken, schrijft hen een
- * persoonlijk bericht en verstuurt dat na jouw goedkeuring, in een rustig tempo.
+ * Klanten-machine: vindt lokale bedrijven die nog niets online doen, schrijft
+ * hen een persoonlijk bericht en verstuurt dat na jouw goedkeuring, rustig.
  *
  * Starten: npm start, daarna http://localhost:3000
  */
@@ -10,8 +10,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { laad, bewaar, bewaarNu } from "./lib/opslag.js";
-import { zoekKappers } from "./lib/zoeker.js";
-import { controleerWebsite } from "./lib/website.js";
+import { zoekBedrijven } from "./lib/zoeker.js";
+import { controleerWebsite, inDoelgroep } from "./lib/website.js";
+import { SECTOREN, EIGEN, DOELEN, vindSector, eigenSector } from "./lib/sectoren.js";
 import { schrijfBericht, standaardInstellingen, heeftClaude, whatsappNummer } from "./lib/schrijver.js";
 import { verstuur, isTestmodus, controleerToken, volledigeTekst } from "./lib/verzender.js";
 
@@ -29,7 +30,7 @@ let taak = { bezig: false, soort: "", stap: "", klaar: 0, totaal: 0, melding: ""
 const app = express();
 app.use(express.json({ limit: "1mb" }));
 
-// --- Afmelden: moet zonder wachtwoord werken, want de kapper klikt erop. ---
+// --- Afmelden: moet zonder wachtwoord werken, want het bedrijf klikt erop. ---
 app.get("/afmelden", (req, res) => {
   const lead = db.leads.find((l) => l.id === req.query.id);
   const ok = lead && controleerToken(lead.id, req.query.t);
@@ -60,7 +61,7 @@ app.use((req, res, next) => {
   const a = crypto.createHash("sha256").update(pw).digest();
   const b = crypto.createHash("sha256").update(WACHTWOORD).digest();
   if (crypto.timingSafeEqual(a, b)) return next();
-  res.set("WWW-Authenticate", 'Basic realm="Kapper-machine"').status(401).send("Wachtwoord nodig");
+  res.set("WWW-Authenticate", 'Basic realm="Klanten-machine"').status(401).send("Wachtwoord nodig");
 });
 
 app.use(express.static(path.join(hier, "public")));
@@ -101,6 +102,8 @@ app.get("/api/status", (_req, res) => {
     instellingen: db.instellingen,
     log: db.log.slice(0, 40),
     taak,
+    sectoren: SECTOREN.map(({ id, naam }) => ({ id, naam })),
+    doelen: DOELEN,
     config: {
       claude: heeftClaude(),
       google: Boolean(process.env.GOOGLE_PLACES_API_KEY),
@@ -121,23 +124,26 @@ app.put("/api/instellingen", (req, res) => {
 
 // --- Stap 1: zoeken ---
 app.post("/api/zoek", (req, res) => {
-  const stad = String(req.body.stad || "").trim();
+  const stad = String(req.body.stad || "").trim().slice(0, 100);
   if (!stad) return res.status(400).json({ fout: "Vul een stad of gemeente in." });
   if (taak.bezig) return res.status(409).json({ fout: "De machine is nog bezig." });
-  const alleenBarbers = req.body.alleenBarbers !== false;
-  taak = { bezig: true, soort: "zoeken", stap: `Kappers zoeken in ${stad}`, klaar: 0, totaal: 0, melding: "" };
+  const sector =
+    req.body.sector === EIGEN ? eigenSector(String(req.body.eigenTerm || "").slice(0, 60)) : vindSector(req.body.sector);
+  if (!sector || !sector.naam) return res.status(400).json({ fout: "Kies een soort bedrijf of typ er zelf een." });
+  const doel = DOELEN[req.body.doel] ? req.body.doel : "boeken";
+  taak = { bezig: true, soort: "zoeken", stap: `${sector.naam} zoeken in ${stad}`, klaar: 0, totaal: 0, melding: "" };
   res.json({ ok: true });
-  zoekEnControleer(stad, alleenBarbers).catch((e) => {
+  zoekEnControleer(stad, sector, doel).catch((e) => {
     taak = { ...taak, bezig: false, melding: e.message };
     logboek(`Zoeken in ${stad} mislukt: ${e.message}`);
   });
 });
 
-async function zoekEnControleer(stad, alleenBarbers) {
-  const { leads, fouten } = await zoekKappers(stad, { googleSleutel: process.env.GOOGLE_PLACES_API_KEY });
+async function zoekEnControleer(stad, sector, doel) {
+  const { leads, fouten } = await zoekBedrijven(stad, sector, { googleSleutel: process.env.GOOGLE_PLACES_API_KEY });
   const bekend = new Set(db.leads.map((l) => l.id));
-  const nieuw = leads.filter((l) => !bekend.has(l.id) && (!alleenBarbers || l.barber));
-  taak = { ...taak, stap: "Websites nakijken: kunnen ze al online boeken?", totaal: nieuw.length };
+  const nieuw = leads.filter((l) => !bekend.has(l.id));
+  taak = { ...taak, stap: "Websites nakijken: wat doen ze al online?", totaal: nieuw.length };
 
   // Vier websites tegelijk, zodat het vlot gaat zonder iemand te overbelasten.
   let volgende = 0;
@@ -145,8 +151,10 @@ async function zoekEnControleer(stad, alleenBarbers) {
     while (volgende < nieuw.length) {
       const lead = nieuw[volgende++];
       const r = await controleerWebsite(lead);
-      lead.boeking = r.boeking;
-      lead.reden = r.reden;
+      Object.assign(lead, { boeking: r.boeking, kenmerk: r.kenmerk, eigenSite: r.eigenSite, reden: r.reden });
+      lead.pijn = sector.pijn || "";
+      lead.doel = doel;
+      lead.doelgroep = inDoelgroep(lead, doel);
       lead.emails = [...new Set([lead.email, ...r.emails].filter(Boolean))];
       lead.email = lead.emails[0] || "";
       lead.status = "nieuw";
@@ -159,10 +167,10 @@ async function zoekEnControleer(stad, alleenBarbers) {
   }
   await Promise.all([werker(), werker(), werker(), werker()]);
 
-  const tel = nieuw.filter((l) => l.boeking === "telefoon").length;
-  const metMail = nieuw.filter((l) => l.boeking === "telefoon" && l.email).length;
+  const doelgroep = nieuw.filter((l) => l.doelgroep).length;
+  const metMail = nieuw.filter((l) => l.doelgroep && l.email).length;
   const msg =
-    `${stad}: ${leads.length} zaken gevonden, ${nieuw.length} nieuw. ${tel} boeken nog per telefoon, ${metMail} daarvan met e-mailadres.` +
+    `${sector.naam} in ${stad}: ${leads.length} gevonden, ${nieuw.length} nieuw. ${doelgroep} in je doelgroep, ${metMail} daarvan met e-mailadres.` +
     (fouten.length ? ` Let op: ${fouten.join(" / ")}` : "");
   logboek(msg);
   taak = { ...taak, bezig: false, stap: "Klaar", melding: msg };
@@ -173,7 +181,7 @@ app.post("/api/schrijf", (req, res) => {
   if (taak.bezig) return res.status(409).json({ fout: "De machine is nog bezig." });
   const ids = new Set(req.body.ids || []);
   const doel = db.leads.filter((l) => ids.has(l.id) && !["afgemeld", "verstuurd", "wachtrij"].includes(l.status));
-  if (!doel.length) return res.status(400).json({ fout: "Geen kappers geselecteerd om voor te schrijven." });
+  if (!doel.length) return res.status(400).json({ fout: "Geen bedrijven geselecteerd om voor te schrijven." });
   taak = { bezig: true, soort: "schrijven", stap: "Berichten schrijven", klaar: 0, totaal: doel.length, melding: "" };
   res.json({ ok: true });
   (async () => {
@@ -278,10 +286,10 @@ async function verzendVolgende() {
 }
 
 app.get("/api/export.csv", (_req, res) => {
-  const kol = ["naam", "adres", "telefoon", "email", "website", "boeking", "reden", "status", "verstuurdOp", "bron"];
+  const kol = ["naam", "sector", "adres", "telefoon", "email", "website", "boeking", "reden", "doelgroep", "status", "verstuurdOp", "bron"];
   const cel = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rijen = [kol.join(";"), ...db.leads.map((l) => kol.map((k) => cel(l[k])).join(";"))];
-  res.type("text/csv").attachment("kappers.csv").send("﻿" + rijen.join("\n"));
+  res.type("text/csv").attachment("bedrijven.csv").send("﻿" + rijen.join("\n"));
 });
 
 app.delete("/api/leads", (req, res) => {
@@ -300,6 +308,6 @@ process.on("SIGTERM", () => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Kapper-machine draait op http://localhost:${PORT}`);
+  console.log(`Klanten-machine draait op http://localhost:${PORT}`);
   console.log(`Claude: ${heeftClaude() ? "aan" : "uit (sjabloon)"} · Google: ${process.env.GOOGLE_PLACES_API_KEY ? "aan" : "uit"} · Mail: ${isTestmodus() ? "TESTMODUS" : "echt"}`);
 });

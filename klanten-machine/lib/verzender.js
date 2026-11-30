@@ -40,7 +40,7 @@ export function afmeldLink(lead) {
   return `${basis}/afmelden?id=${encodeURIComponent(lead.id)}&t=${afmeldToken(lead.id)}`;
 }
 
-/** Volledige tekst zoals de kapper hem krijgt, met afmeldregel eronder. */
+/** Volledige tekst zoals het bedrijf hem krijgt, met afmeldregel eronder. */
 export function volledigeTekst(lead, taal = "nl") {
   const onder =
     taal === "en"

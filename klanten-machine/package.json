@@ -1,8 +1,8 @@
 {
-  "name": "kapper-machine",
+  "name": "klanten-machine",
   "version": "1.0.0",
   "private": true,
-  "description": "Vindt kappers die nog telefonisch boeken, schrijft hen een persoonlijk bericht en verstuurt het na jouw goedkeuring",
+  "description": "Vindt lokale bedrijven die nog niets online doen, schrijft hen een persoonlijk bericht en verstuurt het na jouw goedkeuring",
   "type": "module",
   "main": "server.js",
   "scripts": {
