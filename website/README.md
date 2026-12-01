@@ -1,8 +1,10 @@
 # Website Taxi Antwerpen Direct
 
 `index.html` is een verbeterde versie van de homepagina van taxiantwerpendirect.be.
-Het is één los bestand: HTML, CSS en JavaScript zitten er allemaal in. De foto's
-komen van de bestaande WordPress-site.
+HTML, CSS en JavaScript zitten in dat ene bestand. Alle afbeeldingen van de oude site
+staan in de map `afbeeldingen/`: het logo, de hero-foto, de 6 dienstfoto's, de foto bij
+"Hoe werkt het?", het kaartpatroon en het icoontje voor het browsertabblad. Ze zijn
+verkleind en omgezet naar WebP: samen ongeveer 0,7 MB in plaats van ruim 2 MB.
 
 Alle informatie van de huidige site staat erin, met de oorspronkelijke teksten:
 de 6 diensten, de 6 voordelen, de werkwijze in 3 stappen, alle 7 Google-reviews,
@@ -49,15 +51,16 @@ diensten en werkgebied).
 
 ## Nog na te kijken
 
-- **Logo:** het eigen TAD-logo staat in de kop en de footer, aangepast voor de donkere achtergrond
-  (`logo.png`, ook ingebouwd in `index.html`). Een groter of SVG-bestand van het logo maakt het nog scherper.
+- **Logo:** het eigen logo met witte tekst (`afbeeldingen/logo.png`), zoals in de oude footer.
 - **Reviews:** de zeven getoonde reviews zijn letterlijk overgenomen van de huidige site.
   Pas het aantal (22) aan wanneer er nieuwe reviews bijkomen, zowel in de tekst als
   in het `aggregateRating`-blok bovenaan.
 
 ## Gebruiken
 
-- **Los hosten** (Netlify, Render static site, enz.): zet `index.html` online.
+- **Los hosten** (Netlify, Render static site, enz.): zet `index.html` en de map
+  `afbeeldingen/` samen online. De pagina werkt dan zonder de WordPress-site.
 - **In WordPress/Elementor:** maak een pagina met de template "Elementor Canvas"
-  (zonder header en footer van het thema). Voeg één "HTML"-widget toe en plak er de
-  volledige inhoud van `index.html` in.
+  (zonder header en footer van het thema). Upload de bestanden uit `afbeeldingen/` naar
+  de mediabibliotheek. Vervang in `index.html` `afbeeldingen/` door het adres van de map,
+  bijvoorbeeld `/wp-content/uploads/2026/12/`. Plak daarna alles in één HTML-widget.
