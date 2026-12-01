@@ -49,7 +49,8 @@ diensten en werkgebied).
 
 ## Nog na te kijken
 
-- **Logo:** nu staat er een tekstlogo ("TAD"). Vervang het eventueel door het eigen logo.
+- **Logo:** het eigen TAD-logo staat in de kop en de footer, aangepast voor de donkere achtergrond
+  (`logo.png`, ook ingebouwd in `index.html`). Een groter of SVG-bestand van het logo maakt het nog scherper.
 - **Reviews:** de zeven getoonde reviews zijn letterlijk overgenomen van de huidige site.
   Pas het aantal (22) aan wanneer er nieuwe reviews bijkomen, zowel in de tekst als
   in het `aggregateRating`-blok bovenaan.
