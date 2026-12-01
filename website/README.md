@@ -1,0 +1,57 @@
+# Website Taxi Antwerpen Direct
+
+`index.html` is een verbeterde versie van de homepagina van taxiantwerpendirect.be.
+Het is één los bestand: HTML, CSS en JavaScript zitten er allemaal in. De foto's
+komen van de bestaande WordPress-site.
+
+## Wat is er verbeterd
+
+**Meer boekingen**
+- Boekingsformulier bovenaan (van, naar, datum, uur, personen). Bij versturen opent
+  WhatsApp met een kant-en-klaar bericht. De oude FAQ sprak over een
+  "boekingsformulier", maar dat bestond niet.
+- WhatsApp-links openen met een vooraf ingevuld bericht.
+- Vaste knoppen "Bellen" en "WhatsApp" onderaan op de gsm. Ze bedekken de inhoud niet meer.
+- Volledig menu op de gsm. Vroeger stond daar alleen "Contact".
+
+**Beter gevonden worden op Google (SEO)**
+- Echte paginatitel en meta-omschrijving met "taxi Antwerpen" en "luchthavenvervoer".
+- Gestructureerde gegevens: `TaxiService` (adres, telefoon, 24/7, 5,0 uit 22 reviews) en
+  `FAQPage`. Daarmee kan Google sterren en vragen in de zoekresultaten tonen.
+- Correcte kopstructuur: één H1, H2 per sectie en H3 voor de onderdelen. Vroeger
+  waren de zes voordelen allemaal H2.
+- Alt-teksten op alle foto's. Die ontbraken overal.
+- Open Graph-gegevens, zodat een gedeelde link er netjes uitziet op WhatsApp en Facebook.
+
+**Fouten opgelost**
+- Footerlinks `#Werkwijze`, `#FAQ` enz. werkten niet door de hoofdletters.
+- De twee FAQ-blokken gebruikten dezelfde ID's, waardoor openklappen misliep.
+- In twee FAQ-antwoorden zat code van een gekopieerd ChatGPT-gesprek en lege koppen.
+- Kapotte telefoonlink `tel:+32%20484...` in de CTA.
+- Een knop "Taxi Antwerpen Direct" in de hero zonder link.
+- De naam stond er afwisselend als "Taxi Antwerpen Direct" en "Taxi Direct Antwerpen".
+  Nu overal "Taxi Antwerpen Direct".
+
+**Sneller**
+- Eén lettertype (Poppins, 3 gewichten) in plaats van 6 lettertypes met elk 18 varianten.
+- Geen jQuery, Elementor-scripts of slider-plugin meer nodig.
+- Foto's laden pas wanneer je ernaartoe scrolt. Ze hebben vaste afmetingen,
+  zodat de pagina niet verspringt.
+
+**Toegankelijkheid**
+- Toetsenbordbediening, zichtbare focus, "Ga naar de inhoud"-link, en animaties
+  uit voor wie dat in zijn toestel heeft ingesteld.
+
+## Nog na te kijken
+
+- **Logo:** nu staat er een tekstlogo ("TAD"). Vervang het eventueel door het eigen logo.
+- **Reviews:** de zes getoonde reviews zijn letterlijk overgenomen van de huidige site.
+  Pas het aantal (22) aan wanneer er nieuwe reviews bijkomen, zowel in de tekst als
+  in het `aggregateRating`-blok bovenaan.
+
+## Gebruiken
+
+- **Los hosten** (Netlify, Render static site, enz.): zet `index.html` online.
+- **In WordPress/Elementor:** maak een pagina met de template "Elementor Canvas"
+  (zonder header en footer van het thema). Voeg één "HTML"-widget toe en plak er de
+  volledige inhoud van `index.html` in.
