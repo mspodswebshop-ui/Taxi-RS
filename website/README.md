@@ -45,7 +45,7 @@ diensten en werkgebied).
 
 **Toegankelijkheid**
 - Toetsenbordbediening, zichtbare focus, "Ga naar de inhoud"-link, en animaties
-  uit voor wie dat in zijn toestel heeft ingesteld.
+  uit voor wie dat op het toestel heeft ingesteld.
 
 ## Nog na te kijken
 
