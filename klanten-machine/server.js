@@ -9,13 +9,13 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { laad, bewaar, bewaarNu, opslagSoort } from "./lib/opslag.js";
+import { laad, bewaar, bewaarOpenstaande, opslagSoort } from "./lib/opslag.js";
 import { zoekBedrijven } from "./lib/zoeker.js";
 import { controleerWebsite, inDoelgroep } from "./lib/website.js";
 import { SECTOREN, EIGEN, DOELEN, vindSector, eigenSector } from "./lib/sectoren.js";
 import { zoekopdrachten, volgendeOpdracht, binnenVenster } from "./lib/autopiloot.js";
 import { schrijfBericht, standaardInstellingen, heeftClaude, whatsappNummer } from "./lib/schrijver.js";
-import { verstuur, isTestmodus, verzendWijze, controleerToken, volledigeTekst } from "./lib/verzender.js";
+import { verstuur, isTestmodus, verzendWijze, heeftVerzender, magVersturen, controleerToken, volledigeTekst } from "./lib/verzender.js";
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
@@ -100,6 +100,17 @@ function isAfgemeld(lead) {
   );
 }
 
+/** Een gsm-nummer (België 04.., Nederland 06..)? Alleen daar werkt WhatsApp meestal. */
+function isGsm(telefoon) {
+  const n = whatsappNummer(telefoon, db.instellingen.landcode);
+  return /^(324\d{8}|316\d{8})$/.test(n);
+}
+
+/** Klaar om met één tik via WhatsApp te versturen: bericht klaar, gsm-nummer, geen e-mail. */
+function whatsappKlaar(l) {
+  return l.status === "goedgekeurd" && !l.email && l.bericht && isGsm(l.telefoon);
+}
+
 function metLinks(lead) {
   const wa = whatsappNummer(lead.telefoon, db.instellingen.landcode);
   return {
@@ -124,6 +135,8 @@ app.get("/api/status", (_req, res) => {
       vertragingSec: VERTRAGING_SEC,
       verstuurdVandaag: verstuurdVandaag(),
       verzendWijze: verzendWijze(),
+      heeftVerzender: heeftVerzender(),
+      whatsappKlaar: db.leads.filter(whatsappKlaar).length,
       opslag: opslagSoort(),
       wachtrij: db.leads.filter((l) => l.status === "wachtrij").length,
       verzendVenster: binnenVenster(new Date(), VENSTER),
@@ -211,12 +224,25 @@ async function automatischVersturen(nieuw) {
     taak = { ...taak, melding: m };
     return;
   }
-  const doel = nieuw.filter((l) => l.doelgroep && l.email && l.status === "nieuw" && !isAfgemeld(l));
+  // Met e-mailadres: automatisch mailen. Zonder, maar met gsm: klaarzetten voor WhatsApp.
+  const doel = nieuw.filter((l) => l.doelgroep && l.status === "nieuw" && !isAfgemeld(l) && (l.email || isGsm(l.telefoon)));
   if (!doel.length) return;
   await schrijfVoor(doel);
-  for (const l of doel) if (l.bericht) l.status = "wachtrij";
+  let mail = 0;
+  let wa = 0;
+  for (const l of doel) {
+    if (!l.bericht) continue;
+    l.auto = true;
+    // Zonder verzender (nog geen Brevo) blijven mails klaarstaan tot die er is.
+    if (l.email && magVersturen()) (l.status = "wachtrij"), mail++;
+    else (l.status = "goedgekeurd"), l.email || wa++;
+  }
   bewaar(db);
-  const m = `Automatisch: ${doel.length} berichten geschreven en in de wachtrij gezet.`;
+  const klaar = doel.length - mail - wa;
+  const m =
+    `Automatisch: ${mail} mails in de wachtrij` +
+    (klaar ? `, ${klaar} mails klaar tot er een verzender is (Brevo)` : "") +
+    (wa ? `, ${wa} berichten klaar voor WhatsApp` : "") + ".";
   logboek(m);
   taak = { ...taak, melding: taak.melding + " " + m };
   planWerker(2000);
@@ -272,6 +298,18 @@ app.put("/api/leads/:id", (req, res) => {
   res.json(metLinks(lead));
 });
 
+// Jij hebt het bericht zelf verstuurd (via WhatsApp of je eigen mail).
+app.post("/api/leads/:id/verstuurd", (req, res) => {
+  const lead = db.leads.find((l) => l.id === req.params.id);
+  if (!lead) return res.status(404).json({ fout: "Niet gevonden" });
+  if (lead.status === "afgemeld") return res.status(400).json({ fout: "Deze zaak wil geen berichten meer." });
+  const via = ["WhatsApp", "e-mail", "telefoon"].includes(req.body.via) ? req.body.via : "WhatsApp";
+  Object.assign(lead, { status: "verstuurd", verstuurdOp: new Date().toISOString(), via });
+  logboek(`Verstuurd naar ${lead.naam} via ${via}`);
+  bewaar(db);
+  res.json(metLinks(lead));
+});
+
 app.post("/api/goedkeuren", (req, res) => {
   const ids = new Set(req.body.ids || []);
   let n = 0;
@@ -314,6 +352,7 @@ function planWerker(ms) {
 }
 
 async function verzendVolgende() {
+  if (!magVersturen()) return;
   const lead = db.leads.find((l) => l.status === "wachtrij");
   if (!lead) return;
   if (verstuurdVandaag() >= MAX_PER_DAG || (!isTestmodus() && !binnenVenster(new Date(), VENSTER))) {
@@ -374,7 +413,7 @@ if (eigenUrl) {
 
 process.on("SIGTERM", async () => {
   try {
-    await bewaarNu(db);
+    await bewaarOpenstaande();
   } finally {
     process.exit(0);
   }
@@ -389,12 +428,15 @@ let rondeBezig = false;
  */
 async function dagelijkseRonde(aanleiding) {
   if (db.instellingen.automatisch !== "autopiloot" || rondeBezig || taak.bezig) return;
-  if (!isTestmodus() && !binnenVenster(new Date(), VENSTER)) return;
+  if (process.env.NODE_ENV === "production" && !binnenVenster(new Date(), VENSTER)) return;
   rondeBezig = true;
   try {
     db.autopiloot ??= { gedaan: [] };
+    // Is er intussen een verzender (Brevo)? Dan mogen klaargezette mails nu de wachtrij in.
+    if (magVersturen()) for (const l of db.leads) if (l.auto && l.status === "goedgekeurd" && l.email) l.status = "wachtrij";
     for (let i = 0; i < 3; i++) {
-      const wacht = db.leads.filter((l) => l.status === "wachtrij").length;
+      // Alles wat al klaarstaat telt mee, zodat er geen berg onverstuurde berichten groeit.
+      const wacht = db.leads.filter((l) => l.status === "wachtrij" || (l.auto && l.status === "goedgekeurd")).length;
       if (MAX_PER_DAG - verstuurdVandaag() - wacht <= 0) break;
       const z = volgendeOpdracht(db.instellingen, db.autopiloot.gedaan);
       if (!z) {

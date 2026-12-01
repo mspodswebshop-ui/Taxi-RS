@@ -15,6 +15,20 @@ export function isTestmodus() {
   return process.env.VERZEND_TEST === "1" || (!process.env.SMTP_USER && !process.env.BREVO_API_KEY);
 }
 
+/** Is er een echte manier om te mailen ingesteld (Brevo of SMTP)? */
+export function heeftVerzender() {
+  return process.env.VERZEND_TEST !== "1" && Boolean(process.env.BREVO_API_KEY || process.env.SMTP_USER);
+}
+
+/**
+ * Mag de wachtrij mails afhandelen? Online (productie) alleen met een echte
+ * verzender: anders zou de machine bedrijven als "verstuurd" markeren zonder
+ * dat er iets vertrok. Op je eigen computer mag het in testmodus.
+ */
+export function magVersturen() {
+  return heeftVerzender() || process.env.VERZEND_TEST === "1" || process.env.NODE_ENV !== "production";
+}
+
 export function verzendWijze() {
   if (isTestmodus()) return "test";
   return process.env.BREVO_API_KEY ? "Brevo" : "SMTP";

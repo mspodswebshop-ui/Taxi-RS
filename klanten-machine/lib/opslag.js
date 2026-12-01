@@ -38,15 +38,31 @@ export function opslagSoort() {
 }
 
 let wachtend = null;
+let laatsteDb = null;
 export function bewaar(db) {
+  laatsteDb = db;
   clearTimeout(wachtend);
-  wachtend = setTimeout(() => bewaarNu(db).catch((e) => console.error("Bewaren mislukt:", e.message)), 300);
+  wachtend = setTimeout(() => {
+    wachtend = null;
+    bewaarNu(db).catch((e) => console.error("Bewaren mislukt:", e.message));
+  }, 300);
+}
+
+/**
+ * Bij het afsluiten: alleen bewaren wat nog op schrijven wachtte. Zo
+ * overschrijft een app die stopt nooit wat intussen rechtstreeks in de
+ * database is aangepast.
+ */
+export async function bewaarOpenstaande() {
+  if (wachtend && laatsteDb) await bewaarNu(laatsteDb);
+  await ketting;
 }
 
 // Schrijfacties na elkaar, zodat een oudere versie nooit een nieuwere overschrijft.
 let ketting = Promise.resolve();
 export function bewaarNu(db) {
   clearTimeout(wachtend);
+  wachtend = null;
   const json = JSON.stringify(db);
   ketting = ketting.then(async () => {
     if (pool) {
