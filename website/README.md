@@ -4,6 +4,11 @@
 Het is één los bestand: HTML, CSS en JavaScript zitten er allemaal in. De foto's
 komen van de bestaande WordPress-site.
 
+Alle informatie van de huidige site staat erin, met de oorspronkelijke teksten:
+de 6 diensten, de 6 voordelen, de werkwijze in 3 stappen, alle 7 Google-reviews,
+de 8 vragen uit de FAQ, de contactgegevens en de footerlijsten (navigatie,
+diensten en werkgebied).
+
 ## Wat is er verbeterd
 
 **Meer boekingen**
@@ -45,7 +50,7 @@ komen van de bestaande WordPress-site.
 ## Nog na te kijken
 
 - **Logo:** nu staat er een tekstlogo ("TAD"). Vervang het eventueel door het eigen logo.
-- **Reviews:** de zes getoonde reviews zijn letterlijk overgenomen van de huidige site.
+- **Reviews:** de zeven getoonde reviews zijn letterlijk overgenomen van de huidige site.
   Pas het aantal (22) aan wanneer er nieuwe reviews bijkomen, zowel in de tekst als
   in het `aggregateRating`-blok bovenaan.
 
