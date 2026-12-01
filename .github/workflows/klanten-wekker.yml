@@ -1,0 +1,26 @@
+# Wekker voor de klanten-machine op Render.
+#
+# Op het gratis plan van Render slaapt de app als niemand ze bezoekt. Deze
+# workflow maakt ze elke werkdag twee keer wakker. Bij het wakker worden start
+# de autopiloot: zoeken, schrijven en versturen tot de daglimiet vol is.
+#
+# Tijden in UTC: 07:13 en 12:13 is 08:13 en 13:13 Belgische wintertijd.
+# Met de knop "Run workflow" op GitHub kun je hem ook met de hand starten.
+name: Klanten-machine wekker
+
+on:
+  schedule:
+    - cron: "13 7 * * 1-5"
+    - cron: "13 12 * * 1-5"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Maak de klanten-machine wakker
+        # Een slapende app op Render heeft tot een minuut nodig om op te starten.
+        run: curl -fsS --retry 6 --retry-delay 20 --retry-all-errors --max-time 120 https://klanten-mailer.onrender.com/wek
