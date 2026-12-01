@@ -20,19 +20,22 @@ const UA = "KlantenMachine/1.0 (lokale bedrijven zoeken; contact via Weblity)";
 const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const regexVeilig = (s) => String(s).replace(/[.*+?^${}()|[\]\\"]/g, "\\$&");
+// Voor een exacte naam in de query: alleen aanhalingstekens en backslashes ontsnappen.
+const tekstVeilig = (s) => String(s).replace(/[\\"]/g, "\\$&");
 
 export function overpassQuery(stad, sector) {
-  const s = regexVeilig(stad.trim());
+  const s = tekstVeilig(stad.trim());
   const delen = sector.osm.map((tag) => {
     const [k, v] = tag.split("=");
     return `  nwr["${k}"="${v}"](area.a);`;
   });
   if (sector.naamZoek) delen.push(`  nwr["name"~"${regexVeilig(sector.naamZoek)}",i](area.a);`);
   // admin_level 8 = gemeente (België en Nederland), zodat "Antwerpen" niet de hele provincie wordt.
+  // Exacte naam in plaats van een patroon: dat is vele malen sneller op de server.
   return `[out:json][timeout:90];
 (
-  area["boundary"="administrative"]["admin_level"="8"]["name"~"^${s}$",i];
-  area["boundary"="administrative"]["admin_level"="8"]["name:nl"~"^${s}$",i];
+  area["boundary"="administrative"]["admin_level"="8"]["name"="${s}"];
+  area["boundary"="administrative"]["admin_level"="8"]["name:nl"="${s}"];
 )->.a;
 (
 ${delen.join("\n")}
@@ -86,7 +89,10 @@ async function zoekOverpass(stad, sector) {
           signal: AbortSignal.timeout(100_000),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return leesOverpass(await res.json(), stad, sector);
+        const json = await res.json();
+        // Bij een time-out antwoordt Overpass met 200, een lege lijst en een foutmelding.
+        if (json.remark && /error|timed out|out of memory/i.test(json.remark)) throw new Error(json.remark.slice(0, 120));
+        return leesOverpass(json, stad, sector);
       } catch (e) {
         fouten.push(`${new URL(url).hostname}: ${e.name === "TimeoutError" ? "time-out" : e.message}`);
       }

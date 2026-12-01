@@ -26,6 +26,9 @@ const VENSTER = { dagen: process.env.VERZEND_DAGEN || "1-5", uren: process.env.V
 
 const db = await laad({ leads: [], instellingen: standaardInstellingen(), afgemeld: [], log: [] });
 db.instellingen = { ...standaardInstellingen(), ...db.instellingen };
+// Eenmalig: een eerdere versie telde een time-out van OpenStreetMap als "0 gevonden"
+// en markeerde die zoekopdracht als afgewerkt. Opnieuw beginnen is dan juist.
+if (db.autopiloot && db.autopiloot.versie !== 2) db.autopiloot = { klaar: [], versie: 2 };
 
 // Wat de machine op dit moment doet; het dashboard toont dit als voortgang.
 let taak = { bezig: false, soort: "", stap: "", klaar: 0, totaal: 0, melding: "" };
@@ -81,6 +84,9 @@ app.use(express.static(path.join(hier, "public")));
 function logboek(tekst) {
   db.log.unshift({ op: new Date().toISOString(), tekst });
   db.log = db.log.slice(0, 300);
+  // Ook in de logs van Render, zodat je kunt volgen wat de machine doet.
+  console.log(`[logboek] ${tekst}`);
+  bewaar(db);
 }
 
 function vandaag() {
