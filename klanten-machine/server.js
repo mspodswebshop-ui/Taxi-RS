@@ -142,8 +142,8 @@ app.get("/api/status", (_req, res) => {
       verzendVenster: binnenVenster(new Date(), VENSTER),
       autopiloot: {
         totaal: zoekopdrachten(db.instellingen).length,
-        gedaan: zoekopdrachten(db.instellingen).filter((z) => (db.autopiloot?.gedaan || []).includes(z.sleutel)).length,
-        volgende: volgendeOpdracht(db.instellingen, db.autopiloot?.gedaan),
+        gedaan: zoekopdrachten(db.instellingen).filter((z) => (db.autopiloot?.klaar || []).includes(z.sleutel)).length,
+        volgende: volgendeOpdracht(db.instellingen, db.autopiloot?.klaar),
       },
     },
   });
@@ -431,14 +431,16 @@ async function dagelijkseRonde(aanleiding) {
   if (process.env.NODE_ENV === "production" && !binnenVenster(new Date(), VENSTER)) return;
   rondeBezig = true;
   try {
-    db.autopiloot ??= { gedaan: [] };
+    // "klaar" bevat alleen gelukte zoekopdrachten; een mislukte komt later opnieuw.
+    db.autopiloot ??= {};
+    db.autopiloot.klaar ??= [];
     // Is er intussen een verzender (Brevo)? Dan mogen klaargezette mails nu de wachtrij in.
     if (magVersturen()) for (const l of db.leads) if (l.auto && l.status === "goedgekeurd" && l.email) l.status = "wachtrij";
     for (let i = 0; i < 3; i++) {
       // Alles wat al klaarstaat telt mee, zodat er geen berg onverstuurde berichten groeit.
       const wacht = db.leads.filter((l) => l.status === "wachtrij" || (l.auto && l.status === "goedgekeurd")).length;
       if (MAX_PER_DAG - verstuurdVandaag() - wacht <= 0) break;
-      const z = volgendeOpdracht(db.instellingen, db.autopiloot.gedaan);
+      const z = volgendeOpdracht(db.instellingen, db.autopiloot.klaar);
       if (!z) {
         if (db.autopiloot.opMelding !== vandaag()) {
           logboek("Autopiloot: alle steden en sectoren zijn gedaan. Voeg er nieuwe toe om verder te gaan.");
@@ -446,16 +448,17 @@ async function dagelijkseRonde(aanleiding) {
         }
         break;
       }
-      db.autopiloot.gedaan.push(z.sleutel);
-      bewaar(db);
       const sector = vindSector(z.sector);
       logboek(`Autopiloot (${aanleiding}): zoekt ${sector.naam} in ${z.stad}`);
       taak = { bezig: true, soort: "zoeken", stap: `Autopiloot: ${sector.naam} in ${z.stad}`, klaar: 0, totaal: 0, melding: "" };
       try {
         await zoekEnControleer(z.stad, sector, z.doel);
+        db.autopiloot.klaar.push(z.sleutel);
+        bewaar(db);
       } catch (e) {
         taak = { ...taak, bezig: false, melding: e.message };
-        logboek(`Autopiloot: zoeken in ${z.stad} mislukt: ${e.message}`);
+        logboek(`Autopiloot: zoeken in ${z.stad} mislukt, volgend uur opnieuw: ${e.message}`);
+        break;
       }
     }
   } finally {

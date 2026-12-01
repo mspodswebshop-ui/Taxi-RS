@@ -6,9 +6,18 @@
  * veel meer zaken, vooral kleine. Kost een paar cent per zoektocht.
  */
 
+// Openbare Overpass-servers. Gedeelde servers zoals die van Render worden er
+// soms tijdelijk geweigerd (HTTP 429); dan proberen we de volgende.
 const OVERPASS = process.env.OVERPASS_URL
   ? [process.env.OVERPASS_URL]
-  : ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  : [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.private.coffee/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    ];
+const UA = "KlantenMachine/1.0 (lokale bedrijven zoeken; contact via Weblity)";
+const wacht = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const regexVeilig = (s) => String(s).replace(/[.*+?^${}()|[\]\\"]/g, "\\$&");
 
@@ -19,10 +28,11 @@ export function overpassQuery(stad, sector) {
     return `  nwr["${k}"="${v}"](area.a);`;
   });
   if (sector.naamZoek) delen.push(`  nwr["name"~"${regexVeilig(sector.naamZoek)}",i](area.a);`);
+  // admin_level 8 = gemeente (België en Nederland), zodat "Antwerpen" niet de hele provincie wordt.
   return `[out:json][timeout:90];
 (
-  area["boundary"="administrative"]["name"~"^${s}$",i];
-  area["boundary"="administrative"]["name:nl"~"^${s}$",i];
+  area["boundary"="administrative"]["admin_level"="8"]["name"~"^${s}$",i];
+  area["boundary"="administrative"]["admin_level"="8"]["name:nl"~"^${s}$",i];
 )->.a;
 (
 ${delen.join("\n")}
@@ -64,22 +74,26 @@ export function leesOverpass(json, stad, sector) {
 async function zoekOverpass(stad, sector) {
   if (!sector.osm.length && !sector.naamZoek) return [];
   const body = "data=" + encodeURIComponent(overpassQuery(stad, sector));
-  let laatsteFout;
-  for (const url of OVERPASS) {
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        body,
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        signal: AbortSignal.timeout(100_000),
-      });
-      if (!res.ok) throw new Error(`Overpass gaf HTTP ${res.status}`);
-      return leesOverpass(await res.json(), stad, sector);
-    } catch (e) {
-      laatsteFout = e;
+  const fouten = [];
+  // Twee rondes langs alle servers, met een pauze ertussen als ze druk zijn.
+  for (let ronde = 0; ronde < 2; ronde++) {
+    for (const url of OVERPASS) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          body,
+          headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": UA },
+          signal: AbortSignal.timeout(100_000),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return leesOverpass(await res.json(), stad, sector);
+      } catch (e) {
+        fouten.push(`${new URL(url).hostname}: ${e.name === "TimeoutError" ? "time-out" : e.message}`);
+      }
     }
+    if (ronde === 0 && !process.env.OVERPASS_URL) await wacht(30_000);
   }
-  throw new Error(`OpenStreetMap niet bereikbaar: ${laatsteFout?.message}`);
+  throw new Error(`OpenStreetMap niet bereikbaar (${fouten.slice(-OVERPASS.length).join(", ")})`);
 }
 
 /** Google Places (New) Text Search, tot 60 resultaten per zoekterm. */
