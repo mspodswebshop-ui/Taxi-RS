@@ -30,6 +30,27 @@ diensten en werkgebied).
 - Alt-teksten op alle foto's. Die ontbraken overal.
 - Open Graph-gegevens, zodat een gedeelde link er netjes uitziet op WhatsApp en Facebook.
 
+**SEO (beter gevonden worden)**
+- Titel en omschrijving rond "taxi Antwerpen" en "luchthavenvervoer".
+- Bedrijfsgegevens voor Google (`TaxiService`): adres, 24/7, diensten, werkgebied,
+  betaalmethodes en logo. Geen eigen reviewscore: Google negeert die op je eigen
+  site en kan ze als misleidend zien.
+- FAQ-gegevens (`FAQPage`), zodat vragen in de zoekresultaten kunnen verschijnen.
+- Sectie "Taxi in Antwerpen en omgeving" met een blok per stad (Antwerpen Centrum,
+  Zaventem, Antwerpen Airport, Mechelen, Boom, Brussel, Gent). Daardoor scoor je ook op
+  zoekwoorden zoals "taxi Zaventem" of "taxi Boom".
+- `robots.txt`, `sitemap.xml` (met foto's) en `llms.txt` (voor AI-zoekmachines).
+- Snellere pagina: de grote foto bovenaan laadt meteen, met een kleinere versie op gsm.
+
+**Design**
+- Licht en donker: knop met zon/maan in de kop. Volgt standaard de instelling van het
+  toestel en onthoudt de keuze van de bezoeker.
+- Reviews in één schuivende balk, zoals op de vorige site: "UITSTEKEND", sterren,
+  "22 recensies" en Google, met pijltjes, bolletjes en automatisch doorschuiven.
+- Alle WhatsApp-knoppen zijn groen.
+- Getest op schermbreedtes van 320 tot 1440 pixels. Onder 1180 pixels wordt het menu
+  een hamburgermenu.
+
 **Fouten opgelost**
 - Footerlinks `#Werkwijze`, `#FAQ` enz. werkten niet door de hoofdletters.
 - De twee FAQ-blokken gebruikten dezelfde ID's, waardoor openklappen misliep.
@@ -55,6 +76,16 @@ diensten en werkgebied).
 - **Reviews:** de zeven getoonde reviews zijn letterlijk overgenomen van de huidige site.
   Pas het aantal (22) aan wanneer er nieuwe reviews bijkomen, zowel in de tekst als
   in het `aggregateRating`-blok bovenaan.
+
+## Belangrijk voor SEO (zelf te doen)
+
+1. **Domein koppelen.** Google rekent deze pagina tot `taxiantwerpendirect.be`. Koppel
+   dat domein aan de Render-site (Render: Settings → Custom Domains). Zolang het domein
+   naar WordPress wijst, telt de oude site.
+2. **Google Search Console.** Voeg het domein toe en stuur `sitemap.xml` in.
+3. **Google Bedrijfsprofiel.** Dat is het belangrijkste voor lokale zoekresultaten en
+   Google Maps. Gebruik daar exact dezelfde naam, hetzelfde adres en hetzelfde
+   telefoonnummer als op de site. Vraag elke tevreden klant om een review.
 
 ## Gebruiken
 
