@@ -13,6 +13,7 @@ import { laad, bewaar, bewaarNu, opslagSoort } from "./lib/opslag.js";
 import { zoekBedrijven } from "./lib/zoeker.js";
 import { controleerWebsite, inDoelgroep } from "./lib/website.js";
 import { SECTOREN, EIGEN, DOELEN, vindSector, eigenSector } from "./lib/sectoren.js";
+import { zoekopdrachten, volgendeOpdracht, binnenVenster } from "./lib/autopiloot.js";
 import { schrijfBericht, standaardInstellingen, heeftClaude, whatsappNummer } from "./lib/schrijver.js";
 import { verstuur, isTestmodus, verzendWijze, controleerToken, volledigeTekst } from "./lib/verzender.js";
 
@@ -20,6 +21,8 @@ const hier = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const MAX_PER_DAG = Number(process.env.MAX_PER_DAG || 30);
 const VERTRAGING_SEC = Number(process.env.VERTRAGING_SEC || 90);
+// Wanneer er gemaild mag worden: dagen (1 = maandag) en uren, Belgische tijd.
+const VENSTER = { dagen: process.env.VERZEND_DAGEN || "1-5", uren: process.env.VERZEND_UREN || "8-18" };
 
 const db = await laad({ leads: [], instellingen: standaardInstellingen(), afgemeld: [], log: [] });
 db.instellingen = { ...standaardInstellingen(), ...db.instellingen };
@@ -47,6 +50,15 @@ app.get("/afmelden", (req, res) => {
 });
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
+
+// Wekker voor de autopiloot. Een gratis dienst (GitHub Actions) roept dit elke
+// werkdag 's ochtends aan; dat maakt de app wakker en start de dagelijkse ronde.
+// Geen wachtwoord nodig: het doet niets wat de app niet sowieso zou doen.
+app.get("/wek", (_req, res) => {
+  dagelijkseRonde("wekker").catch((e) => logboek(`Autopiloot mislukt: ${e.message}`));
+  planWerker(1000);
+  res.json({ ok: true, autopiloot: db.instellingen.automatisch === "autopiloot" });
+});
 
 // --- Al de rest zit achter een wachtwoord zodra de app online staat. ---
 const WACHTWOORD = process.env.ADMIN_WACHTWOORD || "";
@@ -114,6 +126,12 @@ app.get("/api/status", (_req, res) => {
       verzendWijze: verzendWijze(),
       opslag: opslagSoort(),
       wachtrij: db.leads.filter((l) => l.status === "wachtrij").length,
+      verzendVenster: binnenVenster(new Date(), VENSTER),
+      autopiloot: {
+        totaal: zoekopdrachten(db.instellingen).length,
+        gedaan: zoekopdrachten(db.instellingen).filter((z) => (db.autopiloot?.gedaan || []).includes(z.sleutel)).length,
+        volgende: volgendeOpdracht(db.instellingen, db.autopiloot?.gedaan),
+      },
     },
   });
 });
@@ -177,7 +195,7 @@ async function zoekEnControleer(stad, sector, doel) {
     (fouten.length ? ` Let op: ${fouten.join(" / ")}` : "");
   logboek(msg);
   taak = { ...taak, bezig: false, stap: "Klaar", melding: msg };
-  if (db.instellingen.automatisch === "ja") await automatischVersturen(nieuw);
+  if (db.instellingen.automatisch !== "nee") await automatischVersturen(nieuw);
 }
 
 /**
@@ -298,9 +316,9 @@ function planWerker(ms) {
 async function verzendVolgende() {
   const lead = db.leads.find((l) => l.status === "wachtrij");
   if (!lead) return;
-  if (verstuurdVandaag() >= MAX_PER_DAG) {
-    // Daglimiet bereikt: morgen verder. We kijken elk halfuur opnieuw.
-    return planWerker(30 * 60 * 1000);
+  if (verstuurdVandaag() >= MAX_PER_DAG || (!isTestmodus() && !binnenVenster(new Date(), VENSTER))) {
+    // Daglimiet bereikt of buiten de kantooruren: later verder. Elk kwartier opnieuw kijken.
+    return planWerker(15 * 60 * 1000);
   }
   try {
     const r = await verstuur(lead, db.instellingen);
@@ -347,7 +365,8 @@ planWerker(5000);
 const eigenUrl = process.env.RENDER_EXTERNAL_URL;
 if (eigenUrl) {
   const wakker = setInterval(() => {
-    const bezig = db.leads.some((l) => l.status === "wachtrij") && verstuurdVandaag() < MAX_PER_DAG;
+    const bezig =
+      db.leads.some((l) => l.status === "wachtrij") && verstuurdVandaag() < MAX_PER_DAG && binnenVenster(new Date(), VENSTER);
     if (bezig) fetch(`${eigenUrl.replace(/\/$/, "")}/health`).catch(() => {});
   }, 10 * 60 * 1000);
   wakker.unref();
@@ -360,6 +379,53 @@ process.on("SIGTERM", async () => {
     process.exit(0);
   }
 });
+
+// --- Autopiloot ---
+let rondeBezig = false;
+/**
+ * Zoekt zolang er vandaag nog plaats is binnen de daglimiet, hoogstens drie
+ * zoekopdrachten per ronde. Elke gevonden zaak in de doelgroep met e-mailadres
+ * krijgt via automatischVersturen een bericht in de wachtrij.
+ */
+async function dagelijkseRonde(aanleiding) {
+  if (db.instellingen.automatisch !== "autopiloot" || rondeBezig || taak.bezig) return;
+  if (!isTestmodus() && !binnenVenster(new Date(), VENSTER)) return;
+  rondeBezig = true;
+  try {
+    db.autopiloot ??= { gedaan: [] };
+    for (let i = 0; i < 3; i++) {
+      const wacht = db.leads.filter((l) => l.status === "wachtrij").length;
+      if (MAX_PER_DAG - verstuurdVandaag() - wacht <= 0) break;
+      const z = volgendeOpdracht(db.instellingen, db.autopiloot.gedaan);
+      if (!z) {
+        if (db.autopiloot.opMelding !== vandaag()) {
+          logboek("Autopiloot: alle steden en sectoren zijn gedaan. Voeg er nieuwe toe om verder te gaan.");
+          db.autopiloot.opMelding = vandaag();
+        }
+        break;
+      }
+      db.autopiloot.gedaan.push(z.sleutel);
+      bewaar(db);
+      const sector = vindSector(z.sector);
+      logboek(`Autopiloot (${aanleiding}): zoekt ${sector.naam} in ${z.stad}`);
+      taak = { bezig: true, soort: "zoeken", stap: `Autopiloot: ${sector.naam} in ${z.stad}`, klaar: 0, totaal: 0, melding: "" };
+      try {
+        await zoekEnControleer(z.stad, sector, z.doel);
+      } catch (e) {
+        taak = { ...taak, bezig: false, melding: e.message };
+        logboek(`Autopiloot: zoeken in ${z.stad} mislukt: ${e.message}`);
+      }
+    }
+  } finally {
+    rondeBezig = false;
+    bewaar(db);
+    planWerker(1000);
+  }
+}
+
+// Bij het opstarten (ook na het wakker worden) en daarna elk uur een ronde.
+setTimeout(() => dagelijkseRonde("start").catch((e) => logboek(`Autopiloot mislukt: ${e.message}`)), 10_000);
+setInterval(() => dagelijkseRonde("elk uur").catch(() => {}), 60 * 60 * 1000).unref();
 
 app.listen(PORT, () => {
   console.log(`Klanten-machine draait op http://localhost:${PORT}`);

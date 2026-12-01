@@ -20,8 +20,13 @@ export function standaardInstellingen() {
       "Een eigen boekingspagina met jullie naam en prijzen. Klanten kiezen zelf een dienst en een uur, ook 's avonds, en jullie krijgen elke boeking meteen door.",
     taal: "nl",
     landcode: "32",
-    // "ja": na elke zoekactie schrijft en verstuurt de machine zelf, zonder goedkeuring per bericht.
+    // "nee": jij keurt elk bericht goed.
+    // "ja": na elke zoekactie die jij start, schrijft en verstuurt de machine zelf.
+    // "autopiloot": de machine zoekt ook zelf, elke dag, in de steden en sectoren hieronder.
     automatisch: "nee",
+    autoSectoren: "",
+    autoSteden: "",
+    autoDoel: "boeken",
   };
 }
 

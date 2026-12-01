@@ -82,6 +82,24 @@ in je doelgroep met een e-mailadres en verstuurt het, zonder dat jij elk bericht
 eerst leest. De daglimiet (`MAX_PER_DAG`), het tempo (`VERTRAGING_SEC`) en de
 afmeldlink blijven gelden. Lees de eerste berichten toch na in "Verstuurd".
 
+## Autopiloot: helemaal vanzelf
+
+Zet **Automatisch versturen** op **Autopiloot**, vink de sectoren aan en zet je
+steden onder elkaar. Vanaf dan doet de machine elke werkdag zelf:
+
+1. de volgende zoekopdracht nemen (elke sector in elke stad, van boven naar onder),
+2. bedrijven zoeken en hun websites nakijken,
+3. een bericht schrijven voor elk bedrijf in je doelgroep met een e-mailadres,
+4. versturen tot de daglimiet vol is; wat overblijft gaat de volgende werkdag.
+
+Ze mailt alleen op werkdagen tussen 8 en 18 uur Belgische tijd
+(`VERZEND_DAGEN=1-5`, `VERZEND_UREN=8-18`). Zijn alle steden gedaan, dan stopt ze
+en meldt ze dat in het logboek.
+
+Op het gratis plan van Render maakt `.github/workflows/klanten-wekker.yml` de app
+elke werkdag om 8:13 en 13:13 wakker via `/wek`. Dat bestand moet op de
+branch `main` staan, anders voert GitHub het niet uit.
+
 ## Online zetten op Render (gratis)
 
 Het gratis plan van Render heeft drie beperkingen, en de machine houdt er

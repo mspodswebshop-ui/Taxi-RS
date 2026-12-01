@@ -82,7 +82,15 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
       <label style="grid-column:1/-1">Wat je verkoopt <small>Claude gebruikt alleen wat hier staat, dus schrijf alleen op wat echt klopt</small><textarea id="i-aanbod"></textarea></label>
       <label style="grid-column:1/-1">Automatisch versturen
         <small>Aan: na elke zoekactie schrijft de machine zelf een bericht voor elk bedrijf in je doelgroep met een e-mailadres, en verstuurt het zonder dat jij het eerst leest. De daglimiet, het tempo en de afmeldlink blijven gelden. Lees de eerste berichten toch even na in "Verstuurd".</small>
-        <select id="i-automatisch" style="max-width:420px"><option value="nee">Uit: ik keur elk bericht eerst goed</option><option value="ja">Aan: schrijf en verstuur alles zelf</option></select></label>
+        <select id="i-automatisch" style="max-width:480px"><option value="nee">Uit: ik keur elk bericht eerst goed</option><option value="ja">Aan: na mijn zoekactie alles zelf schrijven en versturen</option><option value="autopiloot">Autopiloot: elke werkdag zelf zoeken, schrijven en versturen</option></select></label>
+      <fieldset id="autoVelden" style="grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:12px" hidden>
+        <legend style="font-weight:800;padding:0 6px">Autopiloot</legend>
+        <div style="font-weight:600;font-size:14px">Welke sectoren?</div>
+        <div id="autoSectorLijst" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 14px"></div>
+        <input type="hidden" id="i-autoSectoren">
+        <label>Welke steden en gemeenten? <small>één per regel; de machine werkt ze van boven naar onder af</small><textarea id="i-autoSteden" placeholder="Antwerpen&#10;Mechelen&#10;Gent"></textarea></label>
+        <label>Wie zoek je?<select id="i-autoDoel" style="max-width:320px"><option value="boeken">Boekt nog per telefoon</option><option value="website">Heeft geen website</option><option value="alle">Alle bedrijven</option></select></label>
+      </fieldset>
       <label>Landcode voor WhatsApp<select id="i-landcode"><option value="32">België (+32)</option><option value="31">Nederland (+31)</option><option value="33">Frankrijk (+33)</option><option value="49">Duitsland (+49)</option></select></label>
       <div class="row" style="align-self:end"><button class="dark" type="submit">Bewaren</button><span id="insOk" style="color:var(--green)"></span></div>
     </form>
@@ -178,6 +186,12 @@ function render() {
 
   const w = [];
   if (c.testmodus) w.push("Testmodus: mails worden niet echt verstuurd. Vul BREVO_API_KEY (of SMTP_USER en SMTP_PASS) in om echt te versturen.");
+  if (st.instellingen.automatisch === "autopiloot") {
+    const a = c.autopiloot;
+    w.push(a.totaal
+      ? `Autopiloot staat aan: ${a.gedaan} van ${a.totaal} zoekopdrachten gedaan${a.volgende ? `, volgende: ${a.volgende.stad}` : ", alles gedaan: voeg steden toe"}. ${c.wachtrij} mails in de wachtrij, ${c.verstuurdVandaag} van ${c.maxPerDag} vandaag verstuurd${c.verzendVenster ? "" : " (nu buiten de verzenduren)"}${c.testmodus ? ", TESTMODUS" : ""}.`
+      : "Autopiloot staat aan, maar je hebt nog geen sectoren en steden gekozen.");
+  }
   if (st.instellingen.automatisch === "ja") w.push(`Automatisch versturen staat aan${c.testmodus ? " (maar in testmodus)" : ""}. ${c.wachtrij} mails in de wachtrij, ${c.verstuurdVandaag} van ${c.maxPerDag} vandaag verstuurd.`);
   if (!c.claude) w.push("Geen ANTHROPIC_API_KEY: berichten komen uit een sjabloon in plaats van door Claude geschreven.");
   if (!c.google) w.push("Alleen OpenStreetMap als bron. Met GOOGLE_PLACES_API_KEY vind je veel meer zaken.");
@@ -212,6 +226,16 @@ function vulZoekvelden() {
   $("doel").innerHTML = Object.entries(st.doelen).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join("");
 }
 $("sector").onchange = () => { $("eigenWrap").hidden = $("sector").value !== "eigen"; $("eigenTerm").required = $("sector").value === "eigen"; };
+
+function vulAutopiloot() {
+  const gekozen = new Set((st.instellingen.autoSectoren || "").split(",").filter(Boolean));
+  $("autoSectorLijst").innerHTML = st.sectoren.map((x) => `<label class="check"><input type="checkbox" data-auto="${esc(x.id)}" ${gekozen.has(x.id) ? "checked" : ""}> ${esc(x.naam)}</label>`).join("");
+  $("autoVelden").hidden = $("i-automatisch").value !== "autopiloot";
+}
+$("autoSectorLijst").onchange = () => {
+  $("i-autoSectoren").value = [...document.querySelectorAll("[data-auto]:checked")].map((x) => x.dataset.auto).join(",");
+};
+$("i-automatisch").onchange = () => ($("autoVelden").hidden = $("i-automatisch").value !== "autopiloot");
 
 function vulInstellingen() {
   for (const [k, v] of Object.entries(st.instellingen)) if ($("i-" + k)) $("i-" + k).value = v;
@@ -295,7 +319,7 @@ $("dlg").addEventListener("close", async () => {
   ververs();
 });
 
-(async () => { await ververs(); if (st) { vulInstellingen(); vulZoekvelden(); } setInterval(ververs, 2500); })();
+(async () => { await ververs(); if (st) { vulInstellingen(); vulZoekvelden(); vulAutopiloot(); } setInterval(ververs, 2500); })();
 }
 </script>
 </body>
