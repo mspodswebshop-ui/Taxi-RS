@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startpagina – namaak</title>
+<style>
+  :root {
+    --nav-bg: #ff520e;
+    --nav-bg-dark: #e0430a;
+    --nav-text: #ffffff;
+    --page-bg: #f2f2f2;
+    --card-bg: #ffffff;
+    --text: #262626;
+    --muted: #6b6b6b;
+    --border: #dcdcdc;
+    --accent: #c90001;
+    --link: #0a66c2;
+    --menu-bg: #ffffff;
+    --hover: #f4f4f4;
+    --shadow: 0 2px 6px rgba(0,0,0,.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page-bg: #1b1b1d; --card-bg: #242427; --text: #ececec; --muted: #a0a0a6;
+      --border: #3a3a3f; --link: #6cb2ff; --menu-bg: #2a2a2e; --hover: #34343a;
+      --accent: #ff6b6b; --shadow: 0 2px 10px rgba(0,0,0,.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page-bg); color: var(--text);
+    font: 14px/1.5 "Open Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--link); }
+  button { font: inherit; }
+
+  /* ---------- Topnav ---------- */
+  .topnav {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: stretch; gap: 2px;
+    height: 48px; padding: 0 8px;
+    background: var(--nav-bg); color: var(--nav-text);
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  .nav-wrap { position: relative; display: flex; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 12px; border: 0; background: transparent; color: inherit;
+    text-decoration: none; cursor: pointer; white-space: nowrap; font-weight: 600;
+  }
+  .nav-btn:hover, .nav-btn[aria-expanded="true"] { background: var(--nav-bg-dark); }
+  .nav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .caret { width: 0; height: 0; border: 4px solid transparent; border-top-color: currentColor; margin-top: 4px; }
+  .spacer { flex: 1; }
+  .divider { width: 1px; margin: 10px 4px; background: rgba(255,255,255,.4); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    background: #fff; color: var(--nav-bg);
+  }
+  .profile-name { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+  .badge {
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+    background: #fff; color: var(--nav-bg); font-size: 11px; font-weight: 700;
+    display: inline-grid; place-items: center;
+  }
+  .favs { display: flex; }
+
+  /* menus */
+  .menu {
+    position: absolute; top: 48px; left: 0; min-width: 240px; max-height: 70vh; overflow: auto;
+    background: var(--menu-bg); color: var(--text); border-radius: 0 0 6px 6px;
+    box-shadow: var(--shadow); padding: 6px 0; display: none;
+  }
+  .menu.right { left: auto; right: 0; }
+  .menu.open { display: block; }
+  .menu a, .menu .item {
+    display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+    color: var(--text); text-decoration: none; cursor: pointer;
+  }
+  .menu a:hover, .menu .item:hover { background: var(--hover); }
+  .menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
+  .menu .head { padding: 6px 14px; font-size: 12px; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: .03em; }
+  .menu .empty { padding: 10px 14px; color: var(--muted); }
+  .ico { width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; flex: none; }
+  .pin { margin-left: auto; border: 0; background: none; cursor: pointer; padding: 2px 4px; border-radius: 4px; opacity: .25; filter: grayscale(1); }
+  .pin:hover { background: var(--border); }
+  .pin.on { opacity: 1; filter: none; }
+  .menu a:hover .pin { opacity: .6; }
+  .menu a:hover .pin.on { opacity: 1; }
+  .menu input[type=search] {
+    width: calc(100% - 20px); margin: 4px 10px 8px; padding: 7px 10px;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--card-bg); color: var(--text);
+  }
+
+  /* search overlay */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 60; display: none; align-items: flex-start; justify-content: center; padding: 80px 16px 16px; }
+  .overlay.open { display: flex; }
+  .search-box { width: 100%; max-width: 620px; background: var(--card-bg); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
+  .search-box input { width: 100%; border: 0; padding: 16px 18px; font-size: 17px; background: transparent; color: var(--text); outline: none; border-bottom: 1px solid var(--border); }
+  .search-box .results { padding: 14px 18px; color: var(--muted); min-height: 60px; }
+  .search-box .results a { display: block; padding: 6px 0; }
+
+  /* ---------- Layout ---------- */
+  .container {
+    display: grid; gap: 16px; padding: 16px;
+    grid-template-columns: 280px minmax(0, 1fr) 280px;
+    max-width: 1400px; margin: 0 auto;
+  }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .block { background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .block-top { padding: 12px 16px 0; }
+  .block-top h2 { margin: 0; font-size: 18px; font-weight: 700; }
+  .block-content { padding: 12px 16px 16px; overflow-wrap: anywhere; }
+  .block-content p { margin: 0 0 8px; }
+  .block-content ul { margin: 6px 0 0; padding-left: 20px; }
+  .block-content li { margin-bottom: 4px; }
+  .red { color: var(--accent); }
+
+  .ph {
+    display: grid; place-items: center; text-align: center;
+    border: 2px dashed var(--border); border-radius: 6px; color: var(--muted);
+    padding: 16px; margin: 6px 0 10px; font-size: 13px;
+  }
+  .clb-logo { height: 84px; max-width: 263px; background: linear-gradient(135deg, #0b6e8a, #13a0a8); color: #fff; border: 0; font-weight: 700; font-size: 16px; }
+  .ladder { aspect-ratio: 641 / 1126; max-width: 420px; margin-inline: auto; }
+
+  .letters { width: 100%; border-collapse: collapse; }
+  .letters td { padding: 8px 4px; vertical-align: middle; }
+  .letters .img-cell { width: 45%; }
+  .letters .ph { aspect-ratio: 1; max-width: 172px; margin: 0 auto; }
+
+  .bib-logo { display: block; font-size: 26px; font-weight: 800; color: #e2001a; text-decoration: none; margin-bottom: 10px; letter-spacing: -.02em; }
+  .bib-logo span { color: var(--text); font-weight: 400; }
+  .search-row { display: flex; gap: 6px; }
+  .search-row input { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid var(--border); border-radius: 4px; background: var(--card-bg); color: var(--text); }
+  .btn { padding: 7px 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--hover); color: var(--text); cursor: pointer; font-weight: 600; }
+  .btn:hover { filter: brightness(.95); }
+
+  .empty-state { color: var(--muted); font-style: italic; padding: 6px 0; }
+  .news-item { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); cursor: pointer; }
+  .news-item:first-child { border-top: 0; }
+  .news-item strong { display: block; }
+  .news-item small { color: var(--muted); }
+
+  /* calendar */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .cal-head strong { font-weight: 700; }
+  .cal-head button { border: 0; background: var(--hover); color: var(--text); width: 28px; height: 28px; border-radius: 4px; cursor: pointer; }
+  .cal { width: 100%; border-collapse: collapse; text-align: center; table-layout: fixed; }
+  .cal th { font-size: 12px; color: var(--muted); font-weight: 600; padding: 4px 0; }
+  .cal td { padding: 2px; }
+  .cal td button { width: 100%; aspect-ratio: 1; max-height: 34px; border: 0; border-radius: 4px; background: transparent; color: var(--text); cursor: pointer; }
+  .cal td button:hover { background: var(--hover); }
+  .cal td.other button { color: var(--muted); opacity: .5; }
+  .cal td.today button { background: var(--nav-bg); color: #fff; font-weight: 700; }
+  .cal td.sel button { outline: 2px solid var(--nav-bg); }
+  .cal-foot { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .cal-foot a { display: inline-block; margin-top: 6px; }
+
+  .o365 { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; text-decoration: none; color: var(--text); background: var(--hover); font-weight: 600; }
+  .o365 .ico { background: #d83b01; width: 28px; height: 28px; }
+
+  /* dialog */
+  dialog { border: 0; border-radius: 8px; padding: 0; max-width: 460px; width: calc(100% - 32px); background: var(--card-bg); color: var(--text); box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog header { padding: 14px 18px; font-weight: 700; border-bottom: 1px solid var(--border); }
+  dialog .body { padding: 16px 18px; }
+  dialog footer { padding: 10px 18px 16px; text-align: right; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) {
+    .container { grid-template-columns: minmax(0, 1fr) 280px; }
+    .col-left { grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .container { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
+    .col-right { order: -1; }
+    .col-left { grid-template-columns: minmax(0, 1fr); }
+    .hide-sm { display: none !important; }
+    .nav-btn { padding: 0 8px; }
+    .menu { position: fixed; top: 48px; left: 8px; right: 8px; min-width: 0; }
+    .menu.right { left: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="topnav" aria-label="Hoofdmenu">
+    <div class="nav-wrap">
+      <button class="nav-btn" data-menu="m-profile" aria-expanded="false">
+        <span class="avatar">MS</span>
+        <span class="profile-name hide-sm">Mohamed Sahli</span>
+        <span class="caret"></span>
+      </button>
+      <div class="menu" id="m-profile">
+        <a href="#"><span class="avatar" style="background:var(--nav-bg);color:#fff;width:22px;height:22px;font-size:10px">MS</span>Profiel</a>
+        <a href="#"><span class="ico" style="background:#7a7a7a">🔔</span>Instellingen berichtgeving</a>
+        <a href="https://www.smartschool.be/privacy/" target="_blank" rel="noopener"><span class="ico" style="background:#7a7a7a">🔒</span>Privacy</a>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <a class="nav-btn" href="#">Start</a>
+
+    <div class="nav-wrap">
+      <button class="nav-btn" data-menu="m-shortcuts" aria-expanded="false">Ga naar <span class="caret"></span></button>
+      <div class="menu" id="m-shortcuts"></div>
+    </div>
+
+    <div class="nav-wrap hide-sm">
+      <button class="nav-btn" data-menu="m-courses" aria-expanded="false">Vakken</button>
+      <div class="menu" id="m-courses">
+        <input type="search" id="courseFilter" placeholder="Zoek naar een vak">
+        <div id="courseList"></div>
+      </div>
+    </div>
+
+    <div class="nav-wrap hide-sm">
+      <button class="nav-btn" data-menu="m-links" aria-expanded="false">Links</button>
+      <div class="menu" id="m-links"><div class="empty">Geen links voor jou beschikbaar</div></div>
+    </div>
+
+    <div class="nav-wrap hide-sm">
+      <button class="nav-btn" data-menu="m-go" aria-expanded="false">GO!</button>
+      <div class="menu" id="m-go">
+        <div class="head">Snel naar</div>
+        <a href="#">GO!</a><a href="#">GO! ouders</a><a href="#">GO! CLB</a><a href="#">GO! studio</a>
+      </div>
+    </div>
+
+    <div class="favs hide-sm" id="favs"></div>
+
+    <div class="nav-wrap">
+      <button class="nav-btn" data-menu="m-notifs" aria-expanded="false" title="Meldingen">
+        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </button>
+      <div class="menu right" id="m-notifs" style="min-width:300px">
+        <div class="empty">Er zijn geen meldingen. Je bent volledig up-to-date!</div>
+      </div>
+    </div>
+    <button class="nav-btn" id="searchBtn" title="Zoeken">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    </button>
+    <a class="nav-btn hide-sm" href="#" title="Handleiding">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+    </a>
+    <a class="nav-btn" href="#" id="logoutBtn" title="Afmelden">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+    </a>
+  </nav>
+</header>
+
+<div class="overlay" id="searchOverlay">
+  <div class="search-box" role="dialog" aria-label="Zoeken">
+    <input type="search" id="searchInput" placeholder="Zoeken">
+    <div class="results" id="searchResults">Waar ben je naar op zoek?</div>
+  </div>
+</div>
+
+<main class="container">
+  <!-- LINKS -->
+  <div class="col col-left">
+    <section class="block">
+      <div class="block-top"><h2>CLB</h2></div>
+      <div class="block-content">
+        <div class="ph clb-logo">CLB Rivierenland</div>
+        <p><strong>Openingsuren</strong></p>
+        <p>Van maandag tot vrijdag van 8.30 tot 12.30 en van 13.00 tot 16.00 en na afspraak</p>
+        <p><strong>Vakantieregeling</strong></p>
+        <p>&nbsp;</p>
+        <p><strong>Contactgegevens</strong><br>Algemeen telefoonnummer: 03 888 24 21</p>
+        <p><strong>Uw CLB-team</strong></p>
+        <p>Algemeen aanspreekpunt: Linne Deroo<br>
+          <a href="mailto:linne.deroo@clbrivierenland.be">linne.deroo@clbrivierenland.be</a><br>0490 68 45 48</p>
+        <p>Aanspreekpunt medische vragen: Chantal Corbeel<br>
+          <a href="mailto:chantal.corbeel@clbrivierenland.be">chantal.corbeel@clbrivierenland.be</a><br>0490 68 45 43</p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-top"><h2>Basisopties 2de jaar</h2></div>
+      <div class="block-content">
+        <p><a href="https://www.canva.com/design/DAE8REiteSA/Aj9c6hDOua3mfu6aqYUsrA/view" target="_blank" rel="noopener">Algemene informatie 2A - klik hier</a><br>
+           <a href="https://www.canva.com/design/DAE8n_Ra7tY/CiwOZfPUOsJNceHwinGewg/view" target="_blank" rel="noopener">Algemene informatie 2B - klik hier</a></p>
+        <p>Filmpjes basisopties:</p>
+        <ul>
+          <li>Klassieke talen: <a href="https://youtu.be/YfArIkplQI8" target="_blank" rel="noopener">https://youtu.be/YfArIkplQI8</a></li>
+          <li>Maatschappij en welzijn:<br><a href="#">A-stroom</a> / <a href="#">B-stroom</a></li>
+          <li>Moderne talen en wetenschappen:</li>
+          <li>Sport (A-stroom en B-stroom): <a href="#">download hier</a></li>
+          <li>Economie en organisatie:</li>
+          <li>STEM-wetenschappen: <a href="https://www.canva.com/design/DAFAfJ4rwPE/J-gn5GCdVuek0guiSbRczA/watch" target="_blank" rel="noopener">klik hier</a></li>
+          <li>STEM-technieken: <a href="https://www.canva.com/design/DAFAfJ4rwPE/J-gn5GCdVuek0guiSbRczA/watch" target="_blank" rel="noopener">klik hier</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-content">
+        <a class="bib-logo" href="http://www.bibliotheek.be/" target="_blank" rel="noopener">de bib<span>.be</span></a>
+        <div class="search-row">
+          <input id="bibQuery" type="search" maxlength="255" aria-label="Zoeken in de bib">
+          <button class="btn" id="bibBtn">Zoeken</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MIDDEN -->
+  <div class="col col-center">
+    <section class="block">
+      <div class="block-top"><h2>BRIEVEN</h2></div>
+      <div class="block-content">
+        <table class="letters">
+          <tr>
+            <td>--&gt; <a href="#">brieven Boom</a></td>
+            <td class="img-cell" rowspan="2"><div class="ph">✉️<br>afbeelding</div></td>
+          </tr>
+          <tr><td>--&gt; <a href="#">brieven Niel</a></td></tr>
+          <tr><td colspan="2">&nbsp;</td></tr>
+          <tr><td colspan="2"><a href="#">GWP 2de jaar</a></td></tr>
+          <tr><td colspan="2">--&gt; <a href="#">Samen tegen pesten</a></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-top"><h2>Gedragsladder</h2></div>
+      <div class="block-content">
+        <div class="ph ladder">Gedragsladder<br>(afbeelding 641 × 1126)</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-top"><h2 class="red">Nieuws</h2></div>
+      <div class="block-content"><div id="news"></div></div>
+    </section>
+
+    <section class="block">
+      <div class="block-top"><h2 class="red">Diensten voor jongeren</h2></div>
+      <div class="block-content"><div class="empty-state">Er zijn geen diensten voor jongeren zichtbaar voor je.</div></div>
+    </section>
+  </div>
+
+  <!-- RECHTS -->
+  <div class="col col-right">
+    <section class="block">
+      <div class="block-content">
+        <div class="cal-head">
+          <button id="calPrev" aria-label="Vorige maand">‹</button>
+          <strong id="calTitle"></strong>
+          <button id="calNext" aria-label="Volgende maand">›</button>
+        </div>
+        <table class="cal">
+          <thead><tr><th>ma</th><th>di</th><th>wo</th><th>do</th><th>vr</th><th>za</th><th>zo</th></tr></thead>
+          <tbody id="calBody"></tbody>
+        </table>
+        <div class="cal-foot"><span id="calInfo"></span><br><a href="#">Open mijn planner</a></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-top"><h2>Schoolreglement 2026-2027</h2></div>
+      <div class="block-content"><p><a href="https://schoolreglement.g-o.be/r/6_40428-1/?year=2026" target="_blank" rel="noopener">klik hier</a></p></div>
+    </section>
+
+    <section class="block">
+      <div class="block-content">
+        <a class="o365" href="https://login.microsoftonline.com" target="_blank" rel="noopener"><span class="ico">O</span>Office 365</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <header id="dlgTitle"></header>
+  <div class="body" id="dlgBody"></div>
+  <footer><button class="btn" id="dlgClose">Sluiten</button></footer>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Data ----------
+  const shortcuts = [
+    ["messages", "Berichten", "#2f80ed", "✉"],
+    ["forms", "Formulieren", "#27ae60", "F"],
+    ["helpdesk", "Helpdesk", "#eb5757", "?"],
+    ["lvs", "Leerlingvolgsysteem", "#9b51e0", "L"],
+    ["mydoc", "Mijn documenten", "#f2994a", "D"],
+    ["studentcard", "Mijn leerlingfiche", "#56ccf2", "i"],
+    ["news", "Nieuwsberichten", "#c90001", "N"],
+    ["live", "Online sessies", "#219653", "▶"],
+    ["planner", "Planner", "#2d9cdb", "P"],
+    ["portfolio", "Portfolio", "#bb6bd9", "P"],
+    ["results", "Resultaten", "#f2c94c", "R"],
+    ["wiki", "Wiki", "#828282", "W"]
+  ];
+  const courses = ["Aardrijkskunde", "Engels", "Frans", "Geschiedenis", "Lichamelijke opvoeding",
+    "Muzische vorming", "Natuurwetenschappen", "Nederlands", "STEM", "Wiskunde"];
+  const news = [];   // geen nieuwsberichten, net als het origineel
+
+  function load(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
+  function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+  let pinned = load("pins", ["messages", "planner", "results"]);
+
+  // ---------- Menus ----------
+  const menuButtons = document.querySelectorAll("[data-menu]");
+  function closeMenus(except) {
+    menuButtons.forEach(b => {
+      const m = document.getElementById(b.dataset.menu);
+      if (m !== except) { m.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }
+    });
+  }
+  menuButtons.forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const m = document.getElementById(b.dataset.menu);
+    closeMenus(m);
+    const open = m.classList.toggle("open");
+    b.setAttribute("aria-expanded", String(open));
+    if (open && m.id === "m-courses") document.getElementById("courseFilter").focus();
+  }));
+  document.querySelectorAll(".menu").forEach(m => m.addEventListener("click", e => e.stopPropagation()));
+  document.addEventListener("click", () => closeMenus());
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenus(); closeSearch(); } });
+
+  // ---------- Shortcuts + favourites ----------
+  function renderShortcuts() {
+    const m = document.getElementById("m-shortcuts");
+    m.innerHTML = "";
+    shortcuts.forEach(([id, name, color, letter]) => {
+      const a = document.createElement("a");
+      a.href = "#";
+      a.innerHTML = `<span class="ico" style="background:${color}">${letter}</span><span>${name}</span>`;
+      const pin = document.createElement("button");
+      pin.className = "pin" + (pinned.includes(id) ? " on" : "");
+      pin.title = pinned.includes(id) ? "Van menu losmaken" : "Aan menu vastmaken";
+      pin.textContent = "📌";
+      pin.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); togglePin(id); });
+      a.appendChild(pin);
+      m.appendChild(a);
+    });
+    m.insertAdjacentHTML("beforeend", '<hr><a href="#"><span class="ico" style="background:#4f4f4f">?</span>Handleiding</a>');
+  }
+  function togglePin(id) {
+    if (pinned.includes(id)) pinned = pinned.filter(p => p !== id);
+    else if (pinned.length >= 3) { showDialog("Je zit zonder pins!", "Je kan maximaal drie modules vastmaken. Maak eerst een andere los om er eentje bij te zetten."); return; }
+    else pinned.push(id);
+    save("pins", pinned);
+    renderShortcuts(); renderFavs();
+  }
+  function renderFavs() {
+    const f = document.getElementById("favs");
+    f.innerHTML = pinned.length ? '<div class="divider"></div>' : "";
+    pinned.forEach(id => {
+      const s = shortcuts.find(x => x[0] === id);
+      if (!s) return;
+      const a = document.createElement("a");
+      a.className = "nav-btn"; a.href = "#"; a.textContent = s[1];
+      if (id === "messages") a.insertAdjacentHTML("beforeend", ' <span class="badge" hidden>0</span>');
+      f.appendChild(a);
+    });
+    if (pinned.length) f.insertAdjacentHTML("beforeend", '<div class="divider"></div>');
+  }
+
+  // ---------- Courses ----------
+  function renderCourses(filter) {
+    const list = document.getElementById("courseList");
+    const q = (filter || "").toLowerCase();
+    const hits = courses.filter(c => c.toLowerCase().includes(q));
+    list.innerHTML = hits.length
+      ? hits.map(c => `<a href="#"><span class="ico" style="background:var(--nav-bg)">${c[0]}</span>${c}</a>`).join("")
+      : '<div class="empty">Geen vakken gevonden</div>';
+  }
+  document.getElementById("courseFilter").addEventListener("input", e => renderCourses(e.target.value));
+
+  // ---------- Search ----------
+  const overlay = document.getElementById("searchOverlay");
+  const sInput = document.getElementById("searchInput");
+  const sRes = document.getElementById("searchResults");
+  function closeSearch() { overlay.classList.remove("open"); }
+  document.getElementById("searchBtn").addEventListener("click", e => {
+    e.stopPropagation(); closeMenus(); overlay.classList.add("open"); sInput.value = ""; sRes.textContent = "Waar ben je naar op zoek?"; sInput.focus();
+  });
+  overlay.addEventListener("click", e => { if (e.target === overlay) closeSearch(); });
+  sInput.addEventListener("input", () => {
+    const q = sInput.value.trim().toLowerCase();
+    if (!q) { sRes.textContent = "Waar ben je naar op zoek?"; return; }
+    const pool = shortcuts.map(s => s[1]).concat(courses);
+    const hits = pool.filter(x => x.toLowerCase().includes(q));
+    sRes.innerHTML = hits.length ? hits.map(h => `<a href="#">${h}</a>`).join("") : "Er werden geen resultaten gevonden.";
+  });
+
+  // ---------- Bib ----------
+  function bibSearch() {
+    const q = document.getElementById("bibQuery").value.trim();
+    if (q) window.open("http://zoeken.boom.bibliotheek.be/?q=" + encodeURIComponent(q), "_blank", "noopener");
+  }
+  document.getElementById("bibBtn").addEventListener("click", bibSearch);
+  document.getElementById("bibQuery").addEventListener("keydown", e => { if (e.key === "Enter") bibSearch(); });
+
+  // ---------- News ----------
+  const newsEl = document.getElementById("news");
+  newsEl.innerHTML = news.length
+    ? news.map(n => `<div class="news-item"><div><strong>${n.title}</strong><small>${n.date}</small></div></div>`).join("")
+    : '<div class="empty-state">Er bevinden zich geen nieuwe nieuwsberichten in deze categorie.</div>';
+
+  // ---------- Calendar ----------
+  const months = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+  const today = new Date(); today.setHours(0,0,0,0);
+  let view = new Date(today.getFullYear(), today.getMonth(), 1);
+  let selected = new Date(today);
+  function renderCal() {
+    document.getElementById("calTitle").textContent = months[view.getMonth()] + " " + view.getFullYear();
+    const first = new Date(view);
+    const offset = (first.getDay() + 6) % 7; // maandag = 0
+    const start = new Date(first); start.setDate(1 - offset);
+    let html = "";
+    for (let w = 0; w < 6; w++) {
+      html += "<tr>";
+      for (let d = 0; d < 7; d++) {
+        const day = new Date(start); day.setDate(start.getDate() + w * 7 + d);
+        const cls = [];
+        if (day.getMonth() !== view.getMonth()) cls.push("other");
+        if (+day === +today) cls.push("today");
+        if (+day === +selected) cls.push("sel");
+        html += `<td class="${cls.join(" ")}"><button data-t="${+day}">${day.getDate()}</button></td>`;
+      }
+      html += "</tr>";
+    }
+    document.getElementById("calBody").innerHTML = html;
+    const wd = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"][selected.getDay()];
+    document.getElementById("calInfo").textContent = `${wd} ${selected.getDate()} ${months[selected.getMonth()]}: geen items`;
+  }
+  document.getElementById("calBody").addEventListener("click", e => {
+    const b = e.target.closest("button[data-t]"); if (!b) return;
+    selected = new Date(+b.dataset.t);
+    if (selected.getMonth() !== view.getMonth()) view = new Date(selected.getFullYear(), selected.getMonth(), 1);
+    renderCal();
+  });
+  document.getElementById("calPrev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); renderCal(); });
+  document.getElementById("calNext").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); renderCal(); });
+
+  // ---------- Dialog ----------
+  const dlg = document.getElementById("dlg");
+  function showDialog(title, body) {
+    document.getElementById("dlgTitle").textContent = title;
+    document.getElementById("dlgBody").textContent = body;
+    dlg.showModal();
+  }
+  document.getElementById("dlgClose").addEventListener("click", () => dlg.close());
+  document.getElementById("logoutBtn").addEventListener("click", e => { e.preventDefault(); showDialog("Afmelden", "Dit is een namaak-pagina: er is niets om af te melden."); });
+
+  renderShortcuts(); renderFavs(); renderCourses(""); renderCal();
+})();
+</script>
+</body>
+</html>
