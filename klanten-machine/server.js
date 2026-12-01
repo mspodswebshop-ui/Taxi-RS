@@ -9,19 +9,19 @@ import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { laad, bewaar, bewaarNu } from "./lib/opslag.js";
+import { laad, bewaar, bewaarNu, opslagSoort } from "./lib/opslag.js";
 import { zoekBedrijven } from "./lib/zoeker.js";
 import { controleerWebsite, inDoelgroep } from "./lib/website.js";
 import { SECTOREN, EIGEN, DOELEN, vindSector, eigenSector } from "./lib/sectoren.js";
 import { schrijfBericht, standaardInstellingen, heeftClaude, whatsappNummer } from "./lib/schrijver.js";
-import { verstuur, isTestmodus, controleerToken, volledigeTekst } from "./lib/verzender.js";
+import { verstuur, isTestmodus, verzendWijze, controleerToken, volledigeTekst } from "./lib/verzender.js";
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const MAX_PER_DAG = Number(process.env.MAX_PER_DAG || 30);
 const VERTRAGING_SEC = Number(process.env.VERTRAGING_SEC || 90);
 
-const db = laad({ leads: [], instellingen: standaardInstellingen(), afgemeld: [], log: [] });
+const db = await laad({ leads: [], instellingen: standaardInstellingen(), afgemeld: [], log: [] });
 db.instellingen = { ...standaardInstellingen(), ...db.instellingen };
 
 // Wat de machine op dit moment doet; het dashboard toont dit als voortgang.
@@ -111,6 +111,9 @@ app.get("/api/status", (_req, res) => {
       maxPerDag: MAX_PER_DAG,
       vertragingSec: VERTRAGING_SEC,
       verstuurdVandaag: verstuurdVandaag(),
+      verzendWijze: verzendWijze(),
+      opslag: opslagSoort(),
+      wachtrij: db.leads.filter((l) => l.status === "wachtrij").length,
     },
   });
 });
@@ -174,6 +177,49 @@ async function zoekEnControleer(stad, sector, doel) {
     (fouten.length ? ` Let op: ${fouten.join(" / ")}` : "");
   logboek(msg);
   taak = { ...taak, bezig: false, stap: "Klaar", melding: msg };
+  if (db.instellingen.automatisch === "ja") await automatischVersturen(nieuw);
+}
+
+/**
+ * De automatische stand: schrijf voor elk nieuw bedrijf in de doelgroep met een
+ * e-mailadres een bericht en zet het meteen in de wachtrij. De daglimiet, het
+ * tempo en de afmeldlink gelden net zo goed.
+ */
+async function automatischVersturen(nieuw) {
+  const ins = db.instellingen;
+  if (!ins.naam || !ins.bedrijf || !ins.aanbod) {
+    const m = "Automatisch versturen overgeslagen: vul eerst je naam, bedrijfsnaam en aanbod in.";
+    logboek(m);
+    taak = { ...taak, melding: m };
+    return;
+  }
+  const doel = nieuw.filter((l) => l.doelgroep && l.email && l.status === "nieuw" && !isAfgemeld(l));
+  if (!doel.length) return;
+  await schrijfVoor(doel);
+  for (const l of doel) if (l.bericht) l.status = "wachtrij";
+  bewaar(db);
+  const m = `Automatisch: ${doel.length} berichten geschreven en in de wachtrij gezet.`;
+  logboek(m);
+  taak = { ...taak, melding: taak.melding + " " + m };
+  planWerker(2000);
+}
+
+/** Schrijft berichten, drie tegelijk, en houdt de voortgang bij. */
+async function schrijfVoor(doel) {
+  taak = { ...taak, bezig: true, soort: "schrijven", stap: "Berichten schrijven", klaar: 0, totaal: doel.length };
+  let volgende = 0;
+  async function werker() {
+    while (volgende < doel.length) {
+      const lead = doel[volgende++];
+      const b = await schrijfBericht(lead, db.instellingen);
+      Object.assign(lead, b, { status: "geschreven" });
+      taak.klaar++;
+      bewaar(db);
+    }
+  }
+  await Promise.all([werker(), werker(), werker()]);
+  logboek(`${doel.length} berichten geschreven`);
+  taak = { ...taak, bezig: false, stap: "Klaar" };
 }
 
 // --- Stap 2: berichten schrijven ---
@@ -185,19 +231,8 @@ app.post("/api/schrijf", (req, res) => {
   taak = { bezig: true, soort: "schrijven", stap: "Berichten schrijven", klaar: 0, totaal: doel.length, melding: "" };
   res.json({ ok: true });
   (async () => {
-    let volgende = 0;
-    async function werker() {
-      while (volgende < doel.length) {
-        const lead = doel[volgende++];
-        const b = await schrijfBericht(lead, db.instellingen);
-        Object.assign(lead, b, { status: "geschreven" });
-        taak.klaar++;
-        bewaar(db);
-      }
-    }
-    await Promise.all([werker(), werker(), werker()]);
-    logboek(`${doel.length} berichten geschreven`);
-    taak = { ...taak, bezig: false, stap: "Klaar", melding: `${doel.length} berichten klaar. Lees ze na en keur goed wat mag vertrekken.` };
+    await schrijfVoor(doel);
+    taak = { ...taak, melding: `${doel.length} berichten klaar. Lees ze na en keur goed wat mag vertrekken.` };
   })().catch((e) => {
     taak = { ...taak, bezig: false, melding: e.message };
   });
@@ -302,12 +337,31 @@ app.delete("/api/leads", (req, res) => {
 
 // Na een herstart gaat de wachtrij gewoon verder.
 planWerker(5000);
-process.on("SIGTERM", () => {
-  bewaarNu(db);
-  process.exit(0);
+
+/*
+ * Op het gratis plan van Render valt de app in slaap zonder bezoekers, en dan
+ * stopt ook de wachtrij. Zolang er vandaag nog mails moeten vertrekken, roept
+ * de app daarom om de 10 minuten zichzelf aan. Is de wachtrij leeg of de
+ * daglimiet bereikt, dan stopt dat en mag ze slapen (dat spaart je gratis uren).
+ */
+const eigenUrl = process.env.RENDER_EXTERNAL_URL;
+if (eigenUrl) {
+  const wakker = setInterval(() => {
+    const bezig = db.leads.some((l) => l.status === "wachtrij") && verstuurdVandaag() < MAX_PER_DAG;
+    if (bezig) fetch(`${eigenUrl.replace(/\/$/, "")}/health`).catch(() => {});
+  }, 10 * 60 * 1000);
+  wakker.unref();
+}
+
+process.on("SIGTERM", async () => {
+  try {
+    await bewaarNu(db);
+  } finally {
+    process.exit(0);
+  }
 });
 
 app.listen(PORT, () => {
   console.log(`Klanten-machine draait op http://localhost:${PORT}`);
-  console.log(`Claude: ${heeftClaude() ? "aan" : "uit (sjabloon)"} · Google: ${process.env.GOOGLE_PLACES_API_KEY ? "aan" : "uit"} · Mail: ${isTestmodus() ? "TESTMODUS" : "echt"}`);
+  console.log(`Claude: ${heeftClaude() ? "aan" : "uit (sjabloon)"} · Google: ${process.env.GOOGLE_PLACES_API_KEY ? "aan" : "uit"} · Mail: ${verzendWijze()} · Opslag: ${opslagSoort()}`);
 });

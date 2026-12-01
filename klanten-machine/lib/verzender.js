@@ -1,13 +1,27 @@
 /**
- * Verstuurt e-mails via SMTP (bijvoorbeeld Gmail met een app-wachtwoord).
- * Met VERZEND_TEST=1 gaat er niets echt weg: de mail wordt alleen opgebouwd
- * en in het logboek gezet. Handig om alles eerst droog te testen.
+ * Verstuurt e-mails op een van twee manieren:
+ *
+ * - Brevo (BREVO_API_KEY): via HTTPS. Werkt ook op het gratis plan van Render,
+ *   dat uitgaande SMTP kan blokkeren. Gratis tot 300 mails per dag.
+ * - SMTP (SMTP_USER + SMTP_PASS): bijvoorbeeld Gmail met een app-wachtwoord.
+ *
+ * Zonder een van beide, of met VERZEND_TEST=1, gaat er niets echt weg: de mail
+ * wordt alleen opgebouwd en in het logboek gezet.
  */
 import crypto from "node:crypto";
 import nodemailer from "nodemailer";
 
 export function isTestmodus() {
-  return process.env.VERZEND_TEST === "1" || !process.env.SMTP_USER;
+  return process.env.VERZEND_TEST === "1" || (!process.env.SMTP_USER && !process.env.BREVO_API_KEY);
+}
+
+export function verzendWijze() {
+  if (isTestmodus()) return "test";
+  return process.env.BREVO_API_KEY ? "Brevo" : "SMTP";
+}
+
+function afzenderAdres() {
+  return process.env.AFZENDER_EMAIL || process.env.SMTP_FROM || process.env.SMTP_USER || "test@localhost";
 }
 
 let transport;
@@ -36,7 +50,8 @@ export function controleerToken(id, token) {
 }
 
 export function afmeldLink(lead) {
-  const basis = (process.env.BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+  // Op Render zet Render zelf RENDER_EXTERNAL_URL; dan hoef je BASE_URL niet in te vullen.
+  const basis = (process.env.BASE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000").replace(/\/$/, "");
   return `${basis}/afmelden?id=${encodeURIComponent(lead.id)}&t=${afmeldToken(lead.id)}`;
 }
 
@@ -49,9 +64,28 @@ export function volledigeTekst(lead, taal = "nl") {
   return lead.bericht + onder;
 }
 
+async function verstuurBrevo(lead, ins) {
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": process.env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { email: afzenderAdres(), ...(ins.naam && { name: ins.naam }) },
+      to: [{ email: lead.email }],
+      subject: lead.onderwerp,
+      textContent: volledigeTekst(lead, ins.taal),
+      headers: { "List-Unsubscribe": `<${afmeldLink(lead)}>` },
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Brevo: ${data.message || "HTTP " + res.status}`);
+  return { messageId: data.messageId, test: false };
+}
+
 export async function verstuur(lead, ins) {
+  if (!isTestmodus() && process.env.BREVO_API_KEY) return verstuurBrevo(lead, ins);
   transport ??= maakTransport();
-  const van = process.env.SMTP_FROM || process.env.SMTP_USER || "test@localhost";
+  const van = afzenderAdres();
   const info = await transport.sendMail({
     from: ins.naam ? `"${ins.naam.replace(/"/g, "")}" <${van}>` : van,
     to: lead.email,

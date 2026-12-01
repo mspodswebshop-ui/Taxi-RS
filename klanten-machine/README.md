@@ -74,16 +74,34 @@ maar er gaat geen mail echt weg. Probeer zo eerst een stad uit.
 Pas "Wat je verkoopt" aan als je van sector wisselt: een restaurant wil iets
 anders horen dan een garage.
 
-## Online zetten op Render
+## Automatisch versturen
 
-Kan, maar let op: op het gratis plan van Render valt de app in slaap en verdwijnt
-je lijst bij elke herstart. Kies dus het betaalde Starter-plan met een schijf:
+Zet in het dashboard bij "Jouw gegevens en aanbod" **Automatisch versturen** op
+aan. Na elke zoekactie schrijft de machine dan zelf een bericht voor elk bedrijf
+in je doelgroep met een e-mailadres en verstuurt het, zonder dat jij elk bericht
+eerst leest. De daglimiet (`MAX_PER_DAG`), het tempo (`VERTRAGING_SEC`) en de
+afmeldlink blijven gelden. Lees de eerste berichten toch na in "Verstuurd".
 
-- New > Web Service, deze repository, Root Directory `klanten-machine`
-- Build `npm install`, Start `npm start`
-- Disks: voeg een schijf toe op `/var/data` en zet `DATA_DIR=/var/data`
-- Vul `ADMIN_WACHTWOORD`, `BASE_URL` (het adres dat Render je geeft) en de
-  andere sleutels uit `.env.voorbeeld` in
+## Online zetten op Render (gratis)
+
+Het gratis plan van Render heeft drie beperkingen, en de machine houdt er
+rekening mee:
+
+- **De schijf wordt gewist bij elke herstart.** Zet je lijst daarom in een
+  gratis Postgres-database van [Neon](https://neon.tech) via `DATABASE_URL`.
+- **Mailen via Gmail (SMTP) is er waarschijnlijk geblokkeerd.** Verstuur via
+  [Brevo](https://brevo.com) (gratis tot 300 mails per dag) met `BREVO_API_KEY`
+  en `AFZENDER_EMAIL`. Verifieer dat afzenderadres eerst bij Brevo. Een adres op
+  je eigen domein komt beter aan dan een gmail-adres.
+- **De app slaapt na 15 minuten zonder bezoek.** Zolang er vandaag nog mails in
+  de wachtrij staan, houdt de machine zichzelf wakker. Is de daglimiet bereikt,
+  dan slaapt ze; open de volgende dag het dashboard en ze gaat verder.
+
+Instellen: New > Web Service, deze repository, Build `cd klanten-machine && npm
+install`, Start `cd klanten-machine && npm start`, en deze omgevingsvariabelen:
+`NODE_ENV=production`, `ADMIN_WACHTWOORD`, `DATABASE_URL`, `BREVO_API_KEY`,
+`AFZENDER_EMAIL`, en eventueel `ANTHROPIC_API_KEY` en `GOOGLE_PLACES_API_KEY`.
+`BASE_URL` hoeft niet: Render geeft zelf het adres door.
 
 ## Spelregels (belangrijk)
 

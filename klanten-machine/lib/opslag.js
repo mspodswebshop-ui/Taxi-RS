@@ -1,15 +1,31 @@
 /**
- * Bewaart alles in één JSON-bestand (data/db.json). Eenvoudig, en je kunt het
- * openen om te zien wat er in staat. Schrijven gebeurt via een tijdelijk
- * bestand, zodat een crash halverwege het bestand niet kapotmaakt.
+ * Bewaart alles als één JSON-document.
+ *
+ * - Met DATABASE_URL (bv. een gratis Neon-database) staat het in Postgres.
+ *   Nodig op Render: daar verdwijnt de schijf bij elke herstart.
+ * - Zonder DATABASE_URL staat het in data/db.json, handig op je eigen computer.
+ *
+ * Schrijven gebeurt kort na de laatste wijziging, zodat 50 wijzigingen één
+ * schrijfactie worden.
  */
 import fs from "node:fs";
 import path from "node:path";
+import pg from "pg";
 
 const MAP = process.env.DATA_DIR || path.resolve("data");
 const BESTAND = path.join(MAP, "db.json");
 
-export function laad(standaard) {
+let pool = null;
+
+export async function laad(standaard) {
+  if (process.env.DATABASE_URL) {
+    pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
+    await pool.query(
+      "create table if not exists klanten_machine (id int primary key, data jsonb not null, bijgewerkt timestamptz not null default now())",
+    );
+    const r = await pool.query("select data from klanten_machine where id = 1");
+    return { ...standaard, ...(r.rows[0]?.data || {}) };
+  }
   try {
     return { ...standaard, ...JSON.parse(fs.readFileSync(BESTAND, "utf8")) };
   } catch {
@@ -17,17 +33,33 @@ export function laad(standaard) {
   }
 }
 
-let wachtend = null;
-/** Bewaart kort na de laatste wijziging, zodat 50 wijzigingen 1 schrijfactie worden. */
-export function bewaar(db) {
-  clearTimeout(wachtend);
-  wachtend = setTimeout(() => bewaarNu(db), 200);
+export function opslagSoort() {
+  return pool ? "database" : "bestand";
 }
 
+let wachtend = null;
+export function bewaar(db) {
+  clearTimeout(wachtend);
+  wachtend = setTimeout(() => bewaarNu(db).catch((e) => console.error("Bewaren mislukt:", e.message)), 300);
+}
+
+// Schrijfacties na elkaar, zodat een oudere versie nooit een nieuwere overschrijft.
+let ketting = Promise.resolve();
 export function bewaarNu(db) {
   clearTimeout(wachtend);
-  fs.mkdirSync(MAP, { recursive: true });
-  const tmp = BESTAND + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
-  fs.renameSync(tmp, BESTAND);
+  const json = JSON.stringify(db);
+  ketting = ketting.then(async () => {
+    if (pool) {
+      await pool.query(
+        "insert into klanten_machine (id, data) values (1, $1) on conflict (id) do update set data = excluded.data, bijgewerkt = now()",
+        [json],
+      );
+      return;
+    }
+    fs.mkdirSync(MAP, { recursive: true });
+    const tmp = BESTAND + ".tmp";
+    fs.writeFileSync(tmp, json);
+    fs.renameSync(tmp, BESTAND);
+  });
+  return ketting;
 }

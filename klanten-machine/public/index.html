@@ -80,6 +80,9 @@ dialog::backdrop{background:rgba(10,10,12,.55)}
       <label>Prijs<input id="i-prijs"></label>
       <label>Taal van de berichten<select id="i-taal"><option value="nl">Nederlands</option><option value="en">Engels</option></select></label>
       <label style="grid-column:1/-1">Wat je verkoopt <small>Claude gebruikt alleen wat hier staat, dus schrijf alleen op wat echt klopt</small><textarea id="i-aanbod"></textarea></label>
+      <label style="grid-column:1/-1">Automatisch versturen
+        <small>Aan: na elke zoekactie schrijft de machine zelf een bericht voor elk bedrijf in je doelgroep met een e-mailadres, en verstuurt het zonder dat jij het eerst leest. De daglimiet, het tempo en de afmeldlink blijven gelden. Lees de eerste berichten toch even na in "Verstuurd".</small>
+        <select id="i-automatisch" style="max-width:420px"><option value="nee">Uit: ik keur elk bericht eerst goed</option><option value="ja">Aan: schrijf en verstuur alles zelf</option></select></label>
       <label>Landcode voor WhatsApp<select id="i-landcode"><option value="32">België (+32)</option><option value="31">Nederland (+31)</option><option value="33">Frankrijk (+33)</option><option value="49">Duitsland (+49)</option></select></label>
       <div class="row" style="align-self:end"><button class="dark" type="submit">Bewaren</button><span id="insOk" style="color:var(--green)"></span></div>
     </form>
@@ -174,7 +177,8 @@ function render() {
   ].map(([b, s]) => `<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
 
   const w = [];
-  if (c.testmodus) w.push("Testmodus: mails worden niet echt verstuurd. Vul SMTP_USER en SMTP_PASS in om echt te versturen.");
+  if (c.testmodus) w.push("Testmodus: mails worden niet echt verstuurd. Vul BREVO_API_KEY (of SMTP_USER en SMTP_PASS) in om echt te versturen.");
+  if (st.instellingen.automatisch === "ja") w.push(`Automatisch versturen staat aan${c.testmodus ? " (maar in testmodus)" : ""}. ${c.wachtrij} mails in de wachtrij, ${c.verstuurdVandaag} van ${c.maxPerDag} vandaag verstuurd.`);
   if (!c.claude) w.push("Geen ANTHROPIC_API_KEY: berichten komen uit een sjabloon in plaats van door Claude geschreven.");
   if (!c.google) w.push("Alleen OpenStreetMap als bron. Met GOOGLE_PLACES_API_KEY vind je veel meer zaken.");
   if (!st.instellingen.naam || !st.instellingen.bedrijf) w.push("Vul eerst je naam en bedrijfsnaam in bij 'Jouw gegevens'.");
