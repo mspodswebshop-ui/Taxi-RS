@@ -1,6 +1,7 @@
 # Weblity — boekingen
 
-De website van Weblity staat in de map `weblity/` (vijf gewone HTML-pagina's).
+De website van Weblity staat in de map `weblity/` (gewone HTML-pagina's, in het
+Engels, gebouwd met `node weblity-bouw/bouw.mjs`).
 Deze map is het stuk erachter:
 
 - de **boekingsserver**: de website vraagt hier de vrije uren op en stuurt
@@ -13,9 +14,15 @@ meldingen hebt aangezet. Dat doe je in het beheerscherm zelf, onder "Meldingen
 op dit toestel". Op een iPhone moet je het beheerscherm eerst op je beginscherm
 zetten (deelknop > Zet op beginscherm); pas dan laat Apple meldingen toe.
 
-Het beheerscherm heeft drie tabbladen:
+Het beheerscherm heeft vier tabbladen:
 
 - **Boekingen**: wie er geboekt heeft.
+- **Aanvragen**: projectaanvragen via het formulier op `contact.html` (naam,
+  zakelijk e-mailadres, bedrijf, land, dienst, budget en omschrijving). Je kan
+  meteen antwoorden per mail, en een aanvraag op beantwoord of gearchiveerd
+  zetten. Bij elke nieuwe aanvraag gaat er ook een pushmelding uit (zonder
+  e-mailadres). De bezoeker krijgt alleen een bevestiging als de aanvraag echt
+  in de database staat.
 - **Bezoekers**: hoeveel mensen de website bekeken, per dag, met bron (Instagram,
   Google ...), meest bekeken pagina's en toestel. Er worden geen cookies gebruikt
   en geen IP-adressen bewaard; elke bezoeker telt één keer per dag. Zet `?ref=instagram`

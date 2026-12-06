@@ -116,7 +116,11 @@ code { font: 13px ui-monospace, Menlo, Consolas, monospace; background: var(--bg
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* ---------- Tabbladen ---------- */
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--vlak); border: 1px solid var(--lijn); border-radius: 14px; margin-bottom: 14px; }
+.tabteller { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: var(--goud); color: #17120a; font-size: 12px; font-weight: 700; vertical-align: 1px; }
+.aanvraag .kaart__midden { grid-column: 1 / -1; }
+.aanvraag__labels { display: flex; flex-wrap: wrap; gap: 6px; }
+.aanvraag .kaart__bericht { white-space: pre-line; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--vlak); border: 1px solid var(--lijn); border-radius: 14px; margin-bottom: 14px; }
 .tabs button { padding: 10px 6px; border: 0; border-radius: 10px; background: none; cursor: pointer; font-weight: 650; font-size: 14px; color: var(--zacht); transition: background .2s, color .2s; }
 .tabs button[aria-selected="true"] { background: var(--inkt); color: #111; }
 [role="tabpanel"] { animation: in .3s both; }

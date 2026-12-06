@@ -26,10 +26,22 @@
     document.body.classList.toggle('menu-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
     menuknop.setAttribute('aria-expanded', open);
-    menuknop.setAttribute('aria-label', open ? 'Menu sluiten' : 'Menu openen');
+    menuknop.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   };
   menuknop.addEventListener('click', () => zetMenu(!document.body.classList.contains('menu-open')));
-  addEventListener('keydown', e => { if (e.key === 'Escape') zetMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { zetMenu(false); zetSub(false); } });
+
+  // Submenu met diensten: op een computer opent het bij aanwijzen; de pijlknop
+  // maakt het ook met toetsenbord en aanraakscherm bereikbaar.
+  const subknop = $('.menu__open'), sub = $('#submenu');
+  function zetSub(open) { if (!subknop) return; sub.classList.toggle('open', open); subknop.setAttribute('aria-expanded', open); }
+  if (subknop) {
+    subknop.addEventListener('click', e => { e.stopPropagation(); zetSub(!sub.classList.contains('open')); });
+    document.addEventListener('click', e => { if (!e.target.closest('.menu__groep')) zetSub(false); });
+    $('.menu__groep').addEventListener('focusout', e => { if (!e.currentTarget.contains(e.relatedTarget)) zetSub(false); });
+  }
+  // Een link in het menu (ook naar een anker op dezelfde pagina) sluit het menu.
+  $$('.menu a').forEach(a => a.addEventListener('click', () => zetMenu(false)));
   // Bij "terug" in de browser mag het menu niet open blijven staan.
   addEventListener('pageshow', () => zetMenu(false));
 
@@ -58,7 +70,7 @@
   }
 
   /* ---------- Schermen: meekantelen, tellen en typen ---------- */
-  const euro = new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' });
+  const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
   function tel(el) {
     const doel = Number(el.dataset.tel), soort = el.dataset.soort, start = performance.now(), duur = 1600;
     (function stap(nu) {

@@ -29,12 +29,13 @@
 
   // ---------- Tabbladen ----------
   let actief = 'boekingen';
-  const panelen = { boekingen: 'tabBoekingen', bezoekers: 'tabBezoekers', verdiend: 'tabVerdiend' };
+  const panelen = { boekingen: 'tabBoekingen', aanvragen: 'tabAanvragen', bezoekers: 'tabBezoekers', verdiend: 'tabVerdiend' };
   function kies(tab) {
     actief = tab;
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     Object.entries(panelen).forEach(([naam, id]) => { $(id).hidden = naam !== tab; });
     verbergTip();
+    if (tab === 'aanvragen') dispatchEvent(new Event('weblity:aanvragen'));
     if (tab === 'bezoekers') laadBezoekers();
     if (tab === 'verdiend') laadInkomsten();
   }

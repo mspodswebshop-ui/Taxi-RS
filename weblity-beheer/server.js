@@ -52,8 +52,15 @@ function urenVan(dag) {
 }
 const DAGEN_VOORUIT = 14;                         // zoveel open dagen toont de website
 
-const DIENSTEN = ['Website', 'Webshop', 'Webapp', 'AI-toepassing', 'Iets anders'];
+// Dezelfde namen staan op de website (weblity-bouw/inhoud.mjs). De website is in
+// het Engels, dus ook de diensten. Oude boekingen houden hun Nederlandse naam.
+const DIENSTEN = ['Web Development', 'AI Solutions', 'Data Analytics', 'Business Automation', 'Something else'];
 const STATUSSEN = ['nieuw', 'bevestigd', 'afgerond', 'geannuleerd'];
+
+// ---------- Projectaanvragen (formulier op contact.html) ----------
+const AANVRAAG_DIENSTEN = ['Web Development', 'AI Solutions', 'Data Analytics', 'Business Automation', 'Not sure yet'];
+const BUDGETTEN = ['Under €2,500', '€2,500 – €5,000', '€5,000 – €10,000', '€10,000 – €25,000', 'Over €25,000', 'Not sure yet'];
+const AANVRAAG_STATUSSEN = ['nieuw', 'beantwoord', 'gearchiveerd'];
 
 if (!DATABASE_URL) {
   console.error('\nDATABASE_URL ontbreekt. Zet de verbindingsregel van je Postgres-database in de omgevingsvariabelen.\n');
@@ -119,6 +126,20 @@ async function maakTabellen() {
       boeking_id    BIGINT REFERENCES boekingen (id) ON DELETE SET NULL
     )`);
   await db.query('CREATE INDEX IF NOT EXISTS inkomsten_datum ON inkomsten (datum)');
+  // Projectaanvragen via het formulier op de website.
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS aanvragen (
+      id            BIGSERIAL PRIMARY KEY,
+      aangemaakt    TIMESTAMPTZ NOT NULL DEFAULT now(),
+      naam          TEXT NOT NULL,
+      email         TEXT NOT NULL,
+      bedrijf       TEXT NOT NULL,
+      land          TEXT NOT NULL,
+      dienst        TEXT NOT NULL,
+      budget        TEXT NOT NULL,
+      beschrijving  TEXT NOT NULL,
+      status        TEXT NOT NULL DEFAULT 'nieuw'
+    )`);
 }
 
 // ---------- Datum en tijd (altijd Belgische tijd) ----------
@@ -174,6 +195,7 @@ function rem(max, venster) {
 }
 const boekRem = rem(6, 60 * 60_000);    // 6 boekingen per uur per adres
 const loginRem = rem(8, 15 * 60_000);   // 8 inlogpogingen per kwartier per adres
+const aanvraagRem = rem(5, 60 * 60_000); // 5 projectaanvragen per uur per adres
 
 function gelijk(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -357,17 +379,18 @@ app.post('/api/boekingen', async (req, res) => {
   const b = req.body || {};
   // Onzichtbaar veld: mensen laten het leeg, spamrobots vullen het in.
   if (tekst(b.website, 200)) return res.json({ ok: true });
-  if (!boekRem(req.ip)) return res.status(429).json({ fout: 'Te veel aanvragen. Probeer het later opnieuw of boek via WhatsApp.' });
+  // De website is Engelstalig, dus de meldingen voor bezoekers ook.
+  if (!boekRem(req.ip)) return res.status(429).json({ fout: 'Too many requests. Please try again later or book via WhatsApp.' });
 
   const dienst = tekst(b.dienst, 40), datum = tekst(b.datum, 10), tijd = tekst(b.tijd, 5);
   const naam = tekst(b.naam, 80), telefoon = tekst(b.telefoon, 30), email = tekst(b.email, 120), bericht = tekst(b.bericht, 1500);
 
-  if (!DIENSTEN.includes(dienst)) return res.status(400).json({ fout: 'Kies waarvoor je een gesprek wilt.' });
+  if (!DIENSTEN.includes(dienst)) return res.status(400).json({ fout: 'Please choose what the call is about.' });
   const dag = openDagen().find(d => d.datum === datum);
-  if (!dag || !dag.uren.includes(tijd)) return res.status(400).json({ fout: 'Dat moment kan niet meer geboekt worden. Kies een ander uur.' });
-  if (naam.length < 2) return res.status(400).json({ fout: 'Vul je naam in.' });
-  if ((telefoon.match(/\d/g) || []).length < 8 || !/^[+\d][\d\s./()-]+$/.test(telefoon)) return res.status(400).json({ fout: 'Vul een geldig telefoonnummer in.' });
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ fout: 'Dat e-mailadres klopt niet.' });
+  if (!dag || !dag.uren.includes(tijd)) return res.status(400).json({ fout: 'That time can no longer be booked. Please choose another time.' });
+  if (naam.length < 2) return res.status(400).json({ fout: 'Please enter your name.' });
+  if ((telefoon.match(/\d/g) || []).length < 8 || !/^[+\d][\d\s./()-]+$/.test(telefoon)) return res.status(400).json({ fout: 'Please enter a valid phone number.' });
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ fout: 'That email address does not look right.' });
 
   try {
     const { rows } = await db.query(
@@ -378,9 +401,37 @@ app.post('/api/boekingen', async (req, res) => {
     stuurMelding('Nieuwe boeking', `${naam} · ${dienst}\n${datumTekst(datum)} om ${tijd}`).catch(err => console.error('Melding mislukt:', err.message));
     res.status(201).json({ ok: true, id: rows[0].id, datum, tijd });
   } catch (err) {
-    if (err.code === '23505') return res.status(409).json({ fout: 'Dat uur is net door iemand anders geboekt. Kies een ander uur.' });
+    if (err.code === '23505') return res.status(409).json({ fout: 'Someone just booked that time. Please choose another time.' });
     throw err;
   }
+});
+
+// Een projectaanvraag vanaf de website (contact.html).
+app.use('/api/aanvragen', openbaar);
+app.post('/api/aanvragen', async (req, res) => {
+  const b = req.body || {};
+  // Onzichtbaar veld: mensen laten het leeg, spamrobots vullen het in.
+  if (tekst(b.website, 200)) return res.json({ ok: true });
+  if (!aanvraagRem(req.ip)) return res.status(429).json({ fout: 'Too many requests from your connection. Please try again later.' });
+
+  const naam = tekst(b.naam, 80), email = tekst(b.email, 120), bedrijf = tekst(b.bedrijf, 120), land = tekst(b.land, 60);
+  const dienst = tekst(b.dienst, 40), budget = tekst(b.budget, 40), beschrijving = tekst(b.beschrijving, 4000);
+
+  if (naam.length < 2) return res.status(400).json({ fout: 'Please enter your name.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ fout: 'Please enter a valid email address.' });
+  if (bedrijf.length < 1) return res.status(400).json({ fout: 'Please enter your company name.' });
+  if (land.length < 2) return res.status(400).json({ fout: 'Please enter your country.' });
+  if (!AANVRAAG_DIENSTEN.includes(dienst)) return res.status(400).json({ fout: 'Please choose a service.' });
+  if (!BUDGETTEN.includes(budget)) return res.status(400).json({ fout: 'Please choose a budget range.' });
+  if (beschrijving.length < 20) return res.status(400).json({ fout: 'Please describe your project in at least 20 characters.' });
+
+  const { rows } = await db.query(
+    `INSERT INTO aanvragen (naam, email, bedrijf, land, dienst, budget, beschrijving)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+    [naam, email, bedrijf, land, dienst, budget, beschrijving]);
+  // De melding bevat bewust geen e-mailadres.
+  stuurMelding('Nieuwe projectaanvraag', `${naam} · ${bedrijf} (${land})\n${dienst} · ${budget}`).catch(err => console.error('Melding mislukt:', err.message));
+  res.status(201).json({ ok: true, id: rows[0].id });
 });
 
 // ---------- Beheer ----------
@@ -421,6 +472,28 @@ app.patch('/api/beheer/boekingen/:id', async (req, res) => {
 app.delete('/api/beheer/boekingen/:id', async (req, res) => {
   if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ fout: 'Ongeldige boeking.' });
   await db.query('DELETE FROM boekingen WHERE id = $1', [req.params.id]);
+  res.json({ ok: true });
+});
+
+// ---------- Projectaanvragen ----------
+app.get('/api/beheer/aanvragen', async (req, res) => {
+  const { rows } = await db.query(
+    `SELECT id, aangemaakt, naam, email, bedrijf, land, dienst, budget, beschrijving, status
+       FROM aanvragen ORDER BY aangemaakt DESC LIMIT 1000`);
+  res.set('Cache-Control', 'no-store').json({ aanvragen: rows });
+});
+
+app.patch('/api/beheer/aanvragen/:id', async (req, res) => {
+  const status = tekst(req.body?.status, 20);
+  if (!/^\d+$/.test(req.params.id) || !AANVRAAG_STATUSSEN.includes(status)) return res.status(400).json({ fout: 'Ongeldige wijziging.' });
+  const { rowCount } = await db.query('UPDATE aanvragen SET status = $1 WHERE id = $2', [status, req.params.id]);
+  if (!rowCount) return res.status(404).json({ fout: 'Aanvraag niet gevonden.' });
+  res.json({ ok: true });
+});
+
+app.delete('/api/beheer/aanvragen/:id', async (req, res) => {
+  if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ fout: 'Ongeldige aanvraag.' });
+  await db.query('DELETE FROM aanvragen WHERE id = $1', [req.params.id]);
   res.json({ ok: true });
 });
 
@@ -521,9 +594,11 @@ app.use('/api', (req, res) => res.status(404).json({ fout: 'Niet gevonden.' }));
 
 // Vangt alles op wat hierboven misgaat, zodat de bezoeker een nette melding krijgt.
 app.use((err, req, res, next) => {
-  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') return res.status(400).json({ fout: 'Ongeldige aanvraag.' });
+  // Bezoekers van de (Engelstalige) website krijgen een Engelse melding, het beheerscherm een Nederlandse.
+  const beheer = req.path.startsWith('/api/beheer') || req.path === '/api/login';
+  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') return res.status(400).json({ fout: beheer ? 'Ongeldige aanvraag.' : 'Invalid request.' });
   console.error(err);
-  res.status(500).json({ fout: 'Er ging iets mis. Probeer het opnieuw.' });
+  res.status(500).json({ fout: beheer ? 'Er ging iets mis. Probeer het opnieuw.' : 'Something went wrong on our side. Please try again.' });
 });
 
 await maakTabellen();

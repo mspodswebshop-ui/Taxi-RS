@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /instagram/
+Disallow: /reclame/
+
+Sitemap: https://weblity.onrender.com/sitemap.xml

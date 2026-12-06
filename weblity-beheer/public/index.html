@@ -42,6 +42,7 @@
 
   <nav class="tabs" id="tabs" role="tablist" aria-label="Onderdelen">
     <button type="button" role="tab" data-tab="boekingen" aria-selected="true">Boekingen</button>
+    <button type="button" role="tab" data-tab="aanvragen" aria-selected="false">Aanvragen <span class="tabteller" id="aTeller" hidden></span></button>
     <button type="button" role="tab" data-tab="bezoekers" aria-selected="false">Bezoekers</button>
     <button type="button" role="tab" data-tab="verdiend" aria-selected="false">Verdiend</button>
   </nav>
@@ -92,6 +93,24 @@
 
   <main class="lijst" id="lijst" aria-live="polite"></main>
   <p class="leeg" id="leeg" hidden>Hier staat nog niets.</p>
+  </div>
+
+  <!-- Projectaanvragen via het formulier op de website -->
+  <div id="tabAanvragen" role="tabpanel" hidden>
+    <section class="cijfers cijfers--3" aria-label="Aanvragen">
+      <div class="cijfer cijfer--goud"><b id="aNieuw">0</b><span>nieuw</span></div>
+      <div class="cijfer"><b id="aBeantwoord">0</b><span>beantwoord</span></div>
+      <div class="cijfer"><b id="aTotaal">0</b><span>totaal</span></div>
+    </section>
+    <nav class="filters" id="aFilters" aria-label="Filter aanvragen">
+      <button type="button" data-filter="open" class="aan">Open</button>
+      <button type="button" data-filter="nieuw">Nieuw</button>
+      <button type="button" data-filter="beantwoord">Beantwoord</button>
+      <button type="button" data-filter="gearchiveerd">Gearchiveerd</button>
+      <button type="button" data-filter="alle">Alle</button>
+    </nav>
+    <main class="lijst" id="aLijst" aria-live="polite"></main>
+    <p class="leeg" id="aLeeg" hidden>Hier staat nog niets.</p>
   </div>
 
   <!-- Bezoekers van de website -->
@@ -192,7 +211,28 @@
   </article>
 </template>
 
+<template id="aanvraagKaart">
+  <article class="kaart aanvraag">
+    <div class="kaart__midden">
+      <div class="kaart__kop"><h2 class="js-naam"></h2><span class="pil js-status"></span></div>
+      <div class="kaart__dienst js-bedrijf"></div>
+      <div class="aanvraag__labels"><span class="pil js-dienst"></span><span class="pil js-budget"></span></div>
+      <p class="kaart__bericht js-beschrijving"></p>
+      <div class="kaart__contact"><a class="js-mail"></a></div>
+      <div class="kaart__meta js-meta"></div>
+      <div class="kaart__acties">
+        <a class="knop knop--goud js-antwoord">Antwoorden per mail</a>
+        <button class="knop js-beantwoord" type="button">Beantwoord</button>
+        <button class="knop js-archiveer" type="button">Archiveren</button>
+        <button class="knop js-herstel" type="button">Terugzetten</button>
+        <button class="knop knop--rood js-verwijder" type="button">Verwijderen</button>
+      </div>
+    </div>
+  </article>
+</template>
+
 <script src="beheer.js"></script>
 <script src="statistiek.js"></script>
+<script src="aanvragen.js"></script>
 </body>
 </html>
