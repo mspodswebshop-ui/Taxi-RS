@@ -10,108 +10,149 @@
    Twee pagina's: voorkant en achterkant. maak.js maakt er een PDF en PNG's van.
    Alles wat belangrijk is, blijft minstens 10 mm van de snijrand. */
 @page { size: 154mm 216mm; margin: 0; }
-:root { --bg: #08080b; --vlak: #121216; --inkt: #f2ede4; --zacht: #b9b2a6; --dof: #8a8379; --goud: #e8b45a; --lijn: rgba(242, 237, 228, .14);
+:root { --bg: #08080b; --vlak: #121216; --inkt: #f2ede4; --zacht: #b9b2a6; --dof: #857e74; --goud: #e8b45a; --goud-2: #f3cf8c; --lijn: rgba(242, 237, 228, .13);
   --serif: "Instrument Serif", Georgia, serif; --sans: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #444; }
 body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.blad { position: relative; width: 154mm; height: 216mm; overflow: hidden; background: var(--bg); color: var(--inkt); font-family: var(--sans); page-break-after: always; margin: 0 auto 10mm; }
+.blad { position: relative; width: 154mm; height: 216mm; overflow: hidden; background: var(--bg); color: var(--inkt); font-family: var(--sans); page-break-after: always; margin: 0 auto 10mm; isolation: isolate; }
 @media print { html, body { background: none; } .blad { margin: 0; } }
-.in { position: absolute; inset: 13mm; display: flex; flex-direction: column; }
+.in { position: absolute; inset: 14mm 14mm 13mm; display: flex; flex-direction: column; z-index: 2; }
 em { font-style: italic; color: var(--goud); }
-.gloed { position: absolute; border-radius: 50%; filter: blur(30mm); pointer-events: none; }
-.korrel { position: absolute; inset: 0; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.logo { font: 400 11mm/1 var(--serif); letter-spacing: -.02em; }
-.kicker { font: 600 2.5mm/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--goud); }
-.streep { width: 18mm; height: .5mm; background: var(--goud); }
+.gloed { position: absolute; border-radius: 50%; filter: blur(28mm); pointer-events: none; z-index: 0; }
+.korrel { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: .055; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* fijne lijnen in de achtergrond, zoals een raster op papier */
+.raster { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(var(--lijn) 1px, transparent 1px), linear-gradient(90deg, var(--lijn) 1px, transparent 1px);
+  background-size: 22mm 22mm; background-position: 14mm 14mm;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 85% 0%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse 80% 60% at 85% 0%, #000 0%, transparent 70%); }
+.logo { font: 400 10.5mm/1 var(--serif); letter-spacing: -.02em; }
+.kicker { display: flex; align-items: center; gap: 3mm; font: 600 2.4mm/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--goud); }
+.kicker::before { content: ""; width: 7mm; height: .35mm; background: var(--goud); }
 
 /* ---------- Voorkant ---------- */
-.voor .gloed--1 { width: 120mm; height: 120mm; right: -50mm; top: -40mm; background: rgba(232, 180, 90, .22); }
-.voor .gloed--2 { width: 90mm; height: 90mm; left: -45mm; bottom: -30mm; background: rgba(232, 180, 90, .08); }
-.voor .kop { margin-bottom: 8mm; display: flex; justify-content: space-between; align-items: center; }
-.voor .kop span { font-size: 2.6mm; color: var(--dof); letter-spacing: .04em; }
-.voor .midden { margin-top: auto; }
-.voor h1 { font: 400 24mm/.92 var(--serif); letter-spacing: -.035em; margin-top: 6mm; }
-.voor .intro { font-size: 3.8mm; line-height: 1.5; color: var(--zacht); margin-top: 7mm; max-width: 105mm; }
-.voor .lijst { margin-top: 8mm; border-top: 1px solid var(--lijn); }
-.voor .lijst div { display: flex; align-items: baseline; gap: 5mm; padding: 2.2mm 0; border-bottom: 1px solid var(--lijn); font: italic 400 6.4mm/1.1 var(--serif); }
-.voor .lijst b { font: 500 2.6mm/1 var(--sans); color: var(--goud); letter-spacing: .1em; min-width: 6mm; }
-.voor .voet { margin-top: 8mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 3.3mm; }
-.voor .voet strong { display: block; font-size: 4mm; font-weight: 600; margin-top: 1.2mm; }
-.voor .voet small { display: block; color: var(--dof); font-size: 2.6mm; letter-spacing: .04em; }
+.voor .gloed--1 { width: 125mm; height: 125mm; right: -55mm; top: -55mm; background: rgba(232, 180, 90, .24); }
+.voor .gloed--2 { width: 130mm; height: 70mm; right: -30mm; bottom: 10mm; background: rgba(232, 180, 90, .16); }
+.voor .kop { display: flex; justify-content: space-between; align-items: center; }
+.voor .kop span { font-size: 2.5mm; color: var(--zacht); letter-spacing: .06em; border: 1px solid var(--lijn); border-radius: 99px; padding: 1.6mm 3.2mm; background: rgba(8, 8, 11, .4); }
+.voor .kicker { margin-top: 15mm; }
+.voor h1 { font: 400 23.5mm/.9 var(--serif); letter-spacing: -.035em; margin-top: 5mm; }
+.voor .intro { font-size: 3.55mm; line-height: 1.55; color: var(--zacht); margin-top: 6.5mm; max-width: 98mm; }
+.voor .voet { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; padding-top: 4mm; border-top: 1px solid var(--lijn); }
+.voor .voet small { display: block; color: var(--dof); font-size: 2.3mm; letter-spacing: .16em; text-transform: uppercase; }
+.voor .voet strong { display: block; font-size: 3.8mm; font-weight: 600; margin-top: 1.3mm; }
+
+/* echte schermafbeelding van een project, schuin in beeld */
+.beeld { position: absolute; z-index: 1; left: 34mm; top: 146mm; width: 132mm; }
+.venster { border-radius: 3.2mm; overflow: hidden; border: 1px solid rgba(242, 237, 228, .18); background: #fff;
+  transform: rotate(-6deg); transform-origin: left top;
+  box-shadow: 0 10mm 25mm rgba(0, 0, 0, .65), 0 0 0 .5mm rgba(232, 180, 90, .12); }
+.venster__balk { height: 5mm; background: #ececea; display: flex; align-items: center; gap: 1.2mm; padding: 0 2.6mm; border-bottom: 1px solid #ddd; }
+.venster__balk i { width: 1.6mm; height: 1.6mm; border-radius: 50%; background: #c9c6c0; }
+.venster__balk span { margin-left: 3mm; font-size: 1.9mm; color: #8a877f; letter-spacing: .03em; }
+.venster img { display: block; width: 100%; }
+.vervaag { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 62mm; background: linear-gradient(to bottom, rgba(8, 8, 11, 0), rgba(8, 8, 11, .85) 38%, #08080b 55%); }
+.etiket { position: absolute; z-index: 3; left: 14mm; top: 158mm; background: rgba(18, 18, 22, .92); border: 1px solid rgba(232, 180, 90, .35); border-radius: 2.6mm; padding: 2.6mm 3.4mm; box-shadow: 0 4mm 10mm rgba(0, 0, 0, .5); }
+.etiket small { display: block; font-size: 2mm; letter-spacing: .2em; text-transform: uppercase; color: var(--goud); }
+.etiket strong { display: block; font: 400 5.2mm/1 var(--serif); margin-top: 1.3mm; }
+.etiket span { display: block; font-size: 2.3mm; color: var(--zacht); margin-top: .9mm; }
 
 /* ---------- Achterkant ---------- */
-.achter .gloed--1 { width: 110mm; height: 110mm; left: -50mm; top: -50mm; background: rgba(232, 180, 90, .12); }
-.achter h2 { font: 400 13mm/1 var(--serif); letter-spacing: -.02em; margin-top: 4mm; }
-.diensten { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-top: 7mm; }
-.dienst { background: var(--vlak); border: 1px solid var(--lijn); border-radius: 4mm; padding: 4.5mm; }
-.dienst .ico { width: 9mm; height: 9mm; border-radius: 2.5mm; background: rgba(232, 180, 90, .12); color: var(--goud); display: grid; place-items: center; }
-.dienst .ico svg { width: 5mm; height: 5mm; }
-.dienst h3 { font: 400 5.6mm/1.05 var(--serif); margin-top: 3.5mm; }
-.dienst p { font-size: 2.9mm; line-height: 1.45; color: var(--zacht); margin-top: 1.8mm; }
-.boek { margin-top: auto; display: flex; gap: 6mm; align-items: center; border: 1px solid rgba(232, 180, 90, .4); border-radius: 5mm; padding: 5.5mm; background: linear-gradient(135deg, rgba(232, 180, 90, .10), rgba(232, 180, 90, .02)); }
-.boek h3 { font: 400 8.5mm/1 var(--serif); margin-top: 2.5mm; }
-.boek p { font-size: 3.1mm; line-height: 1.45; color: var(--zacht); margin-top: 2.2mm; }
-.qrvak { flex: none; background: #f2ede4; border-radius: 3mm; padding: 2.6mm; text-align: center; }
-.qr { display: block; width: 27mm; height: 27mm; }
-.qrvak span { display: block; font-size: 2.2mm; font-weight: 600; color: #08080b; margin-top: 1.6mm; letter-spacing: .02em; }
-.contact { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4mm; margin-top: 6mm; padding-top: 4.5mm; border-top: 1px solid var(--lijn); }
-.contact small { display: block; font-size: 2.3mm; letter-spacing: .16em; text-transform: uppercase; color: var(--dof); }
-.contact strong { display: block; font-size: 3.4mm; font-weight: 600; margin-top: 1.3mm; }
+.achter .gloed--1 { width: 115mm; height: 115mm; left: -55mm; top: -55mm; background: rgba(232, 180, 90, .14); }
+.achter .gloed--2 { width: 110mm; height: 70mm; right: -40mm; bottom: 20mm; background: rgba(232, 180, 90, .10); }
+.achter .raster { -webkit-mask-image: radial-gradient(ellipse 70% 45% at 10% 0%, #000 0%, transparent 70%); mask-image: radial-gradient(ellipse 70% 45% at 10% 0%, #000 0%, transparent 70%); }
+.achter .kop { display: flex; justify-content: space-between; align-items: flex-end; }
+.achter h2 { font: 400 11.5mm/1 var(--serif); letter-spacing: -.02em; margin-top: 3.5mm; }
+.achter .kop .logo { font-size: 7mm; opacity: .9; }
+.diensten { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 5mm; }
+.dienst { position: relative; border-radius: 3.6mm; padding: 3.8mm 4mm 4mm; background: linear-gradient(160deg, #18181d, #0e0e12); border: 1px solid var(--lijn); overflow: hidden; }
+.dienst::before { content: ""; position: absolute; left: 4.2mm; right: 4.2mm; top: 0; height: .35mm; background: linear-gradient(90deg, var(--goud), transparent); opacity: .7; }
+.dienst .top { display: flex; justify-content: space-between; align-items: flex-start; }
+.dienst .ico { width: 8.5mm; height: 8.5mm; border-radius: 2.4mm; background: rgba(232, 180, 90, .12); border: 1px solid rgba(232, 180, 90, .25); color: var(--goud); display: grid; place-items: center; }
+.dienst .ico svg { width: 4.6mm; height: 4.6mm; }
+.dienst .nr { font: italic 400 4.6mm/1 var(--serif); color: var(--goud); opacity: .85; }
+.dienst h3 { font: 400 5.1mm/1.05 var(--serif); margin-top: 2.8mm; }
+.dienst p { font-size: 2.6mm; line-height: 1.45; color: var(--zacht); margin-top: 1.6mm; }
+
+.stappen { margin-top: 5.5mm; }
+.stappen { margin-bottom: 5mm; }
+.stappen ol { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin-top: 3.6mm; position: relative; }
+.stappen ol::before { content: ""; position: absolute; left: 3mm; right: 3mm; top: 3mm; height: 1px; background: linear-gradient(90deg, var(--goud), rgba(232, 180, 90, .15)); }
+.stappen li { position: relative; font-size: 2.65mm; font-weight: 600; line-height: 1.3; }
+.stappen li b { display: grid; place-items: center; width: 6mm; height: 6mm; border-radius: 50%; background: var(--bg); border: 1px solid var(--goud); color: var(--goud); font: italic 400 3.4mm/1 var(--serif); margin-bottom: 2mm; position: relative; }
+
+.boek { margin-top: auto; display: flex; gap: 5.5mm; align-items: center; border: 1px solid rgba(232, 180, 90, .45); border-radius: 4.5mm; padding: 4.4mm 4.6mm 4.4mm 5mm;
+  background: radial-gradient(ellipse at 0% 0%, rgba(232, 180, 90, .16), transparent 60%), linear-gradient(135deg, rgba(232, 180, 90, .07), rgba(232, 180, 90, .01)); }
+.boek h3 { font: 400 8mm/1 var(--serif); margin-top: 2.4mm; }
+.boek p { font-size: 2.95mm; line-height: 1.45; color: var(--zacht); margin-top: 2mm; }
+.qrvak { flex: none; background: #f2ede4; border-radius: 3mm; padding: 2.4mm; text-align: center; box-shadow: 0 0 0 1.2mm rgba(232, 180, 90, .18); }
+.qr { display: block; width: 24mm; height: 24mm; }
+.qrvak span { display: block; font-size: 2.1mm; font-weight: 700; color: #08080b; margin-top: 1.5mm; letter-spacing: .03em; }
+.contact { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4mm; margin-top: 5mm; padding-top: 4mm; border-top: 1px solid var(--lijn); }
+.contact small { display: block; font-size: 2.2mm; letter-spacing: .16em; text-transform: uppercase; color: var(--dof); }
+.contact strong { display: block; font-size: 3.3mm; font-weight: 600; margin-top: 1.3mm; }
 </style>
 </head>
 <body>
 
 <!-- ================= VOORKANT ================= -->
 <section class="blad voor">
-  <div class="gloed gloed--1"></div><div class="gloed gloed--2"></div><div class="korrel"></div>
+  <div class="gloed gloed--1"></div><div class="gloed gloed--2"></div><div class="raster"></div>
+  <div class="beeld"><div class="venster"><div class="venster__balk"><i></i><i></i><i></i><span>paylity</span></div><img src="paylity.webp" alt=""></div></div>
+  <div class="vervaag"></div>
+  <div class="etiket"><small>Project</small><strong>Paylity</strong><span>Betaalplatform</span></div>
   <div class="in">
     <div class="kop"><div class="logo">Web<em>lity</em></div><span>weblity.onrender.com</span></div>
-    <div class="midden">
-      <div class="kicker">Internationaal digitaal bureau</div>
-      <h1>Build.<br><em>Automate.</em><br>Analyze.</h1>
-      <p class="intro">Wij helpen bedrijven groeien met moderne webontwikkeling, artificiële intelligentie, data-analyse en slimme bedrijfsautomatisering.</p>
-      <div class="lijst">
-        <div><b>01</b>Webontwikkeling</div>
-        <div><b>02</b>AI-oplossingen</div>
-        <div><b>03</b>Data-analyse</div>
-        <div><b>04</b>Bedrijfsautomatisering</div>
-      </div>
-    </div>
+    <div class="kicker">Internationaal digitaal bureau</div>
+    <h1>Build.<br><em>Automate.</em><br>Analyze.</h1>
+    <p class="intro">Wij helpen bedrijven groeien met moderne webontwikkeling, artificiële intelligentie, data-analyse en slimme bedrijfsautomatisering.</p>
     <div class="voet">
       <div><small>Bel of WhatsApp</small><strong>+32 469 22 60 35</strong></div>
       <div style="text-align:right"><small>Gevestigd in België</small><strong>Actief wereldwijd</strong></div>
     </div>
   </div>
+  <div class="korrel"></div>
 </section>
 
 <!-- ================= ACHTERKANT ================= -->
 <section class="blad achter">
-  <div class="gloed gloed--1"></div><div class="korrel"></div>
+  <div class="gloed gloed--1"></div><div class="gloed gloed--2"></div><div class="raster"></div>
   <div class="in">
-    <div class="kicker">Diensten</div>
-    <h2>Wat we <em>bouwen.</em></h2>
+    <div class="kop">
+      <div><div class="kicker">Diensten</div><h2>Wat we <em>bouwen.</em></h2></div>
+      <div class="logo">Web<em>lity</em></div>
+    </div>
     <div class="diensten">
       <div class="dienst">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 13l-2 2 2 2M16 13l2 2-2 2M13 12l-2 6"/></svg></div>
+        <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 13l-2 2 2 2M16 13l2 2-2 2M13 12l-2 6"/></svg></div><span class="nr">01</span></div>
         <h3>Webontwikkeling</h3>
         <p>Bedrijfswebsites, webshops en webapplicaties op maat die snel laden en op elk scherm werken.</p>
       </div>
       <div class="dienst">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div>
+        <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div><span class="nr">02</span></div>
         <h3>AI-oplossingen</h3>
         <p>AI-chatbots, assistenten en koppelingen die je klanten en je team dag en nacht verder helpen.</p>
       </div>
       <div class="dienst">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3M20 16V6"/></svg></div>
+        <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3M20 16V6"/></svg></div><span class="nr">03</span></div>
         <h3>Data-analyse</h3>
         <p>Excel- en CSV-analyse, interactieve dashboards en automatische rapporten die van je data beslissingen maken.</p>
       </div>
       <div class="dienst">
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M6.5 10v3a2 2 0 0 0 2 2H14M17.5 14v-3a2 2 0 0 0-2-2H10"/><path d="M12 13l2 2-2 2"/></svg></div>
+        <div class="top"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M6.5 10v3a2 2 0 0 0 2 2H14M17.5 14v-3a2 2 0 0 0-2-2H10"/><path d="M12 13l2 2-2 2"/></svg></div><span class="nr">04</span></div>
         <h3>Bedrijfsautomatisering</h3>
         <p>Workflowautomatisering, gegevensverwerking en API-koppelingen die handmatig, repetitief werk wegnemen.</p>
       </div>
+    </div>
+
+    <div class="stappen">
+      <div class="kicker">Zo werken we</div>
+      <ol>
+        <li><b>1</b>Kennismaken</li>
+        <li><b>2</b>Voorstel &amp; ontwerp</li>
+        <li><b>3</b>Bouwen &amp; koppelen</li>
+        <li><b>4</b>Lancering &amp; support</li>
+      </ol>
     </div>
 
     <div class="boek">
@@ -129,6 +170,7 @@ em { font-style: italic; color: var(--goud); }
       <div><small>Talen</small><strong>NL · EN · FR</strong></div>
     </div>
   </div>
+  <div class="korrel"></div>
 </section>
 
 </body>
