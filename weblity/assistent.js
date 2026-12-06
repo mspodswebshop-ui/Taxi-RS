@@ -147,13 +147,6 @@
     ballon('ik', tekst);
     let k;
     try { k = await laad(taal); } catch { try { k = await laad(PAGINATAAL); } catch { ballon('bot', 'WhatsApp: +32 469 22 60 35'); return; } }
-    if (!direct) {
-      // Even "typen", zodat het antwoord niet abrupt verschijnt.
-      const typt = ballon('bot');
-      typt.classList.add('ai-bericht--typt');
-      await new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450));
-      typt.remove();
-    }
     toonAntwoord(k, onderwerp);
   }
 

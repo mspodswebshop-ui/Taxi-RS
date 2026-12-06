@@ -17,7 +17,6 @@ const VERSIE = Date.now().toString(36); // ververst css/js in de cache na elke b
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const icoon = naam => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICOON[naam]}</svg>`;
-const PIJL = '<span class="pijl" aria-hidden="true">→</span>';
 const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5c-.3 1 .2 2.6 1.7 4.1s3.1 2 4.1 1.7l.7-1.4-1.8-1-.8.8c-.6-.2-1.9-1.5-2.1-2.1l.8-.8-1-1.8L9 8.5z" fill="currentColor"/></svg>';
 const BEL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';
 const waLink = tekst => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(tekst)}`;
@@ -220,7 +219,7 @@ ${scripts.map(s => `<script src="${basis}${s}?v=${VERSIE}" defer></script>`).joi
       <h2 data-reveal>${h2}</h2>
       <p data-reveal>${tekst}</p>
       <div class="knoppen" data-reveal>
-        <a class="knop knop--goud knop--groot" href="${href}">${knop} ${PIJL}</a>
+        <a class="knop knop--goud knop--groot" href="${href}">${knop}</a>
         <a class="knop knop--groot" href="book.html">${T.gratisGesprek}</a>
       </div>
     </div>
@@ -231,7 +230,7 @@ ${scripts.map(s => `<script src="${basis}${s}?v=${VERSIE}" defer></script>`).joi
           <h3>${d.titel}</h3>
           <p>${esc(d.kaart)}</p>
           <ul class="kaart__lijst">${d.aanbod.map(a => `<li>${esc(a.t)}</li>`).join('')}</ul>
-          <span class="link">${esc(T.ontdek(d))} ${PIJL}</span>
+          <span class="link">${esc(T.ontdek(d))}</span>
         </a>`;
 
   const werkwijzeKaarten = () => `<ol class="kaarten kaarten--stappen">
@@ -269,8 +268,8 @@ ${scripts.map(s => `<script src="${basis}${s}?v=${VERSIE}" defer></script>`).joi
               <main>
                 <span class="chip">Claude API · streaming</span>
                 <div class="ik">${esc(Q[4])}</div>
-                <div class="bot" data-typ="${esc(Q[5])}"></div>
-                <div class="invoer"><span>${Q[6]}</span><b>↑</b></div>
+                <div class="bot">${esc(Q[5]).replace(/\\n/g, '\n')}</div>
+                <div class="invoer"><span>${Q[6]}</span><b><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></b></div>
               </main>
             </div>
           </div>
@@ -294,7 +293,7 @@ ${scripts.map(s => `<script src="${basis}${s}?v=${VERSIE}" defer></script>`).joi
       <h1 aria-label="${I.slogan}"><span class="w"><span style="--i:0">Build.</span></span> <span class="w"><em><span style="--i:1">Automate.</span></em></span> <span class="w"><span style="--i:2">Analyze.</span></span></h1>
       <p class="intro">${esc(I.intro)}</p>
       <div class="knoppen">
-        <a class="knop knop--goud knop--groot" href="services.html">${T.ontdekDiensten} ${PIJL}</a>
+        <a class="knop knop--goud knop--groot" href="services.html">${T.ontdekDiensten}</a>
         <a class="knop knop--groot" href="contact.html">${T.startProject}</a>
       </div>
     </div>
@@ -322,7 +321,7 @@ ${scripts.map(s => `<script src="${basis}${s}?v=${VERSIE}" defer></script>`).joi
           <p class="lead" data-reveal>${esc(p0.lead)}</p>
           <p data-reveal>${esc(p0.kort)}</p>
           <div data-reveal>${catLabels(p0)}</div>
-          <a class="link" href="projects.html#paylity" data-reveal>${T.bekijkProject} ${PIJL}</a>
+          <a class="link" href="projects.html#paylity" data-reveal>${T.bekijkProject}</a>
         </div>
         ${SCHERM_PAY}
       </div>
@@ -333,7 +332,7 @@ ${scripts.map(s => `<script src="${basis}${s}?v=${VERSIE}" defer></script>`).joi
           <p class="lead" data-reveal>${esc(p1.lead)}</p>
           <p data-reveal>${esc(p1.kort)}</p>
           <div data-reveal>${catLabels(p1)}</div>
-          <a class="link" href="projects.html#mijn-ai" data-reveal>${T.bekijkProject} ${PIJL}</a>
+          <a class="link" href="projects.html#mijn-ai" data-reveal>${T.bekijkProject}</a>
         </div>
         ${SCHERM_AI}
       </div>
@@ -344,7 +343,7 @@ ${scripts.map(s => `<script src="${basis}${s}?v=${VERSIE}" defer></script>`).joi
     <div class="wrap">
       ${sectieKop(T.werkwijzeKicker, T.werkwijzeH2, T.werkwijzeTekst)}
       ${werkwijzeKaarten()}
-      <p class="na-kaarten" data-reveal><a class="link" href="process.html">${T.zoWerkenWe} ${PIJL}</a></p>
+      <p class="na-kaarten" data-reveal><a class="link" href="process.html">${T.zoWerkenWe}</a></p>
     </div>
   </section>
 ${oproep({ h2: T.oproepHome })}`,
@@ -365,7 +364,7 @@ ${oproep({ h2: T.oproepHome })}`,
           <h2 data-reveal>${d.titel}</h2>
           <p class="lead" data-reveal>${esc(d.tagline)}</p>
           <ul class="vinkjes" data-reveal>${d.aanbod.map(a => `<li>${esc(a.t)}</li>`).join('')}</ul>
-          <div class="knoppen" data-reveal><a class="knop knop--goud" href="${d.slug}.html">${esc(T.ontdek(d))} ${PIJL}</a></div>
+          <div class="knoppen" data-reveal><a class="knop knop--goud" href="${d.slug}.html">${esc(T.ontdek(d))}</a></div>
         </div>
         <div class="dienstbeeld" data-reveal aria-hidden="true"><span>${d.nr}</span>${icoon(d.icoon)}</div>
       </div>`).join('\n      ')}
@@ -402,7 +401,7 @@ ${oproep({ h2: T.dienstenOproep, tekst: T.dienstenOproepTekst })}`,
         kicker: `<a href="services.html">${T.diensten}</a> <span aria-hidden="true">/</span> ${d.nr}`,
         h1: d.titel.replace(/(\S+)$/, '<em>$1</em>'),
         intro: esc(d.tagline),
-        extra: `<div class="knoppen paginakop__knoppen" style="--i:3"><a class="knop knop--goud knop--groot" href="contact.html?service=${vraag}">${T.offerteVragen} ${PIJL}</a><a class="knop knop--groot" href="#offer">${T.watWeBieden}</a></div>`,
+        extra: `<div class="knoppen paginakop__knoppen" style="--i:3"><a class="knop knop--goud knop--groot" href="contact.html?service=${vraag}">${T.offerteVragen}</a><a class="knop knop--groot" href="#offer">${T.watWeBieden}</a></div>`,
       })}
 
   <section class="sectie sectie--krap">
@@ -454,7 +453,7 @@ ${oproep({ h2: T.dienstenOproep, tekst: T.dienstenOproepTekst })}`,
           <p>${T.offerteTekst}</p>
         </div>
         <div class="knoppen">
-          <a class="knop knop--goud knop--groot" href="contact.html?service=${vraag}">${T.offerteVragen} ${PIJL}</a>
+          <a class="knop knop--goud knop--groot" href="contact.html?service=${vraag}">${T.offerteVragen}</a>
           <a class="knop knop--groot" href="book.html?service=${vraag}">${T.gratisGesprek}</a>
         </div>
       </div>
@@ -485,7 +484,7 @@ ${oproep({ h2: T.dienstenOproep, tekst: T.dienstenOproepTekst })}`,
         <button type="button" aria-pressed="true" data-cat="">${T.alle}</button>
         ${DIENSTEN.map(d => `<button type="button" aria-pressed="false" data-cat="${d.waarde}">${d.titel}</button>`).join('')}
       </div>
-      <p class="filter__leeg" id="filterLeeg" role="status" hidden>${T.filterLeeg} <a class="link" href="contact.html">${T.wordEerste} ${PIJL}</a></p>
+      <p class="filter__leeg" id="filterLeeg" role="status" hidden>${T.filterLeeg} <a class="link" href="contact.html">${T.wordEerste}</a></p>
       ${PROJECTEN.map((p, i) => `<article class="project" id="${p.id}" data-cat="${p.cat.join('|')}">
         <div class="project__kop">
           <div class="kicker" data-reveal>${T.project} 0${i + 1} · ${esc(p.soort)}</div>
@@ -565,7 +564,7 @@ ${oproep({ h2: T.procOproep })}`,
       </div>
       <p class="kleingedrukt">${T.privacy}</p>
       <div class="aanvraag__onder">
-        <button class="knop knop--goud knop--groot" id="verstuur" type="submit">${T.verstuurAanvraag} ${PIJL}</button>
+        <button class="knop knop--goud knop--groot" id="verstuur" type="submit">${T.verstuurAanvraag}</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </div>
       <p class="fout" id="fout" role="alert"></p>
@@ -582,7 +581,7 @@ ${oproep({ h2: T.procOproep })}`,
         <h2>${T.liever}</h2>
         <p>${T.lieverTekst}</p>
         <div class="knoppen knoppen--stapel">
-          <a class="knop" href="book.html">${T.gratisGesprek} ${PIJL}</a>
+          <a class="knop" href="book.html">${T.gratisGesprek}</a>
           <a class="knop knop--wa" id="waKnop" href="${WA}" target="_blank" rel="noopener">${WA_SVG} WhatsApp</a>
           <a class="knop" href="tel:${SITE.telefoon}">${BEL_SVG} ${SITE.telefoonTekst}</a>
         </div>

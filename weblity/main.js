@@ -71,7 +71,7 @@
     }));
   }
 
-  /* ---------- Schermen: meekantelen, tellen en typen ---------- */
+  /* ---------- Schermen: meekantelen en tellen ---------- */
   const euro = new Intl.NumberFormat({ en: 'en-IE', nl: 'nl-BE', fr: 'fr-BE' }[TAAL] || 'en-IE', { style: 'currency', currency: 'EUR' });
   function tel(el) {
     const doel = Number(el.dataset.tel), soort = el.dataset.soort, start = performance.now(), duur = 1600;
@@ -81,20 +81,9 @@
       if (k < 1) requestAnimationFrame(stap);
     })(start);
   }
-  function typ(el) {
-    const tekst = el.dataset.typ.replace(/\\n/g, '\n');
-    if (rustig) { el.textContent = tekst; el.classList.add('klaar'); return; }
-    let i = 0;
-    (function stap() {
-      i = Math.min(tekst.length, i + 2);
-      el.textContent = tekst.slice(0, i);
-      if (i < tekst.length) setTimeout(stap, 22); else el.classList.add('klaar');
-    })();
-  }
   $$('.scherm-wrap').forEach(wrap => {
     wrap.addEventListener('inbeeld', () => {
       setTimeout(() => $$('[data-tel]', wrap).forEach(tel), 500);
-      setTimeout(() => $$('[data-typ]', wrap).forEach(typ), 1100);
       // Pas na de intro mag het scherm de muis volgen.
       setTimeout(() => wrap.classList.add('kantel'), 1500);
     }, { once: true });

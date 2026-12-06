@@ -241,9 +241,6 @@ a.kaart:hover { transform: translateY(-6px); border-color: rgba(232, 180, 90, .4
 .ai .ik { align-self: flex-end; max-width: 78%; background: #ebe8e1; padding: .7em 1em; border-radius: 1.1em 1.1em .3em 1.1em; font-size: .95em; opacity: 0; transition: opacity .6s .5s; }
 .in .ai .ik { opacity: 1; }
 .ai .bot { flex: 1; font-size: .95em; line-height: 1.55; min-height: 0; overflow: hidden; white-space: pre-line; }
-.ai .bot::after { content: ""; display: inline-block; width: .5em; height: 1em; background: #c45f3c; vertical-align: -.15em; margin-left: .1em; animation: knipper .9s steps(2) infinite; }
-.ai .bot.klaar::after { display: none; }
-@keyframes knipper { 50% { opacity: 0; } }
 .ai .invoer { border: 1px solid #d3cec4; border-radius: .9em; background: #fff; padding: .75em 1em; color: #8a837c; font-size: .88em; display: flex; justify-content: space-between; box-shadow: 0 .2em 1em rgba(28, 25, 23, .08); }
 .ai .invoer b { color: #fff; background: #c45f3c; border-radius: .5em; padding: 0 .55em; }
 
@@ -587,8 +584,6 @@ a.kaart:hover { transform: translateY(-6px); border-color: rgba(232, 180, 90, .4
 .ai-bericht--ik { align-self: flex-end; background: var(--goud); color: #16130d; border-bottom-right-radius: 6px; white-space: pre-wrap; }
 .ai-bericht a { color: var(--goud); text-underline-offset: 3px; }
 .ai-bericht--fout { border-color: rgba(255, 120, 100, .35); color: #f1c2b8; }
-.ai-bericht--typt::after { content: ""; display: inline-block; width: 34px; height: 8px; background: radial-gradient(circle 3.5px, var(--zacht) 98%, transparent) 0 50% / 12px 8px repeat-x; animation: ai-typt 1s steps(3) infinite; vertical-align: middle; }
-@keyframes ai-typt { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .ai-voorbeelden { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 4px; }
 .ai-voorbeelden button { border: 1px solid rgba(232, 180, 90, .35); background: none; color: var(--goud-2); border-radius: 999px; padding: 8px 14px; font-size: 13.5px; text-align: left; cursor: pointer; transition: background .2s; }
 .ai-voorbeelden button:hover { background: rgba(232, 180, 90, .1); }
