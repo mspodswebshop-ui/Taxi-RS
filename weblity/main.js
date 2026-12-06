@@ -22,11 +22,13 @@
   scroll();
 
   const menuknop = $('.menuknop');
+  const TAAL = root.lang || 'en';
+  const MENU = { en: ['Open menu', 'Close menu'], nl: ['Menu openen', 'Menu sluiten'], fr: ['Ouvrir le menu', 'Fermer le menu'] }[TAAL] || ['Open menu', 'Close menu'];
   const zetMenu = open => {
     document.body.classList.toggle('menu-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
     menuknop.setAttribute('aria-expanded', open);
-    menuknop.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menuknop.setAttribute('aria-label', open ? MENU[1] : MENU[0]);
   };
   menuknop.addEventListener('click', () => zetMenu(!document.body.classList.contains('menu-open')));
   addEventListener('keydown', e => { if (e.key === 'Escape') { zetMenu(false); zetSub(false); } });
@@ -70,7 +72,7 @@
   }
 
   /* ---------- Schermen: meekantelen, tellen en typen ---------- */
-  const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
+  const euro = new Intl.NumberFormat({ en: 'en-IE', nl: 'nl-BE', fr: 'fr-BE' }[TAAL] || 'en-IE', { style: 'currency', currency: 'EUR' });
   function tel(el) {
     const doel = Number(el.dataset.tel), soort = el.dataset.soort, start = performance.now(), duur = 1600;
     (function stap(nu) {

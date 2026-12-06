@@ -62,6 +62,7 @@
     k('.js-status').classList.add('pil--' + ({ nieuw: 'nieuw', beantwoord: 'bevestigd', gearchiveerd: 'afgerond' }[a.status] || 'nieuw'));
     k('.js-bedrijf').textContent = `${a.bedrijf} · ${a.land}`;
     k('.js-dienst').textContent = a.dienst;
+    k('.js-taal').textContent = (a.taal || 'en').toUpperCase();
     k('.js-budget').textContent = a.budget;
     k('.js-beschrijving').textContent = a.beschrijving;
     k('.js-mail').textContent = '✉ ' + a.email;
@@ -69,8 +70,14 @@
     k('.js-meta').textContent = `#${a.id} · ontvangen ${ontvangen.format(new Date(a.aangemaakt))}`;
 
     const voornaam = a.naam.split(' ')[0];
-    const onderwerp = `Your project request at Weblity (#${a.id})`;
-    const tekst = `Hi ${voornaam},\n\nThank you for your project request for ${a.dienst}.\n\n\n\nKind regards,\nWeblity`;
+    // Een antwoord in de taal waarin de klant het formulier invulde.
+    const taal = ['nl', 'fr'].includes(a.taal) ? a.taal : 'en';
+    const onderwerp = { en: `Your project request at Weblity (#${a.id})`, nl: `Je projectaanvraag bij Weblity (#${a.id})`, fr: `Votre demande de projet chez Weblity (#${a.id})` }[taal];
+    const tekst = {
+      en: `Hi ${voornaam},\n\nThank you for your project request for ${a.dienst}.\n\n\n\nKind regards,\nWeblity`,
+      nl: `Dag ${voornaam},\n\nBedankt voor je projectaanvraag voor ${a.dienst}.\n\n\n\nMet vriendelijke groeten,\nWeblity`,
+      fr: `Bonjour ${voornaam},\n\nMerci pour votre demande de projet concernant ${a.dienst}.\n\n\n\nCordialement,\nWeblity`,
+    }[taal];
     k('.js-antwoord').href = `mailto:${a.email}?subject=${encodeURIComponent(onderwerp)}&body=${encodeURIComponent(tekst)}`;
 
     const toon = (s, aan) => { k(s).hidden = !aan; };

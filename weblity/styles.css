@@ -537,3 +537,15 @@ a.kaart:hover { transform: translateY(-6px); border-color: rgba(232, 180, 90, .4
   [data-reveal] { opacity: 1; transform: none; filter: none; }
   .korrel { display: none; }
 }
+
+/* ---------- Taalkiezer (EN · NL · FR) ---------- */
+.menu .taal { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--lijn); border-radius: 999px; }
+.menu .taal a:not(.knop) { padding: 4px 9px; border-radius: 999px; font: 600 12px/1 var(--sans); letter-spacing: .06em; color: var(--zacht); transform: none; opacity: 1; transition: color .2s, background .2s; }
+.menu .taal a:not(.knop)::after { display: none; }
+.menu .taal a:not(.knop):hover { color: var(--inkt); }
+.menu .taal a[aria-current="true"] { background: var(--vlak-2); color: var(--inkt); }
+@media (max-width: 860px) {
+  .menu .taal { margin-top: 26px; padding: 4px; opacity: 0; transition: opacity .5s .25s; }
+  .menu-open .menu .taal { opacity: 1; }
+  .menu .taal a:not(.knop) { padding: 10px 16px; font-size: 14px; }
+}

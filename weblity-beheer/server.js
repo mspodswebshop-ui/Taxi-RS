@@ -140,7 +140,32 @@ async function maakTabellen() {
       beschrijving  TEXT NOT NULL,
       status        TEXT NOT NULL DEFAULT 'nieuw'
     )`);
+  // De taal van de bezoeker (en, nl of fr), zodat je in dezelfde taal antwoordt.
+  await db.query("ALTER TABLE boekingen ADD COLUMN IF NOT EXISTS taal TEXT NOT NULL DEFAULT 'en'");
+  await db.query("ALTER TABLE aanvragen ADD COLUMN IF NOT EXISTS taal TEXT NOT NULL DEFAULT 'en'");
 }
+
+// ---------- Meldingen voor bezoekers, in hun eigen taal ----------
+const TALEN = ['en', 'nl', 'fr'];
+const taalVan = b => (TALEN.includes(b?.taal) ? b.taal : 'en');
+const MELDINGEN = {
+  teVeelBoek: { en: 'Too many requests. Please try again later or book via WhatsApp.', nl: 'Te veel aanvragen. Probeer het later opnieuw of boek via WhatsApp.', fr: 'Trop de demandes. Réessayez plus tard ou réservez via WhatsApp.' },
+  teVeel: { en: 'Too many requests from your connection. Please try again later.', nl: 'Te veel aanvragen vanaf je verbinding. Probeer het later opnieuw.', fr: 'Trop de demandes depuis votre connexion. Réessayez plus tard.' },
+  onderwerp: { en: 'Please choose what the call is about.', nl: 'Kies waarover het gesprek gaat.', fr: 'Choisissez le sujet de l’appel.' },
+  uurWeg: { en: 'That time can no longer be booked. Please choose another time.', nl: 'Dat uur kan niet meer geboekt worden. Kies een ander uur.', fr: 'Ce créneau n’est plus disponible. Choisissez une autre heure.' },
+  naam: { en: 'Please enter your name.', nl: 'Vul je naam in.', fr: 'Veuillez indiquer votre nom.' },
+  telefoon: { en: 'Please enter a valid phone number.', nl: 'Vul een geldig telefoonnummer in.', fr: 'Veuillez indiquer un numéro de téléphone valide.' },
+  emailRaar: { en: 'That email address does not look right.', nl: 'Dat e-mailadres lijkt niet te kloppen.', fr: 'Cette adresse e-mail ne semble pas correcte.' },
+  netGeboekt: { en: 'Someone just booked that time. Please choose another time.', nl: 'Iemand heeft dat uur net geboekt. Kies een ander uur.', fr: 'Quelqu’un vient de réserver ce créneau. Choisissez une autre heure.' },
+  email: { en: 'Please enter a valid email address.', nl: 'Vul een geldig e-mailadres in.', fr: 'Veuillez indiquer une adresse e-mail valide.' },
+  bedrijf: { en: 'Please enter your company name.', nl: 'Vul de naam van je bedrijf in.', fr: 'Veuillez indiquer le nom de votre entreprise.' },
+  land: { en: 'Please enter your country.', nl: 'Vul je land in.', fr: 'Veuillez indiquer votre pays.' },
+  dienst: { en: 'Please choose a service.', nl: 'Kies een dienst.', fr: 'Veuillez choisir un service.' },
+  budget: { en: 'Please choose a budget range.', nl: 'Kies een budget.', fr: 'Veuillez choisir une fourchette de budget.' },
+  beschrijving: { en: 'Please describe your project in at least 20 characters.', nl: 'Beschrijf je project in minstens 20 tekens.', fr: 'Veuillez décrire votre projet en au moins 20 caractères.' },
+  ongeldig: { en: 'Invalid request.', nl: 'Ongeldige aanvraag.', fr: 'Demande invalide.' },
+  fout: { en: 'Something went wrong on our side. Please try again.', nl: 'Er ging bij ons iets mis. Probeer het opnieuw.', fr: 'Un problème est survenu de notre côté. Veuillez réessayer.' },
+};
 
 // ---------- Datum en tijd (altijd Belgische tijd) ----------
 const klok = new Intl.DateTimeFormat('sv-SE', {
@@ -379,29 +404,29 @@ app.post('/api/boekingen', async (req, res) => {
   const b = req.body || {};
   // Onzichtbaar veld: mensen laten het leeg, spamrobots vullen het in.
   if (tekst(b.website, 200)) return res.json({ ok: true });
-  // De website is Engelstalig, dus de meldingen voor bezoekers ook.
-  if (!boekRem(req.ip)) return res.status(429).json({ fout: 'Too many requests. Please try again later or book via WhatsApp.' });
+  const taal = taalVan(b), m = sleutel => ({ fout: MELDINGEN[sleutel][taal] });
+  if (!boekRem(req.ip)) return res.status(429).json(m('teVeelBoek'));
 
   const dienst = tekst(b.dienst, 40), datum = tekst(b.datum, 10), tijd = tekst(b.tijd, 5);
   const naam = tekst(b.naam, 80), telefoon = tekst(b.telefoon, 30), email = tekst(b.email, 120), bericht = tekst(b.bericht, 1500);
 
-  if (!DIENSTEN.includes(dienst)) return res.status(400).json({ fout: 'Please choose what the call is about.' });
+  if (!DIENSTEN.includes(dienst)) return res.status(400).json(m('onderwerp'));
   const dag = openDagen().find(d => d.datum === datum);
-  if (!dag || !dag.uren.includes(tijd)) return res.status(400).json({ fout: 'That time can no longer be booked. Please choose another time.' });
-  if (naam.length < 2) return res.status(400).json({ fout: 'Please enter your name.' });
-  if ((telefoon.match(/\d/g) || []).length < 8 || !/^[+\d][\d\s./()-]+$/.test(telefoon)) return res.status(400).json({ fout: 'Please enter a valid phone number.' });
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ fout: 'That email address does not look right.' });
+  if (!dag || !dag.uren.includes(tijd)) return res.status(400).json(m('uurWeg'));
+  if (naam.length < 2) return res.status(400).json(m('naam'));
+  if ((telefoon.match(/\d/g) || []).length < 8 || !/^[+\d][\d\s./()-]+$/.test(telefoon)) return res.status(400).json(m('telefoon'));
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json(m('emailRaar'));
 
   try {
     const { rows } = await db.query(
-      `INSERT INTO boekingen (dienst, datum, tijd, naam, telefoon, email, bericht)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-      [dienst, datum, tijd, naam, telefoon, email, bericht]);
+      `INSERT INTO boekingen (dienst, datum, tijd, naam, telefoon, email, bericht, taal)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [dienst, datum, tijd, naam, telefoon, email, bericht, taal]);
     // De melding bevat bewust geen telefoonnummer of e-mailadres.
-    stuurMelding('Nieuwe boeking', `${naam} · ${dienst}\n${datumTekst(datum)} om ${tijd}`).catch(err => console.error('Melding mislukt:', err.message));
+    stuurMelding('Nieuwe boeking', `${naam} · ${dienst} · ${taal.toUpperCase()}\n${datumTekst(datum)} om ${tijd}`).catch(err => console.error('Melding mislukt:', err.message));
     res.status(201).json({ ok: true, id: rows[0].id, datum, tijd });
   } catch (err) {
-    if (err.code === '23505') return res.status(409).json({ fout: 'Someone just booked that time. Please choose another time.' });
+    if (err.code === '23505') return res.status(409).json(m('netGeboekt'));
     throw err;
   }
 });
@@ -412,25 +437,26 @@ app.post('/api/aanvragen', async (req, res) => {
   const b = req.body || {};
   // Onzichtbaar veld: mensen laten het leeg, spamrobots vullen het in.
   if (tekst(b.website, 200)) return res.json({ ok: true });
-  if (!aanvraagRem(req.ip)) return res.status(429).json({ fout: 'Too many requests from your connection. Please try again later.' });
+  const taal = taalVan(b), m = sleutel => ({ fout: MELDINGEN[sleutel][taal] });
+  if (!aanvraagRem(req.ip)) return res.status(429).json(m('teVeel'));
 
   const naam = tekst(b.naam, 80), email = tekst(b.email, 120), bedrijf = tekst(b.bedrijf, 120), land = tekst(b.land, 60);
   const dienst = tekst(b.dienst, 40), budget = tekst(b.budget, 40), beschrijving = tekst(b.beschrijving, 4000);
 
-  if (naam.length < 2) return res.status(400).json({ fout: 'Please enter your name.' });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ fout: 'Please enter a valid email address.' });
-  if (bedrijf.length < 1) return res.status(400).json({ fout: 'Please enter your company name.' });
-  if (land.length < 2) return res.status(400).json({ fout: 'Please enter your country.' });
-  if (!AANVRAAG_DIENSTEN.includes(dienst)) return res.status(400).json({ fout: 'Please choose a service.' });
-  if (!BUDGETTEN.includes(budget)) return res.status(400).json({ fout: 'Please choose a budget range.' });
-  if (beschrijving.length < 20) return res.status(400).json({ fout: 'Please describe your project in at least 20 characters.' });
+  if (naam.length < 2) return res.status(400).json(m('naam'));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json(m('email'));
+  if (bedrijf.length < 1) return res.status(400).json(m('bedrijf'));
+  if (land.length < 2) return res.status(400).json(m('land'));
+  if (!AANVRAAG_DIENSTEN.includes(dienst)) return res.status(400).json(m('dienst'));
+  if (!BUDGETTEN.includes(budget)) return res.status(400).json(m('budget'));
+  if (beschrijving.length < 20) return res.status(400).json(m('beschrijving'));
 
   const { rows } = await db.query(
-    `INSERT INTO aanvragen (naam, email, bedrijf, land, dienst, budget, beschrijving)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-    [naam, email, bedrijf, land, dienst, budget, beschrijving]);
+    `INSERT INTO aanvragen (naam, email, bedrijf, land, dienst, budget, beschrijving, taal)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+    [naam, email, bedrijf, land, dienst, budget, beschrijving, taal]);
   // De melding bevat bewust geen e-mailadres.
-  stuurMelding('Nieuwe projectaanvraag', `${naam} · ${bedrijf} (${land})\n${dienst} · ${budget}`).catch(err => console.error('Melding mislukt:', err.message));
+  stuurMelding('Nieuwe projectaanvraag', `${naam} · ${bedrijf} (${land}) · ${taal.toUpperCase()}\n${dienst} · ${budget}`).catch(err => console.error('Melding mislukt:', err.message));
   res.status(201).json({ ok: true, id: rows[0].id });
 });
 
@@ -450,7 +476,7 @@ app.use('/api/beheer', alleenBeheerder);
 
 app.get('/api/beheer/boekingen', async (req, res) => {
   const { rows } = await db.query(
-    `SELECT b.id, b.aangemaakt, b.dienst, b.datum, b.tijd, b.naam, b.telefoon, b.email, b.bericht, b.status,
+    `SELECT b.id, b.aangemaakt, b.dienst, b.datum, b.tijd, b.naam, b.telefoon, b.email, b.bericht, b.status, b.taal,
             COALESCE((SELECT sum(i.bedrag_cent) FROM inkomsten i WHERE i.boeking_id = b.id), 0)::int AS ontvangen_cent
        FROM boekingen b ORDER BY b.datum, b.tijd LIMIT 1000`);
   res.set('Cache-Control', 'no-store').json({ vandaag: nu().datum, boekingen: rows });
@@ -478,7 +504,7 @@ app.delete('/api/beheer/boekingen/:id', async (req, res) => {
 // ---------- Projectaanvragen ----------
 app.get('/api/beheer/aanvragen', async (req, res) => {
   const { rows } = await db.query(
-    `SELECT id, aangemaakt, naam, email, bedrijf, land, dienst, budget, beschrijving, status
+    `SELECT id, aangemaakt, naam, email, bedrijf, land, dienst, budget, beschrijving, status, taal
        FROM aanvragen ORDER BY aangemaakt DESC LIMIT 1000`);
   res.set('Cache-Control', 'no-store').json({ aanvragen: rows });
 });
@@ -594,11 +620,12 @@ app.use('/api', (req, res) => res.status(404).json({ fout: 'Niet gevonden.' }));
 
 // Vangt alles op wat hierboven misgaat, zodat de bezoeker een nette melding krijgt.
 app.use((err, req, res, next) => {
-  // Bezoekers van de (Engelstalige) website krijgen een Engelse melding, het beheerscherm een Nederlandse.
+  // Het beheerscherm krijgt een Nederlandse melding, bezoekers een melding in hun eigen taal.
   const beheer = req.path.startsWith('/api/beheer') || req.path === '/api/login';
-  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') return res.status(400).json({ fout: beheer ? 'Ongeldige aanvraag.' : 'Invalid request.' });
+  const taal = beheer ? 'nl' : taalVan(req.body);
+  if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') return res.status(400).json({ fout: MELDINGEN.ongeldig[taal] });
   console.error(err);
-  res.status(500).json({ fout: beheer ? 'Er ging iets mis. Probeer het opnieuw.' : 'Something went wrong on our side. Please try again.' });
+  res.status(500).json({ fout: beheer ? 'Er ging iets mis. Probeer het opnieuw.' : MELDINGEN.fout[taal] });
 });
 
 await maakTabellen();

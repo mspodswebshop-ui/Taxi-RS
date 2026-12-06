@@ -93,7 +93,6 @@
   // ---------- Tekenen ----------
   const dagFmt = new Intl.DateTimeFormat('nl-BE', { weekday: 'short', timeZone: 'UTC' });
   const datumFmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const langFmt = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const ontvangenFmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const alsDatum = d => new Date(d + 'T12:00:00Z');
 
@@ -148,7 +147,7 @@
     k('.js-datum').textContent = datumFmt.format(alsDatum(b.datum));
     k('.js-uur').textContent = b.tijd;
     k('.js-naam').textContent = b.naam;
-    k('.js-dienst').textContent = b.dienst;
+    k('.js-dienst').textContent = b.dienst + ' · ' + (b.taal || 'en').toUpperCase();
     k('.js-status').textContent = b.status;
     k('.js-status').classList.add('pil--' + b.status);
     k('.js-bericht').textContent = b.bericht;
@@ -163,7 +162,14 @@
     k('.js-betaling').onclick = () => dispatchEvent(new CustomEvent('weblity:betaling', { detail: b }));
 
     const voornaam = b.naam.split(' ')[0];
-    const bericht = `Dag ${voornaam}, hier Weblity. Je gesprek over "${b.dienst}" op ${langFmt.format(alsDatum(b.datum))} om ${b.tijd} is bevestigd. Tot dan!`;
+    // Bevestiging in de taal waarin de klant boekte.
+    const taal = ['nl', 'fr'].includes(b.taal) ? b.taal : 'en';
+    const dag = new Intl.DateTimeFormat({ en: 'en-GB', nl: 'nl-BE', fr: 'fr-BE' }[taal], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(alsDatum(b.datum));
+    const bericht = {
+      nl: `Dag ${voornaam}, hier Weblity. Je gesprek over "${b.dienst}" op ${dag} om ${b.tijd} is bevestigd. Tot dan!`,
+      en: `Hi ${voornaam}, this is Weblity. Your call about "${b.dienst}" on ${dag} at ${b.tijd} (Belgian time) is confirmed. Talk soon!`,
+      fr: `Bonjour ${voornaam}, ici Weblity. Votre appel au sujet de « ${b.dienst} » le ${dag} à ${b.tijd} (heure belge) est confirmé. À bientôt !`,
+    }[taal];
     k('.js-whatsapp').href = `https://wa.me/${waNummer(b.telefoon)}?text=${encodeURIComponent(bericht)}`;
 
     const toon = (s, aan) => { k(s).hidden = !aan; };

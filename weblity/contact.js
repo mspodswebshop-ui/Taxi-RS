@@ -11,6 +11,10 @@
   const WHATSAPP = '32469226035';
 
   const $ = id => document.getElementById(id);
+  // Teksten in de taal van de pagina (gebouwd door weblity-bouw/bouw.mjs).
+  const I = JSON.parse(document.getElementById('i18n').textContent);
+  const T = I.t, TAAL = I.taal;
+  const DP = TAAL === 'fr' ? ' : ' : ': '; // in het Frans staat er een spatie voor de dubbele punt
   const form = $('aanvraag'), verstuur = $('verstuur'), status = $('status'), fout = $('fout');
   const VELDEN = ['naam', 'email', 'bedrijf', 'land', 'dienst', 'budget', 'beschrijving'];
 
@@ -28,15 +32,7 @@
   $('beschrijving').addEventListener('input', tel);
 
   // ---------- Controle per veld ----------
-  const MELDING = {
-    naam: 'Please enter your name.',
-    email: 'Please enter a valid email address.',
-    bedrijf: 'Please enter your company name.',
-    land: 'Please enter your country.',
-    dienst: 'Please choose a service.',
-    budget: 'Please choose a budget range.',
-    beschrijving: 'Please describe your project in at least 20 characters.',
-  };
+  const MELDING = T.fouten;
   function controleer(id) {
     const el = $(id);
     const ok = el.checkValidity();
@@ -65,14 +61,15 @@
   function gegevens() {
     const d = Object.fromEntries(VELDEN.map(id => [id, $(id).value.trim()]));
     d.website = $('website').value; // onzichtbaar veld tegen spamrobots
+    d.taal = TAAL;
     return d;
   }
 
   function whatsappLink(d) {
     const tekst = [
-      'Hi Weblity, I tried to send a project request through your website:',
-      `Name: ${d.naam}`, `Company: ${d.bedrijf} (${d.land})`, `Email: ${d.email}`,
-      `Service: ${d.dienst}`, `Budget: ${d.budget}`, '', d.beschrijving,
+      T.waAanvraag,
+      `${T.waNaam}${DP}${d.naam}`, `${T.waBedrijf}${DP}${d.bedrijf} (${d.land})`, `${T.waMail}${DP}${d.email}`,
+      `${T.waDienst}${DP}${I.diensten[d.dienst] || d.dienst}`, `${T.waBudget}${DP}${$('budget').selectedOptions[0]?.text || d.budget}`, '', d.beschrijving,
     ].join('\n');
     return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(tekst.slice(0, 1800))}`;
   }
@@ -83,7 +80,7 @@
     a.href = whatsappLink(d);
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = 'Send it via WhatsApp instead';
+    a.textContent = T.viaWa;
     fout.append(a, '.');
   }
 
@@ -97,9 +94,9 @@
     const d = gegevens();
     const knopTekst = verstuur.innerHTML;
     verstuur.disabled = true;
-    verstuur.textContent = 'Sending…';
+    verstuur.textContent = T.versturen;
     status.textContent = '';
-    const traag = setTimeout(() => { status.textContent = 'Connecting to our server, this can take up to a minute…'; }, 5000);
+    const traag = setTimeout(() => { status.textContent = T.traag; }, 5000);
 
     try {
       const r = await fetch(API + '/api/aanvragen', {
@@ -110,19 +107,19 @@
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || !data.ok) {
-        toonFout(data.fout || 'Your request could not be sent. Please try again in a moment.', d);
+        toonFout(data.fout || T.nietVerstuurd, d);
         return;
       }
       $('geluktNaam').textContent = d.naam.split(' ')[0];
       $('geluktMail').textContent = d.email;
-      $('geluktRef').textContent = data.id ? `(reference #${data.id})` : '';
+      $('geluktRef').textContent = data.id ? `(${T.referentie} #${data.id})` : '';
       form.hidden = true;
       document.querySelector('.contact__zij').hidden = true;
       $('gelukt').hidden = false;
       $('gelukt').scrollIntoView({ block: 'center' });
       $('gelukt').focus({ preventScroll: true });
     } catch {
-      toonFout('Your request could not be sent: our server did not respond. Check your connection and try again.', d);
+      toonFout(T.geenServer, d);
     } finally {
       clearTimeout(traag);
       status.textContent = '';

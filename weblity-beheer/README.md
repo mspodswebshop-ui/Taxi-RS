@@ -1,7 +1,7 @@
 # Weblity — boekingen
 
-De website van Weblity staat in de map `weblity/` (gewone HTML-pagina's, in het
-Engels, gebouwd met `node weblity-bouw/bouw.mjs`).
+De website van Weblity staat in de map `weblity/` (gewone HTML-pagina's in het
+Engels, Nederlands en Frans, gebouwd met `node weblity-bouw/bouw.mjs`).
 Deze map is het stuk erachter:
 
 - de **boekingsserver**: de website vraagt hier de vrije uren op en stuurt
@@ -22,7 +22,9 @@ Het beheerscherm heeft vier tabbladen:
   meteen antwoorden per mail, en een aanvraag op beantwoord of gearchiveerd
   zetten. Bij elke nieuwe aanvraag gaat er ook een pushmelding uit (zonder
   e-mailadres). De bezoeker krijgt alleen een bevestiging als de aanvraag echt
-  in de database staat.
+  in de database staat. Elke aanvraag toont de taal van de klant (EN, NL of FR);
+  "Antwoorden per mail" opent een mail in die taal. Ook de WhatsApp-bevestiging
+  van een boeking volgt de taal waarin de klant boekte.
 - **Bezoekers**: hoeveel mensen de website bekeken, per dag, met bron (Instagram,
   Google ...), meest bekeken pagina's en toestel. Er worden geen cookies gebruikt
   en geen IP-adressen bewaard; elke bezoeker telt één keer per dag. Zet `?ref=instagram`
