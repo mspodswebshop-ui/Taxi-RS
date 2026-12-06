@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Weblity flyer (bron)</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Flyer A5 (148 x 210 mm) met 3 mm afloop rondom: 154 x 216 mm.
+   Twee pagina's: voorkant en achterkant. maak.js maakt er een PDF en PNG's van.
+   Alles wat belangrijk is, blijft minstens 10 mm van de snijrand. */
+@page { size: 154mm 216mm; margin: 0; }
+:root { --bg: #08080b; --vlak: #121216; --inkt: #f2ede4; --zacht: #b9b2a6; --dof: #8a8379; --goud: #e8b45a; --lijn: rgba(242, 237, 228, .14);
+  --serif: "Instrument Serif", Georgia, serif; --sans: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #444; }
+body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.blad { position: relative; width: 154mm; height: 216mm; overflow: hidden; background: var(--bg); color: var(--inkt); font-family: var(--sans); page-break-after: always; margin: 0 auto 10mm; }
+@media print { html, body { background: none; } .blad { margin: 0; } }
+.in { position: absolute; inset: 13mm; display: flex; flex-direction: column; }
+em { font-style: italic; color: var(--goud); }
+.gloed { position: absolute; border-radius: 50%; filter: blur(30mm); pointer-events: none; }
+.korrel { position: absolute; inset: 0; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.logo { font: 400 11mm/1 var(--serif); letter-spacing: -.02em; }
+.kicker { font: 600 2.5mm/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--goud); }
+.streep { width: 18mm; height: .5mm; background: var(--goud); }
+
+/* ---------- Voorkant ---------- */
+.voor .gloed--1 { width: 120mm; height: 120mm; right: -50mm; top: -40mm; background: rgba(232, 180, 90, .22); }
+.voor .gloed--2 { width: 90mm; height: 90mm; left: -45mm; bottom: -30mm; background: rgba(232, 180, 90, .08); }
+.voor .kop { margin-bottom: 8mm; display: flex; justify-content: space-between; align-items: center; }
+.voor .kop span { font-size: 2.6mm; color: var(--dof); letter-spacing: .04em; }
+.voor .midden { margin-top: auto; }
+.voor h1 { font: 400 24mm/.92 var(--serif); letter-spacing: -.035em; margin-top: 6mm; }
+.voor .intro { font-size: 3.8mm; line-height: 1.5; color: var(--zacht); margin-top: 7mm; max-width: 105mm; }
+.voor .lijst { margin-top: 8mm; border-top: 1px solid var(--lijn); }
+.voor .lijst div { display: flex; align-items: baseline; gap: 5mm; padding: 2.2mm 0; border-bottom: 1px solid var(--lijn); font: italic 400 6.4mm/1.1 var(--serif); }
+.voor .lijst b { font: 500 2.6mm/1 var(--sans); color: var(--goud); letter-spacing: .1em; min-width: 6mm; }
+.voor .voet { margin-top: 8mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 3.3mm; }
+.voor .voet strong { display: block; font-size: 4mm; font-weight: 600; margin-top: 1.2mm; }
+.voor .voet small { display: block; color: var(--dof); font-size: 2.6mm; letter-spacing: .04em; }
+
+/* ---------- Achterkant ---------- */
+.achter .gloed--1 { width: 110mm; height: 110mm; left: -50mm; top: -50mm; background: rgba(232, 180, 90, .12); }
+.achter h2 { font: 400 13mm/1 var(--serif); letter-spacing: -.02em; margin-top: 4mm; }
+.diensten { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-top: 7mm; }
+.dienst { background: var(--vlak); border: 1px solid var(--lijn); border-radius: 4mm; padding: 4.5mm; }
+.dienst .ico { width: 9mm; height: 9mm; border-radius: 2.5mm; background: rgba(232, 180, 90, .12); color: var(--goud); display: grid; place-items: center; }
+.dienst .ico svg { width: 5mm; height: 5mm; }
+.dienst h3 { font: 400 5.6mm/1.05 var(--serif); margin-top: 3.5mm; }
+.dienst p { font-size: 2.9mm; line-height: 1.45; color: var(--zacht); margin-top: 1.8mm; }
+.boek { margin-top: auto; display: flex; gap: 6mm; align-items: center; border: 1px solid rgba(232, 180, 90, .4); border-radius: 5mm; padding: 5.5mm; background: linear-gradient(135deg, rgba(232, 180, 90, .10), rgba(232, 180, 90, .02)); }
+.boek h3 { font: 400 8.5mm/1 var(--serif); margin-top: 2.5mm; }
+.boek p { font-size: 3.1mm; line-height: 1.45; color: var(--zacht); margin-top: 2.2mm; }
+.qrvak { flex: none; background: #f2ede4; border-radius: 3mm; padding: 2.6mm; text-align: center; }
+.qr { display: block; width: 27mm; height: 27mm; }
+.qrvak span { display: block; font-size: 2.2mm; font-weight: 600; color: #08080b; margin-top: 1.6mm; letter-spacing: .02em; }
+.contact { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4mm; margin-top: 6mm; padding-top: 4.5mm; border-top: 1px solid var(--lijn); }
+.contact small { display: block; font-size: 2.3mm; letter-spacing: .16em; text-transform: uppercase; color: var(--dof); }
+.contact strong { display: block; font-size: 3.4mm; font-weight: 600; margin-top: 1.3mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= VOORKANT ================= -->
+<section class="blad voor">
+  <div class="gloed gloed--1"></div><div class="gloed gloed--2"></div><div class="korrel"></div>
+  <div class="in">
+    <div class="kop"><div class="logo">Web<em>lity</em></div><span>weblity.onrender.com</span></div>
+    <div class="midden">
+      <div class="kicker">Internationaal digitaal bureau</div>
+      <h1>Build.<br><em>Automate.</em><br>Analyze.</h1>
+      <p class="intro">Wij helpen bedrijven groeien met moderne webontwikkeling, artificiële intelligentie, data-analyse en slimme bedrijfsautomatisering.</p>
+      <div class="lijst">
+        <div><b>01</b>Webontwikkeling</div>
+        <div><b>02</b>AI-oplossingen</div>
+        <div><b>03</b>Data-analyse</div>
+        <div><b>04</b>Bedrijfsautomatisering</div>
+      </div>
+    </div>
+    <div class="voet">
+      <div><small>Bel of WhatsApp</small><strong>+32 469 22 60 35</strong></div>
+      <div style="text-align:right"><small>Gevestigd in België</small><strong>Actief wereldwijd</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACHTERKANT ================= -->
+<section class="blad achter">
+  <div class="gloed gloed--1"></div><div class="korrel"></div>
+  <div class="in">
+    <div class="kicker">Diensten</div>
+    <h2>Wat we <em>bouwen.</em></h2>
+    <div class="diensten">
+      <div class="dienst">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 13l-2 2 2 2M16 13l2 2-2 2M13 12l-2 6"/></svg></div>
+        <h3>Webontwikkeling</h3>
+        <p>Bedrijfswebsites, webshops en webapplicaties op maat die snel laden en op elk scherm werken.</p>
+      </div>
+      <div class="dienst">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div>
+        <h3>AI-oplossingen</h3>
+        <p>AI-chatbots, assistenten en koppelingen die je klanten en je team dag en nacht verder helpen.</p>
+      </div>
+      <div class="dienst">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3M20 16V6"/></svg></div>
+        <h3>Data-analyse</h3>
+        <p>Excel- en CSV-analyse, interactieve dashboards en automatische rapporten die van je data beslissingen maken.</p>
+      </div>
+      <div class="dienst">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M6.5 10v3a2 2 0 0 0 2 2H14M17.5 14v-3a2 2 0 0 0-2-2H10"/><path d="M12 13l2 2-2 2"/></svg></div>
+        <h3>Bedrijfsautomatisering</h3>
+        <p>Workflowautomatisering, gegevensverwerking en API-koppelingen die handmatig, repetitief werk wegnemen.</p>
+      </div>
+    </div>
+
+    <div class="boek">
+      <div>
+        <div class="kicker">Gratis kennismaking</div>
+        <h3>Boek je <em>gesprek.</em></h3>
+        <p>Kies zelf je dag en uur op onze site, voor een gratis video- of telefoongesprek. Liever meteen iemand spreken? Stuur ons een bericht via WhatsApp.</p>
+      </div>
+      <div class="qrvak"><svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path stroke="#08080b" d="M0 0.5h7m1 0h1m2 0h1m1 0h2m2 0h2m2 0h1m4 0h7M0 1.5h1m5 0h1m1 0h1m1 0h5m1 0h1m1 0h5m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h5m5 0h3m1 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m7 0h3m1 0h7m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m4 0h1m1 0h3m3 0h2m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h9m1 0h1m3 0h1m2 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M11 7.5h6m1 0h1M0 8.5h1m2 0h6m1 0h1m1 0h1m1 0h1m1 0h2m6 0h2m2 0h1m1 0h3M1 9.5h1m3 0h1m1 0h3m1 0h1m1 0h7m1 0h1m1 0h1m4 0h3M0 10.5h3m1 0h1m1 0h2m1 0h2m2 0h1m1 0h2m4 0h6m1 0h5M8 11.5h2m2 0h2m4 0h1m1 0h1m2 0h1m3 0h1m2 0h1m1 0h1M0 12.5h1m5 0h2m1 0h1m2 0h2m3 0h1m1 0h2m3 0h1m1 0h1m4 0h2M0 13.5h3m7 0h1m2 0h2m3 0h4m1 0h1m1 0h1m1 0h1m1 0h1M1 14.5h1m3 0h2m1 0h3m2 0h3m3 0h1m1 0h2m1 0h1m1 0h4M5 15.5h1m2 0h4m1 0h1m2 0h1m2 0h2m2 0h3m3 0h2m1 0h1M0 16.5h2m2 0h1m1 0h1m1 0h1m2 0h1m2 0h2m4 0h1m2 0h7M3 17.5h3m2 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1M3 18.5h1m1 0h2m2 0h3m1 0h1m1 0h1m1 0h4m2 0h2m2 0h1m1 0h2m1 0h1M2 19.5h2m4 0h1m3 0h2m1 0h2m3 0h1m2 0h2m1 0h1m1 0h3M0 20.5h2m2 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h3m6 0h1m1 0h1m2 0h1M0 21.5h1m1 0h2m3 0h1m1 0h1m1 0h1m1 0h2m4 0h1m1 0h3m3 0h3M0 22.5h1m1 0h1m2 0h2m4 0h2m1 0h1m3 0h1m3 0h2m1 0h4m2 0h2M0 23.5h1m2 0h3m1 0h3m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h3m2 0h3M0 24.5h2m1 0h5m3 0h1m4 0h1m1 0h2m4 0h6m1 0h2M8 25.5h2m1 0h1m1 0h1m1 0h4m2 0h1m2 0h1m3 0h1m1 0h2M0 26.5h7m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h6m1 0h5m2 0h3m3 0h3m1 0h1M0 28.5h1m1 0h3m1 0h1m1 0h2m4 0h4m1 0h2m1 0h7m2 0h1M0 29.5h1m1 0h3m1 0h1m1 0h1m5 0h1m1 0h1m1 0h4m2 0h2m1 0h1m1 0h1m1 0h2M0 30.5h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m3 0h1m4 0h2m1 0h2m2 0h2M0 31.5h1m5 0h1m3 0h3m5 0h3m1 0h2m3 0h2m1 0h3M0 32.5h7m1 0h2m1 0h3m1 0h3m6 0h2m1 0h2"/></svg><span>Scan om te boeken</span></div>
+    </div>
+
+    <div class="contact">
+      <div><small>Website</small><strong>weblity.onrender.com</strong></div>
+      <div><small>Bel of WhatsApp</small><strong>+32 469 22 60 35</strong></div>
+      <div><small>Talen</small><strong>NL · EN · FR</strong></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
