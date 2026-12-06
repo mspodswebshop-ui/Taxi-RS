@@ -13,7 +13,6 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
 import * as webpush from 'web-push';
-import { koppelAssistent } from './assistent.js';
 
 const {
   DATABASE_URL,
@@ -303,7 +302,7 @@ const datumTekst = datum => new Intl.DateTimeFormat('nl-BE', {
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(express.json({ limit: '64kb' }));
+app.use(express.json({ limit: '20kb' }));
 
 app.use((req, res, next) => {
   res.set({
@@ -460,9 +459,6 @@ app.post('/api/aanvragen', async (req, res) => {
   stuurMelding('Nieuwe projectaanvraag', `${naam} · ${bedrijf} (${land}) · ${taal.toUpperCase()}\n${dienst} · ${budget}`).catch(err => console.error('Melding mislukt:', err.message));
   res.status(201).json({ ok: true, id: rows[0].id });
 });
-
-// De AI-assistent op de website (zie assistent.js).
-koppelAssistent(app, { openbaar, rem, taalVan, tekst });
 
 // ---------- Beheer ----------
 app.get('/api/sessie', (req, res) => res.json({ ingelogd: sessieGeldig(req) }));

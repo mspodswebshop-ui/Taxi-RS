@@ -611,3 +611,9 @@ a.kaart:hover { transform: translateY(-6px); border-color: rgba(232, 180, 90, .4
   .ai-invoer textarea { font-size: 16px; } /* voorkomt inzoomen op iPhone */
 }
 @media (prefers-reduced-motion: reduce) { .ai-knop, .ai-paneel { animation: none; } }
+.ai-knoppen { display: flex; flex-wrap: wrap; gap: 8px; margin: -2px 0 2px; }
+.ai-knoppen a { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; background: var(--goud); color: #16130d; font: 600 13px/1.2 var(--sans); text-decoration: none; transition: transform .2s; }
+.ai-knoppen a:hover { transform: translateY(-1px); }
+.ai-knoppen a + a { background: none; color: var(--goud-2); border: 1px solid rgba(232, 180, 90, .4); }
+.ai-voorbeelden--rij { flex-direction: row; flex-wrap: wrap; }
+.ai-voorbeelden--rij button { padding: 6px 12px; font-size: 13px; }

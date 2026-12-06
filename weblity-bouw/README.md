@@ -17,12 +17,20 @@ node weblity-bouw/bouw.mjs
 - **Opmaak**: `weblity/styles.css`. **Gedrag**: `weblity/main.js` (alle
   pagina's), `contact.js` (projectformulier), `boeken.js` (boekpagina),
   `projects.js` (filter op de projectenpagina), `assistent.js` (de
-  AI-assistent rechtsonder).
+  automatische assistent rechtsonder).
 - De gebouwde HTML staat mee in git. Render publiceert de map `weblity/` zonder
   buildstap, dus vergeet niet te bouwen vóór je commit.
 
-Het bouwen maakt ook `weblity-beheer/kennis.md`: de feiten waar de
-AI-assistent zich op baseert. Commit dat bestand mee.
+Het bouwen maakt ook `weblity/assistent-en.json`, `assistent-nl.json` en
+`assistent-fr.json`: de antwoorden van de assistent, gehaald uit dezelfde
+teksten als de site (diensten, veelgestelde vragen, werkwijze ...). Commit ze mee.
+
+De assistent werkt volledig in de browser van de bezoeker: geen API-sleutel,
+geen server, geen kosten. Hij herkent de vraag aan trefwoorden (in het Engels,
+Nederlands en Frans) en antwoordt in de taal van de vraag. Kent hij de vraag
+niet, dan verwijst hij naar het projectformulier of WhatsApp. Trefwoorden
+toevoegen doe je in `weblity/assistent.js` (lijst `ONDERWERPEN`); de antwoorden
+zelf pas je aan in `inhoud.mjs` (blok `ai`).
 
 Wat er gebouwd wordt: `index`, `services`, de vier dienstpagina's,
 `projects`, `process`, `contact`, `book`, `404`, plus `sitemap.xml` en

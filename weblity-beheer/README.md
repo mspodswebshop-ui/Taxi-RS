@@ -33,29 +33,20 @@ Het beheerscherm heeft vier tabbladen:
 - **Verdiend**: betalingen die je zelf invoert, los of gekoppeld aan een boeking,
   met totalen per maand en per jaar.
 
-## AI-assistent op de website
+## Assistent op de website
 
-Rechtsonder op elke pagina (boven de WhatsApp-knop) staat een AI-assistent: de
-motor van Mijn AI, ingezet als hulp voor bezoekers. Hij beantwoordt vragen over
-de diensten, de werkwijze en hoe je een project start, in het Engels,
-Nederlands of Frans, en verwijst door naar het projectformulier of de
-boekpagina.
+Rechtsonder op elke pagina (boven de WhatsApp-knop) staat een automatische
+assistent. Hij beantwoordt vragen over de diensten, prijzen, doorlooptijd, de
+werkwijze en hoe je een project start, in het Engels, Nederlands of Frans, en
+verwijst door naar het projectformulier of WhatsApp.
 
-- Hij weet alleen wat in `kennis.md` staat. Dat bestand maakt
-  `node weblity-bouw/bouw.mjs` uit de teksten van de website; pas dus de
-  website aan, niet `kennis.md`.
-- Hij verzint geen prijzen, klanten of resultaten en zegt eerlijk wanneer hij
-  iets niet weet.
-- Model: Claude Opus 5.5 op lage denkkracht (snel en zuinig). Weigert het model
-  een vraag, dan probeert de API het automatisch met een ander model.
-- Kosten in de hand: hoogstens 40 berichten per uur per bezoeker en
-  `ASSISTENT_DAGLIMIET` berichten per dag voor alle bezoekers samen
-  (standaard 300). De vaste instructies worden gecachet, zodat volgende vragen
-  goedkoper zijn.
-- Zonder `ANTHROPIC_API_KEY` staat de assistent uit en verdwijnt de knop
-  vanzelf van de website.
-- Gesprekken worden niet bewaard op de server; de browser onthoudt het gesprek
-  alleen zolang het tabblad openstaat.
+- Hij draait volledig in de browser van de bezoeker: **geen API-sleutel, geen
+  kosten, en deze server komt er niet aan te pas**.
+- Hij herkent vragen aan trefwoorden en antwoordt met teksten van de website
+  zelf (`weblity/assistent-*.json`, gemaakt door `node weblity-bouw/bouw.mjs`).
+  Hij verzint dus nooit iets; kent hij een vraag niet, dan verwijst hij door.
+- Gesprekken worden nergens bewaard; de browser onthoudt het gesprek alleen
+  zolang het tabblad openstaat.
 
 ## Instellingen (omgevingsvariabelen)
 
@@ -65,8 +56,6 @@ boekpagina.
 | `ADMIN_PASSWORD` | Het wachtwoord van het beheerscherm. Verplicht. |
 | `SESSION_SECRET` | Lange willekeurige tekst waarmee het inloggen beveiligd wordt. Verplicht. |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Sleutelpaar waarmee de server pushmeldingen mag versturen. Maak het één keer aan met `npx web-push generate-vapid-keys`. Leeg = geen meldingen. Verander je het, dan moet elk toestel de meldingen opnieuw aanzetten. |
-| `ANTHROPIC_API_KEY` | Sleutel voor de Claude API (console.anthropic.com > API keys). Nodig voor de AI-assistent; leeg = assistent uit. |
-| `ASSISTENT_DAGLIMIET` | Optioneel: hoeveel vragen de assistent per dag mag beantwoorden, alle bezoekers samen. Standaard 300. |
 | `PUBLIC_ORIGINS` | Adres(sen) van de website die mogen boeken, gescheiden door komma's. Standaard `https://weblity.onrender.com`. |
 
 Zet nooit een van deze waarden in de code of in git.
