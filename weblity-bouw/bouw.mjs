@@ -158,10 +158,9 @@ ${ld}
 <a class="wa-zweef" href="${WA}" target="_blank" rel="noopener" aria-label="${T.waAria}">${WA_SVG}</a>
 
 <div class="assistent" id="ai" data-taal="${TAAL}">
-  <button class="ai-knop" id="aiKnop" type="button" aria-expanded="false" aria-controls="aiPaneel" aria-label="${I.ai.open}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICOON.ai}</svg><span class="ai-knop__tip" aria-hidden="true">${I.ai.open}</span></button>
+  <button class="ai-knop" id="aiKnop" type="button" aria-expanded="false" aria-controls="aiPaneel" aria-label="${I.ai.open}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICOON.chat}</svg><span class="ai-knop__tip" aria-hidden="true">${I.ai.open}</span></button>
   <section class="ai-paneel" id="aiPaneel" role="dialog" aria-modal="false" aria-labelledby="aiTitel" hidden>
     <header class="ai-paneel__kop">
-      <span class="ai-paneel__icoon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICOON.ai}</svg></span>
       <div><h2 id="aiTitel">${I.ai.titel}</h2><p>${I.ai.sub}</p></div>
       <button type="button" class="ai-paneel__nieuw" id="aiNieuw" aria-label="${I.ai.nieuw}" title="${I.ai.nieuw}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
       <button type="button" class="ai-paneel__sluit" id="aiSluit" aria-label="${I.ai.sluit}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
