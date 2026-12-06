@@ -260,6 +260,14 @@ const en = {
     kiesEerst: 'Please choose a topic, a day and a time first.', bezig: 'Booking…', boekMislukt: 'The booking did not go through. Please try again or book via WhatsApp.',
     boekGeenVerbinding: 'The booking could not be sent. Check your connection, or book via WhatsApp.', agendaWeg: 'The calendar is not reachable right now. Book via WhatsApp or give us a call, and we will arrange it straight away.',
   },
+  ai: {
+    open: 'Ask our AI assistant', titel: 'Weblity assistant', sub: 'AI assistant · answers in seconds', sluit: 'Close', nieuw: 'New conversation',
+    welkom: 'Hi! I’m Weblity’s AI assistant. Ask me anything about our services, how we work or how to start a project.',
+    voorbeelden: ['Which service fits my business?', 'How does a project work?', 'Can you build a chatbot for my website?'],
+    invoer: 'Type your question…', verstuur: 'Send', wakker: 'Waking up the assistant, one moment…',
+    noot: 'AI can make mistakes. For a quote, use the <a href="contact.html">project form</a>.',
+    geenVerbinding: 'No connection to the assistant. Please try again, or message us on WhatsApp.',
+  },
 };
 
 // =====================================================================
@@ -477,6 +485,14 @@ const nl = {
     kiesEerst: 'Kies eerst een onderwerp, een dag en een uur.', bezig: 'Bezig met boeken…', boekMislukt: 'Het boeken lukte niet. Probeer het opnieuw of boek via WhatsApp.',
     boekGeenVerbinding: 'De boeking kon niet verstuurd worden. Controleer je verbinding, of boek via WhatsApp.', agendaWeg: 'De agenda is nu even niet bereikbaar. Boek via WhatsApp of bel ons, dan regelen we het meteen.',
   },
+  ai: {
+    open: 'Vraag het onze AI-assistent', titel: 'Weblity-assistent', sub: 'AI-assistent · antwoordt in enkele seconden', sluit: 'Sluiten', nieuw: 'Nieuw gesprek',
+    welkom: 'Hallo! Ik ben de AI-assistent van Weblity. Stel me gerust een vraag over onze diensten, onze werkwijze of hoe je een project start.',
+    voorbeelden: ['Welke dienst past bij mijn bedrijf?', 'Hoe verloopt een project?', 'Kunnen jullie een chatbot voor mijn website maken?'],
+    invoer: 'Typ je vraag…', verstuur: 'Verstuur', wakker: 'De assistent wordt wakker, een ogenblik…',
+    noot: 'AI kan fouten maken. Voor een offerte gebruik je het <a href="contact.html">projectformulier</a>.',
+    geenVerbinding: 'Geen verbinding met de assistent. Probeer het opnieuw, of stuur ons een bericht via WhatsApp.',
+  },
 };
 
 // =====================================================================
@@ -693,6 +709,14 @@ const fr = {
     waBoek: 'Bonjour Weblity, je souhaite réserver un appel.', waOnderwerp: 'Sujet', waWanneer: 'Quand', om: 'à', belgTijd: '(heure belge)',
     kiesEerst: 'Veuillez d’abord choisir un sujet, un jour et une heure.', bezig: 'Réservation…', boekMislukt: 'La réservation n’a pas abouti. Réessayez ou réservez via WhatsApp.',
     boekGeenVerbinding: 'La réservation n’a pas pu être envoyée. Vérifiez votre connexion ou réservez via WhatsApp.', agendaWeg: 'L’agenda est momentanément indisponible. Réservez via WhatsApp ou appelez-nous, et nous organisons cela tout de suite.',
+  },
+  ai: {
+    open: 'Demandez à notre assistant IA', titel: 'Assistant Weblity', sub: 'Assistant IA · répond en quelques secondes', sluit: 'Fermer', nieuw: 'Nouvelle conversation',
+    welkom: 'Bonjour ! Je suis l’assistant IA de Weblity. Posez-moi vos questions sur nos services, notre méthode ou la manière de lancer un projet.',
+    voorbeelden: ['Quel service convient à mon entreprise ?', 'Comment se déroule un projet ?', 'Pouvez-vous créer un chatbot pour mon site ?'],
+    invoer: 'Écrivez votre question…', verstuur: 'Envoyer', wakker: 'L’assistant se réveille, un instant…',
+    noot: 'L’IA peut se tromper. Pour un devis, utilisez le <a href="contact.html">formulaire de projet</a>.',
+    geenVerbinding: 'Pas de connexion avec l’assistant. Réessayez ou écrivez-nous sur WhatsApp.',
   },
 };
 
