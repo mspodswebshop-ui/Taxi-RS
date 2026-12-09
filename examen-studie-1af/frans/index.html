@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frans examen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday + game, for a first-year pupil the day before the English exam
+   IDEA a London bus ticket: red, cream and navy, three ways in (leren, spel, stampen)
+   PICTURE the game card and the flashcard, large and centred; the learn page as tidy cards
+   COLOUR bus red, navy ink, cream paper, sunflower accent
+   TYPE Baloo 2 + Nunito
+   LAYOUT red header with tabs, then the chosen mode; phone stacks the same */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#121626);--paper:light-dark(#fff,#1c2236);--ink:light-dark(#13203f,#e9ecf7);--soft:light-dark(#5a6383,#a8b0cc);--red:#2449c7;--redbg:light-dark(#fde6e4,#3d1d20);--fr:#d7262e;--navy:light-dark(#1d3a8a,#8fb0ff);--navybg:light-dark(#e7edfc,#1f2b50);--sun:#ffc934;--ok:light-dark(#14804a,#4cc488);--okbg:light-dark(#e1f5ea,#173a2a);--line:light-dark(#e3dccd,#2d3550)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:820px;margin:0 auto}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0}
+.top{background:var(--red);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:0}
+.top h1{font-size:clamp(32px,6vw,46px)}
+.top p{margin:2px 0 12px;opacity:.95}
+.tabs{display:flex;gap:6px}
+.tab{font:800 16px Nunito,sans-serif;border:0;border-radius:14px 14px 0 0;background:rgba(255,255,255,.22);color:#fff;padding:12px 18px;min-height:48px;cursor:pointer;flex:1 1 0;max-width:200px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab:focus-visible,.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.bin:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{padding-block:18px 50px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,26px);margin-bottom:14px}
+.card h2{font-size:clamp(22px,4vw,28px);margin-bottom:6px;color:var(--red)}
+.card p{margin:6px 0}.card ul{margin:6px 0;padding-left:22px}.card li{margin:3px 0}
+.tip{background:var(--navybg);border-radius:12px;padding:10px 14px;margin:10px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft)}
+.plan td:first-child{white-space:nowrap;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font:800 15px Nunito,sans-serif;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{font-weight:700;opacity:.75;margin-left:4px}
+.stage{background:linear-gradient(var(--navy) 0 0) top/100% 0 no-repeat,var(--paper);border:3px solid var(--ink);border-radius:24px;padding:18px;text-align:center;position:relative}
+.hud{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.q{font-family:"Baloo 2",sans-serif;font-size:clamp(26px,6vw,38px);line-height:1.15;margin:8px 0 4px}
+.q b{color:var(--red)}
+.sub{color:var(--soft);min-height:1.4em;margin:0}
+.timer{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 14px}
+.timer i{display:block;height:100%;background:var(--sun)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+.bin{font:800 18px/1.2 Nunito,sans-serif;border:3px solid var(--ink);border-radius:16px;padding:12px 8px;min-height:58px;cursor:pointer;color:#13203f;box-shadow:0 4px 0 var(--ink);background:#ffe9a8}
+.bin:nth-child(2){background:#c9dcff}.bin:nth-child(3){background:#ffd1cf}.bin:nth-child(4){background:#c8f0d6}.bin:nth-child(5){background:#f0d5ff}.bin:nth-child(6){background:#ffe0c2}
+.bin:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.fb{margin-top:12px;padding:10px 14px;border-radius:12px;font-weight:800}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--redbg);color:var(--red)}
+.btn{font:800 17px Nunito,sans-serif;background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 24px;min-height:50px;cursor:pointer;margin-top:14px}
+.btn.alt{background:transparent;color:var(--red);border:2px solid var(--red)}
+.lv{display:grid;gap:8px;text-align:left;margin-top:12px}
+.lv button{font:800 16px Nunito,sans-serif;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.lv span{white-space:nowrap}
+#inp{font:800 22px Nunito,sans-serif;width:100%;max-width:420px;text-align:center;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;min-height:56px}
+#inp:focus{outline:3px solid var(--sun);outline-offset:2px}
+.prog{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.prog .num{font-family:"Baloo 2",sans-serif;font-size:36px;line-height:1;color:var(--red);min-width:3ch}
+.prog .bar{flex:1;height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--red)}
+.pile{color:var(--soft);font-weight:700;font-size:14px;margin-top:12px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:5px 4px}}
+</style>
+
+<header class="top band">
+  <div class="wrap">
+    <h1>Frans examen 🇫🇷</h1>
+    <p>Donderdag 10 december · 8.30 u · Dossier 1</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="leren">📖 Leren</button>
+      <button class="tab" role="tab" data-t="spel">🎮 Spel</button>
+      <button class="tab" role="tab" data-t="stampen">✍️ Stampen</button>
+    </div>
+  </div>
+</header>
+<main class="band"><div class="wrap" id="view"></div></main>
+
+<script>
+{
+const LEER=`
+<div class="card"><h2>Jouw plan</h2><div class="scroll"><table class="plan">
+<tr><td>Blok 1</td><td>📖 <b>être</b> + <b>avoir</b> lezen → 🎮 level 1–3 → ✍️ Stampen "Être" en "Avoir"</td></tr>
+<tr><td>Blok 2</td><td>📖 <b>-ER-werkwoorden</b> → 🎮 level 4 → ✍️ "-ER"</td></tr>
+<tr><td>☕</td><td>pauze 15 min</td></tr>
+<tr><td>Blok 3</td><td>📖 <b>le/la/les, un/une/des, mon/ma/mes</b> + famille → 🎮 level 5–8</td></tr>
+<tr><td>Blok 4</td><td>📖 <b>jezelf voorstellen, getallen, hobby's</b> → 🎮 level 9–10</td></tr>
+<tr><td>Einde</td><td>✍️ "⚡ Kort" tot 100%</td></tr>
+<tr><td>Morgen</td><td>⚡ Kort 1 keer · examen om <b>8.30 u</b></td></tr></table></div>
+<p><b>Meebrengen:</b> laptop (100% opgeladen) · oortjes · schrijfgerief · water · tussendoortje · toiletpas</p>
+<div class="tip">⚠️ Leer ook de <b>gele en paarse kaders</b> en de woordenschat van <b>Dossier 1 (p. 92–96)</b> uit je cursus. Die woordjes zitten niet in deze app.</div></div>
+
+<div class="card"><h2>1. Être (zijn)</h2><div class="scroll"><table>
+<tr><td>je <b>suis</b></td><td>ik ben</td></tr><tr><td>tu <b>es</b></td><td>jij bent</td></tr><tr><td>il / elle / on <b>est</b></td><td>hij / zij / men is</td></tr>
+<tr><td>nous <b>sommes</b></td><td>wij zijn</td></tr><tr><td>vous <b>êtes</b></td><td>jullie zijn / u bent</td></tr><tr><td>ils / elles <b>sont</b></td><td>zij zijn</td></tr></table></div>
+<p>Je suis belge. · Elle est grande. · Nous sommes amis.</p></div>
+
+<div class="card"><h2>2. Avoir (hebben)</h2><div class="scroll"><table>
+<tr><td>j'<b>ai</b></td><td>ik heb</td></tr><tr><td>tu <b>as</b></td><td>jij hebt</td></tr><tr><td>il / elle / on <b>a</b></td><td>hij / zij heeft</td></tr>
+<tr><td>nous <b>avons</b></td><td>wij hebben</td></tr><tr><td>vous <b>avez</b></td><td>jullie hebben</td></tr><tr><td>ils / elles <b>ont</b></td><td>zij hebben</td></tr></table></div>
+<div class="tip">⚠️ Je leeftijd zeg je met <b>avoir</b>: <b>J'ai</b> treize ans. (letterlijk: ik <i>heb</i> 13 jaar)<br>⚠️ <b>je + ai = j'ai</b> (je wordt j' voor een klinker)</div>
+<div class="tip">🧠 <b>sont</b> (zijn) ≠ <b>ont</b> (hebben). <b>est</b> (is) ≠ <b>et</b> (en).</div></div>
+
+<div class="card"><h2>3. Werkwoorden op -ER</h2><p>Stam = werkwoord zonder <b>-er</b>: parl<s>er</s> → <b>parl-</b></p><div class="scroll"><table>
+<tr><td>je parl<b>e</b></td><td>nous parl<b>ons</b></td></tr><tr><td>tu parl<b>es</b></td><td>vous parl<b>ez</b></td></tr><tr><td>il / elle parl<b>e</b></td><td>ils / elles parl<b>ent</b></td></tr></table></div>
+<div class="tip">🧠 Uitgangen: <b>-e · -es · -e · -ons · -ez · -ent</b><br>⚠️ Voor een klinker: <b>je → j'</b>: j'aime, j'habite, j'écoute</div>
+<p>aimer (houden van) · habiter (wonen) · jouer (spelen) · regarder (kijken) · écouter (luisteren) · parler (praten) · danser (dansen) · chanter (zingen) · dessiner (tekenen) · nager (zwemmen)</p></div>
+
+<div class="card"><h2>4. Lidwoorden</h2><div class="scroll"><table><tr><th></th><th>mannelijk</th><th>vrouwelijk</th><th>meervoud</th></tr>
+<tr><td><b>de / het</b></td><td>le (l')</td><td>la (l')</td><td>les</td></tr><tr><td><b>een</b></td><td>un</td><td>une</td><td>des</td></tr></table></div>
+<p>le père · la mère · les parents · l'oncle (klinker!) · un frère · une sœur · des cousins</p></div>
+
+<div class="card"><h2>5. Mon, ma, mes (bezittelijk)</h2><div class="scroll"><table><tr><th></th><th>mannelijk</th><th>vrouwelijk</th><th>meervoud</th></tr>
+<tr><td>mijn</td><td>mon</td><td>ma</td><td>mes</td></tr><tr><td>jouw</td><td>ton</td><td>ta</td><td>tes</td></tr><tr><td>zijn / haar</td><td>son</td><td>sa</td><td>ses</td></tr>
+<tr><td>ons</td><td>notre</td><td>notre</td><td>nos</td></tr><tr><td>jullie</td><td>votre</td><td>votre</td><td>vos</td></tr><tr><td>hun</td><td>leur</td><td>leur</td><td>leurs</td></tr></table></div>
+<div class="tip">⚠️ Vrouwelijk woord met een klinker vooraan → <b>mon</b>: mon amie, mon école</div></div>
+
+<div class="card"><h2>6. Ma famille</h2><p>le père (vader) · la mère (moeder) · les parents (ouders) · le frère (broer) · la sœur (zus) · le grand-père (opa) · la grand-mère (oma) · les grands-parents · l'oncle (oom) · la tante (tante) · le cousin / la cousine (neef / nicht) · le fils (zoon) · la fille (dochter)</p></div>
+
+<div class="card"><h2>7. Jezelf voorstellen</h2>
+<p>Bonjour ! / Salut !<br>Je m'appelle Mohamed.<br>J'ai treize ans.<br>J'habite à Boom, en Belgique.<br>Je suis belge et marocain.<br>J'ai deux sœurs et un frère.<br>J'aime jouer au foot.<br>Au revoir !</p>
+<p><b>Vragen:</b> Comment tu t'appelles ? (hoe heet je?) · Tu as quel âge ? (hoe oud ben je?) · Tu habites où ? (waar woon je?)</p></div>
+
+<div class="card"><h2>8. Getallen</h2>
+<p>0 zéro · 1 un · 2 deux · 3 trois · 4 quatre · 5 cinq · 6 six · 7 sept · 8 huit · 9 neuf · 10 dix<br>
+11 onze · 12 douze · 13 treize · 14 quatorze · 15 quinze · 16 seize · 17 dix-sept · 18 dix-huit · 19 dix-neuf<br>
+20 vingt · 21 vingt et un · 22 vingt-deux · 30 trente · 40 quarante · 50 cinquante · 60 soixante<br>
+70 <b>septante</b> (soixante-dix) · 80 <b>quatre-vingts</b> · 90 <b>nonante</b> (quatre-vingt-dix) · 100 cent</p>
+<div class="tip">🇧🇪 In België zeg je <b>septante</b> (70) en <b>nonante</b> (90). In Frankrijk zeggen ze soixante-dix en quatre-vingt-dix. Kijk in je cursus welke je leerkracht gebruikt.<br>21, 31, 41… = <b>et un</b> (zonder streepje). 22 = vingt<b>-</b>deux (met streepje).</div>
+<p><b>Rangtelwoorden:</b> getal + <b>-ième</b>: deuxième (2de) · troisième (3de) · dixième (10de)<br>⚠️ 1ste = <b>premier / première</b> · 4de = quatr<b>ième</b> (e valt weg) · 5de = cinq<b>u</b>ième · 9de = neu<b>v</b>ième</p></div>
+
+<div class="card"><h2>9. Passe-temps (hobby's)</h2><p>jouer au foot (voetballen) · faire du vélo (fietsen) · nager (zwemmen) · lire (lezen) · dessiner (tekenen) · chanter (zingen) · danser (dansen) · regarder la télé (tv kijken) · écouter de la musique (muziek luisteren) · jouer aux jeux vidéo (gamen)</p></div>
+
+<div class="card"><h2>10. Accenten</h2><p>é = accent aigu (café) · è à ù = accent grave (mère, à, où) · ê â î ô û = accent circonflexe (être, fête) · ë ï = tréma (Noël) · ç = cédille, klinkt als <b>s</b> (français, garçon)</p>
+<div class="tip">⚠️ Een vergeten accent is een fout. <b>être</b>, <b>êtes</b>, <b>mère</b>, <b>père</b>, <b>frère</b>, <b>sœur</b>, <b>âge</b></div></div>`;
+
+const LV=[{"n": "Être: welke vorm?", "ask": "Vervoeg être", "bins": ["suis", "es", "est", "sommes", "êtes", "sont"], "items": [["je ___", "suis"], ["tu ___", "es"], ["il ___", "est"], ["elle ___", "est"], ["nous ___", "sommes"], ["vous ___", "êtes"], ["ils ___", "sont"], ["elles ___", "sont"], ["Je ___ belge.", "suis"], ["Mes parents ___ gentils.", "sont"], ["Tom ___ grand.", "est"], ["Sara et moi, nous ___ amis.", "sommes"]]}, {"n": "Avoir: welke vorm?", "ask": "Vervoeg avoir", "bins": ["ai", "as", "a", "avons", "avez", "ont"], "items": [["j'___", "ai"], ["tu ___", "as"], ["il ___", "a"], ["elle ___", "a"], ["nous ___", "avons"], ["vous ___", "avez"], ["ils ___", "ont"], ["J'___ treize ans.", "ai"], ["Mes amis ___ un chien.", "ont"], ["Tu ___ quel âge ?", "as"]]}, {"n": "Être of avoir?", "ask": "Zijn of hebben?", "bins": ["suis", "ai", "est", "a", "sont", "ont"], "items": [["Je ___ belge. (ben)", "suis"], ["J'___ treize ans.", "ai"], ["Elle ___ grande. (is)", "est"], ["Il ___ un frère. (heeft)", "a"], ["Ils ___ français. (zijn)", "sont"], ["Ils ___ deux chats. (hebben)", "ont"], ["Mon père ___ quarante ans.", "a"], ["Je ___ en 1A. (zit/ben)", "suis"]]}, {"n": "-ER: welke uitgang?", "ask": "Kies de uitgang van parler, aimer…", "bins": ["-e", "-es", "-ons", "-ez", "-ent"], "items": [["je parl___", "-e"], ["tu parl___", "-es"], ["il parl___", "-e"], ["nous parl___", "-ons"], ["vous parl___", "-ez"], ["ils parl___", "-ent"], ["j'aim___", "-e"], ["tu jou___", "-es"], ["nous habit___", "-ons"], ["elles dans___", "-ent"], ["vous écout___", "-ez"], ["elle chant___", "-e"]]}, {"n": "le, la, les of l'?", "ask": "Welk lidwoord (de/het)?", "bins": ["le", "la", "les", "l'"], "items": [["___ père", "le"], ["___ mère", "la"], ["___ parents", "les"], ["___ oncle", "l'"], ["___ frère", "le"], ["___ sœur", "la"], ["___ grands-parents", "les"], ["___ école", "l'"], ["___ tante", "la"], ["___ cousin", "le"]]}, {"n": "un, une of des?", "ask": "Welk lidwoord (een)?", "bins": ["un", "une", "des"], "items": [["___ frère", "un"], ["___ sœur", "une"], ["___ cousins", "des"], ["___ oncle", "un"], ["___ tante", "une"], ["___ amis", "des"], ["___ chien", "un"], ["___ cousine", "une"]]}, {"n": "mon, ma of mes?", "ask": "Mijn …", "bins": ["mon", "ma", "mes"], "items": [["___ père", "mon"], ["___ mère", "ma"], ["___ parents", "mes"], ["___ frère", "mon"], ["___ sœur", "ma"], ["___ amie (klinker!)", "mon"], ["___ cousins", "mes"], ["___ école (klinker!)", "mon"], ["___ tante", "ma"], ["___ grands-parents", "mes"]]}, {"n": "Ma famille", "ask": "Hoe zeg je het in het Frans?", "bins": ["le père", "la mère", "le frère", "la sœur", "l'oncle", "la tante"], "items": [["vader", "le père"], ["moeder", "la mère"], ["broer", "le frère"], ["zus", "la sœur"], ["oom", "l'oncle"], ["tante", "la tante"]]}, {"n": "Getallen", "ask": "Welk getal?", "bins": ["seize", "soixante", "septante", "quatre-vingts", "nonante", "cent"], "items": [["16", "seize"], ["60", "soixante"], ["70", "septante"], ["80", "quatre-vingts"], ["90", "nonante"], ["100", "cent"]]}, {"n": "Rangtelwoorden", "ask": "Welk rangtelwoord?", "bins": ["premier", "deuxième", "quatrième", "cinquième", "neuvième", "dixième"], "items": [["1ste", "premier"], ["2de", "deuxième"], ["4de", "quatrième"], ["5de", "cinquième"], ["9de", "neuvième"], ["10de", "dixième"]]}];
+
+const CARDS={"⚡ Kort (20)": [["je ___ (être)", "suis"], ["vous ___ (être)", "êtes"], ["ils ___ (être)", "sont"], ["j'___ (avoir)", "ai"], ["nous ___ (avoir)", "avons"], ["ils ___ (avoir)", "ont"], ["Ik ben 13 jaar.", "J'ai treize ans."], ["nous parl___ (uitgang)", "ons"], ["vous parl___ (uitgang)", "ez"], ["ils parl___ (uitgang)", "ent"], ["ik hou van (aimer)", "j'aime"], ["de oom", "l'oncle"], ["mijn moeder", "ma mère"], ["mijn vriendin (amie)", "mon amie"], ["mijn ouders", "mes parents"], ["zus", "la sœur"], ["Ik heet Mohamed.", "Je m'appelle Mohamed."], ["80", "quatre-vingts"], ["5de", "cinquième"], ["1ste (jongen)", "premier"]], "Être": [["je ___ (être)", "suis"], ["tu ___ (être)", "es"], ["il ___ (être)", "est"], ["nous ___ (être)", "sommes"], ["vous ___ (être)", "êtes"], ["ils ___ (être)", "sont"], ["Ik ben Belg.", "Je suis belge."]], "Avoir": [["j'___ (avoir)", "ai"], ["tu ___ (avoir)", "as"], ["elle ___ (avoir)", "a"], ["nous ___ (avoir)", "avons"], ["vous ___ (avoir)", "avez"], ["elles ___ (avoir)", "ont"], ["Ik ben 13 jaar.", "J'ai treize ans."]], "-ER": [["ik praat (parler)", "je parle"], ["jij praat (parler)", "tu parles"], ["hij praat (parler)", "il parle"], ["wij praten (parler)", "nous parlons"], ["jullie praten (parler)", "vous parlez"], ["zij praten (parler)", "ils parlent"], ["ik hou van (aimer)", "j'aime"], ["ik woon (habiter)", "j'habite"], ["wij spelen (jouer)", "nous jouons"], ["zij luisteren (écouter, meisjes)", "elles écoutent"]], "Lidwoorden": [["de vader", "le père"], ["de moeder", "la mère"], ["de ouders", "les parents"], ["de oom", "l'oncle"], ["een broer", "un frère"], ["een zus", "une sœur"], ["(een paar) neven", "des cousins"], ["de school", "l'école"]], "Mon/ma/mes": [["mijn vader", "mon père"], ["mijn moeder", "ma mère"], ["mijn ouders", "mes parents"], ["mijn vriendin (amie)", "mon amie"], ["jouw broer", "ton frère"], ["jouw zus", "ta sœur"], ["zijn zus", "sa sœur"], ["haar broer", "son frère"], ["onze ouders", "nos parents"]], "Famille": [["vader", "le père"], ["moeder", "la mère"], ["ouders", "les parents"], ["broer", "le frère"], ["zus", "la sœur"], ["opa", "le grand-père"], ["oma", "la grand-mère"], ["oom", "l'oncle"], ["tante", "la tante"], ["neef", "le cousin"], ["nicht", "la cousine"], ["zoon", "le fils"], ["dochter", "la fille"]], "Voorstellen": [["Ik heet Mohamed.", "Je m'appelle Mohamed."], ["Ik ben 13 jaar.", "J'ai treize ans."], ["Ik woon in Boom.", "J'habite à Boom."], ["Ik ben Belg.", "Je suis belge."], ["Ik heb twee zussen.", "J'ai deux sœurs."], ["Hoe heet je?", "Comment tu t'appelles ?"], ["Hoe oud ben je?", "Tu as quel âge ?"], ["Waar woon je?", "Tu habites où ?"], ["Hallo (2 woorden mogelijk)", "Bonjour / Salut"], ["Tot ziens", "Au revoir"]], "Getallen": [["11", "onze"], ["12", "douze"], ["13", "treize"], ["14", "quatorze"], ["15", "quinze"], ["16", "seize"], ["17", "dix-sept"], ["20", "vingt"], ["21", "vingt et un"], ["30", "trente"], ["40", "quarante"], ["50", "cinquante"], ["60", "soixante"], ["70", "septante / soixante-dix"], ["80", "quatre-vingts"], ["90", "nonante / quatre-vingt-dix"], ["100", "cent"]], "Rangtelwoorden": [["1ste (jongen)", "premier"], ["1ste (meisje)", "première"], ["2de", "deuxième"], ["3de", "troisième"], ["4de", "quatrième"], ["5de", "cinquième"], ["9de", "neuvième"], ["10de", "dixième"]], "Hobby's": [["voetballen", "jouer au foot"], ["fietsen", "faire du vélo"], ["zwemmen", "nager"], ["lezen", "lire"], ["tekenen", "dessiner"], ["zingen", "chanter"], ["dansen", "danser"], ["tv kijken", "regarder la télé"], ["muziek luisteren", "écouter de la musique"]]};
+CARDS.Alles=[].concat(...Object.entries(CARDS).filter(([k])=>k!=="⚡ Kort (20)").map(([k,v])=>v));
+
+const $=s=>document.querySelector(s),view=$('#view');
+let S={};try{S=JSON.parse(localStorage.getItem('frans'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('frans',JSON.stringify(S))}catch(e){}};
+S.best=S.best||{};S.drill=S.drill||{};
+let tab=S.tab||'leren';
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function setTab(t){tab=t;S.tab=t;save();document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));cancelAnimationFrame(raf);if(t==='leren')view.innerHTML=LEER;if(t==='spel')menu();if(t==='stampen')drillStart('⚡ Kort (20)');window.scrollTo(0,0)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+
+/* SPEL */
+let lv=0,score=0,lives=3,deck=[],cur=null,t0=0,raf=0,lock=false;const TIME=8000;
+function menu(msg){cancelAnimationFrame(raf);view.innerHTML=`<div class="stage"><h2 style="color:var(--red)">🎮 Kies een level</h2>${msg||'<p class="sub">Tik op het juiste antwoord voor de gele balk leeg is. 3 levens. Sneller = meer ⭐</p>'}<div class="lv">${LV.map((l,k)=>`<button data-k="${k}">${k+1}. ${l.n}<span>${S.best[k]!=null?'🏆 '+S.best[k]:''}</span></button>`).join('')}</div></div>`;view.querySelectorAll('.lv button').forEach(b=>b.onclick=()=>play(+b.dataset.k))}
+function play(k){lv=k;score=0;lives=3;deck=shuf(LV[k].items).concat(shuf(LV[k].items));next()}
+function next(){
+  if(!deck.length)return end(true);
+  cur=deck.shift();lock=false;const L=LV[lv];
+  view.innerHTML=`<div class="stage"><div class="hud"><span>⭐ ${score}</span><span>${L.n}</span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)}</span></div><p class="q">${cur[0].replace('___','<b>___</b>')}</p><p class="sub">${L.ask}</p><div class="timer"><i id="tm"></i></div><div class="bins">${L.bins.map(b=>`<button class="bin">${b}</button>`).join('')}</div><div id="fb"></div></div>`;
+  view.querySelectorAll('.bin').forEach(b=>b.onclick=()=>pick(b.textContent));
+  t0=performance.now();const loop=n=>{const f=Math.max(0,1-(n-t0)/TIME);const tm=$('#tm');if(tm)tm.style.width=f*100+'%';if(f<=0&&!lock)return pick(null);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+}
+function pick(v){if(lock)return;lock=true;cancelAnimationFrame(raf);const ok=v===cur[1];
+  if(ok)score+=1+Math.round(3*Math.max(0,1-(performance.now()-t0)/TIME));else lives--;
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'✅ Très bien !':(v===null?'⏰ Te laat! ':'❌ ')+cur[0].replace('___',cur[1])}</div>`;
+  setTimeout(()=>{if(lives<=0)return end(false);next()},ok?800:2000)}
+function end(won){if(S.best[lv]==null||score>S.best[lv]){S.best[lv]=score;save()}menu(`<p style="font-size:20px"><b>${won?'🎉 Level gehaald!':'💔 Game over'}</b> ⭐ ${score}</p><p class="sub">${won?'Probeer het volgende level!':'Lees de uitleg bij 📖 Leren en probeer opnieuw.'}</p>`)}
+
+/* STAMPEN */
+const okAns=(v,a)=>{const st=s=>norm(s);const vs=[];a.split('/').forEach(p=>{vs.push(p);vs.push(p.replace(/\([^)]*\)/g,''));vs.push(p.replace(/[()]/g,''))});return vs.some(x=>st(x)===st(v)&&st(x)!=='')};
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/œ/g,'oe').replace(/[^a-z0-9'àâäçéèêëîïôöûùüÿ]+/g,' ').replace(/ ' /g,"'").trim();
+let dset,dst,dcard=null,typed=null;
+function drillStart(n){dset=n;S.dset=n;const len=CARDS[n].length;dst=S.drill[n];if(!dst||dst.streak.length!==len){dst={streak:Array(len).fill(0),queue:shuf([...Array(len).keys()]),wrong:0};S.drill[n]=dst}save();dcard=null;typed=null;drill()}
+function drill(){
+  const known=dst.streak.filter(x=>x>=1).length,t=dst.streak.length,pct=Math.round(known/t*100);
+  const head=`<div class="chips">${Object.keys(CARDS).map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k===dset}">${k}</button>`).join('')}</div><div class="prog"><span class="num">${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  if(known===t){view.innerHTML=head+`<div class="stage"><p class="q">🎉 100%!</p><p class="sub">Je kent alles van ${dset}. Je had ${dst.wrong} keer iets fout, en toch ken je nu alles.</p><button class="btn" id="re">Nog eens</button></div>`;bindChips();$('#re').onclick=()=>{delete S.drill[dset];drillStart(dset)};return}
+  if(dcard===null){dcard=dst.queue[0];typed=null}
+  const c=CARDS[dset][dcard];
+  const fb=typed===null?'':typed.ok?`<div class="fb ok">✅ Très bien ! ${c[1]}</div><button class="btn" id="nx">Volgende</button>`:typed.judged?`<div class="fb no">❌ Het juiste antwoord: ${c[1]}</div><button class="btn" id="nx">Volgende</button>`:`<div class="fb no">Het juiste antwoord: <b>${c[1]}</b><br>Was het een typfoutje?</div><button class="btn" id="y">Ik had het juist</button> <button class="btn alt" id="n">Fout</button>`;
+  view.innerHTML=head+`<div class="stage"><p class="sub">${false?'Nog 1 keer juist ✓':'Typ in het Frans'}</p><p class="q">${c[0]}</p><form id="f" autocomplete="off"><input id="inp" aria-label="Jouw antwoord" autocapitalize="off" spellcheck="false" ${typed?'disabled':''} value="${typed?typed.v.replace(/"/g,'&quot;'):''}"><br>${typed?'':'<button class="btn" type="submit">Controleer</button>'}</form>${fb}<p class="pile">📚 nog ${dst.streak.filter(x=>x<1).length} te leren · ❌ ${dst.wrong} keer fout</p></div>`;
+  bindChips();
+  const inp=$('#inp');if(!typed)inp.focus();
+  $('#f').onsubmit=e=>{e.preventDefault();if(typed||!inp.value.trim())return;const ok=okAns(inp.value,c[1]);typed={v:inp.value,ok,judged:ok};if(ok)ans(true);drill()};
+  if($('#y'))$('#y').onclick=()=>{typed.ok=true;typed.judged=true;ans(true);drill()};
+  if($('#n'))$('#n').onclick=()=>{typed.judged=true;ans(false);drill()};
+  if($('#nx')){$('#nx').focus();$('#nx').onclick=()=>{dcard=null;drill()}}
+}
+function ans(ok){dst.queue.shift();if(ok){dst.streak[dcard]++;if(dst.streak[dcard]<1)dst.queue.splice(Math.min(4,dst.queue.length),0,dcard)}else{dst.streak[dcard]=0;dst.wrong++;dst.queue.splice(Math.min(2,dst.queue.length),0,dcard)}save()}
+function bindChips(){view.querySelectorAll('.chip').forEach(b=>b.onclick=()=>drillStart(b.dataset.k))}
+
+setTab(tab);
+}
+</script>
+
+</html>
