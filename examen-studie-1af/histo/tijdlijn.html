@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tijdlijn leren</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#14110d);--paper:light-dark(#fff,#221c16);--ink:light-dark(#2a1d12,#f3ebe2);--soft:light-dark(#7a6a5a,#bba996);--acc:#a8551f;--ok:light-dark(#14804a,#4cc488);--no:#d7262e;--line:light-dark(#e6dccd,#3a3026)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px 16px 60px}
+h1{font:800 30px/1.1 "Baloo 2",sans-serif;color:var(--acc);margin:4px 0}
+h2{font:800 22px/1.1 "Baloo 2",sans-serif;margin:0 0 8px}
+.steps{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
+.steps button{font:800 15px Nunito;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.tl{display:grid;gap:8px}
+.p{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;border-radius:14px;padding:10px 12px;color:#2a1d12}
+.p .e{font-size:30px;text-align:center}
+.p b{font:800 19px "Baloo 2",sans-serif;display:block}
+.p .d{font-weight:800}
+.p small{display:block;opacity:.85}
+.c0{background:#cfcfcf}.c1{background:#f2c94c}.c2{background:#e0a36a}.c3{background:#cdb9a3}.c4{background:#9cc39b}.c5{background:#8fa7b3}.c6{background:#a9cce3}
+.tip{background:light-dark(#fdf1e4,#2e2218);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px;margin-top:10px}
+.btn{font:800 17px Nunito;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 22px;min-height:50px;cursor:pointer;margin-top:12px}
+.btn.alt{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pool button{font:800 16px Nunito;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer}
+.slots{display:grid;gap:6px}
+.slot{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-weight:800}
+.slot.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.q{font:800 26px/1.15 "Baloo 2",sans-serif;text-align:center;margin:6px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.opts button{font:800 16px Nunito;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:12px 8px;min-height:52px;cursor:pointer}
+.fb{font-weight:800;margin-top:10px;min-height:1.4em;text-align:center}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.score{text-align:center;color:var(--soft);font-weight:800}
+input{font:800 20px Nunito;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+a{color:var(--acc)}
+</style></head><body><main>
+<p style="margin:0"><a href="./">← terug naar de app</a></p>
+<h1>Tijdlijn leren 🕰️</h1>
+<div class="steps" id="steps"></div>
+<div id="v"></div>
+</main>
+<script>
+const P=[
+{n:'Prehistorie',d:'ca. 3,5 miljoen v.Chr.',e:'🦴',w:'de eerste mensachtigen, nog geen schrift'},
+{n:'Oude Nabije Oosten',d:'ca. 3500 v.Chr.',e:'📜',w:'uitvinding van het schrift'},
+{n:'Klassieke Oudheid',d:'800 v.Chr.',e:'🏛️',w:'Grieken en Romeinen (het jaar 1 ligt hier)'},
+{n:'Middeleeuwen',d:'476',e:'🏰',w:'val van het West-Romeinse Rijk, ridders en kastelen'},
+{n:'Vroegmoderne Tijd',d:'1492',e:'⛵',w:'Columbus ontdekt Amerika'},
+{n:'Moderne Tijd',d:'1789',e:'🇫🇷',w:'Franse Revolutie'},
+{n:'Hedendaagse Tijd',d:'1945',e:'📱',w:'einde van de Tweede Wereldoorlog, tot nu'}];
+const S=['1. Kijken','2. Volgorde','3. Jaartal','4. Gebeurtenis','5. Typen'];
+let step=0;const v=document.getElementById('v');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function nav(){document.getElementById('steps').innerHTML=S.map((s,i)=>`<button aria-pressed="${i===step}" data-i="${i}">${s}</button>`).join('');document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>{step=+b.dataset.i;go()})}
+function go(){nav();[look,order,quiz.bind(null,'d'),quiz.bind(null,'w'),typ][step]();scrollTo(0,0)}
+function next(){step=Math.min(step+1,S.length-1);go()}
+function look(){v.innerHTML=`<div class="card"><h2>Lees van boven (oud) naar onder (nieuw)</h2><div class="tl">${P.map((p,i)=>`<div class="p c${i}"><span class="e">${p.e}</span><span><b>${i+1}. ${p.n}</b><span class="d">${p.d}</span><small>${p.w}</small></span></div>`).join('')}</div>
+<div class="tip">🧠 <b>Ezelsbrug:</b> <b>P</b>apa <b>O</b>nthoudt <b>K</b>leine <b>M</b>ooie <b>V</b>erhalen <b>M</b>et <b>H</b>umor<br>🧠 <b>Jaartallen in 2 groepjes:</b> v.Chr.: <b>3,5 miljoen – 3500 – 800</b> · n.Chr.: <b>476 – 1492 – 1789 – 1945</b><br>Zeg ze 3 keer luidop! 🗣️</div>
+<button class="btn" onclick="next()">Ik heb het gelezen → oefenen</button></div>`}
+function order(){let pos=0;const pool=shuf(P.map((p,i)=>i));let fouten=0;
+ const draw=(msg='')=>{v.innerHTML=`<div class="card"><h2>Tik de perioden in de juiste volgorde</h2><p class="score">Van oud naar nieuw · fouten: ${fouten}</p><div class="slots">${P.map((p,i)=>`<div class="slot ${i<pos?'ok':''}">${i<pos?(i+1)+'. '+p.e+' '+p.n+' <small>('+p.d+')</small>':(i+1)+'. …'}</div>`).join('')}</div><div class="pool">${pool.filter(i=>i>=pos).map(i=>`<button data-i="${i}">${P[i].n}</button>`).join('')}</div><div class="fb ${msg?'no':''}">${msg}</div>${pos===P.length?`<p class="fb ok">🎉 Juist! ${fouten===0?'Zonder fouten!':''}</p><button class="btn" onclick="next()">Volgende stap →</button> <button class="btn alt" id="re">Nog eens</button>`:''}</div>`;
+ v.querySelectorAll('.pool button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===pos){pos++;draw()}else{fouten++;draw('❌ Nee, '+P[i].n+' komt later. Welke komt eerst?')}});
+ const re=document.getElementById('re');if(re)re.onclick=order};draw()}
+function quiz(k){let q=shuf(P.map((p,i)=>i)).concat(shuf(P.map((p,i)=>i)));let goed=0,tot=q.length,lock=false;
+ const ask=()=>{if(!q.length){v.innerHTML=`<div class="card"><p class="q">${goed===tot?'🎉 Perfect!':'Klaar!'} ${goed}/${tot}</p><button class="btn" onclick="next()">Volgende stap →</button> <button class="btn alt" id="re">Nog eens</button></div>`;document.getElementById('re').onclick=()=>quiz(k);return}
+  const i=q[0];lock=false;
+  v.innerHTML=`<div class="card"><p class="score">${tot-q.length+1}/${tot} · juist: ${goed}</p><p class="q">${P[i][k]}</p><p class="score">Welke periode begint hier?</p><div class="opts">${P.map((p,j)=>`<button data-j="${j}">${p.e} ${p.n}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
+  v.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const j=+b.dataset.j,f=document.getElementById('fb');
+   if(j===i){goed++;q.shift();f.className='fb ok';f.textContent='✅ Juist! '+P[i].n+' = '+P[i].d;setTimeout(ask,900)}
+   else{q.shift();q.splice(Math.min(2,q.length),0,i);tot++;f.className='fb no';f.textContent='❌ Het is '+P[i].e+' '+P[i].n+' ('+P[i].d+')';setTimeout(ask,2200)}})};ask()}
+function typ(){const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(v chr|voor christus|ca|de|het)\b/g,'').replace(/\s+/g,' ').trim();
+ let i=0,f=0;const ask=(m='')=>{if(i>=P.length){v.innerHTML=`<div class="card"><p class="q">🎉 Je kent de tijdlijn! (${f} fouten)</p><button class="btn alt" id="re">Nog eens</button> <a class="btn" style="display:inline-block;text-decoration:none" href="./">Naar de app →</a></div>`;document.getElementById('re').onclick=typ;return}
+  v.innerHTML=`<div class="card"><p class="score">${i+1}/7 · fouten: ${f}</p><p class="q">Periode ${i+1}: ${P[i].e} ${P[i].n}</p><p class="score">Wanneer begint ze? Typ het jaartal.</p><form id="fm"><input id="in" autocomplete="off" inputmode="text"><button class="btn" style="width:100%">Controleer</button></form><div class="fb ${m.startsWith('✅')?'ok':'no'}">${m}</div></div>`;
+  const inp=document.getElementById('in');inp.focus();
+  document.getElementById('fm').onsubmit=e=>{e.preventDefault();const a=norm(inp.value),b=norm(P[i].d);const ok=a===b||(i===0&&/3 ?5|miljoen/.test(a));
+   if(ok){i++;ask('✅ Juist!')}else{f++;ask('❌ Het is '+P[i].d+'. Typ het nog eens.')}}};ask()}
+go();
+</script></body></html>
