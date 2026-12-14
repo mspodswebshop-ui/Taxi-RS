@@ -47,6 +47,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           <span className="ml-auto">
             Testomgeving — er wordt geen echt geld verwerkt.
           </span>
+          <span className="w-full text-center text-xs">
+            Made by{" "}
+            <a href="https://weblity.onrender.com/" target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
+              Weblity
+            </a>
+          </span>
         </div>
       </footer>
     </div>
