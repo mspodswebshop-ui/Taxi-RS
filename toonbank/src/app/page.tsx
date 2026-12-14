@@ -140,7 +140,7 @@ export default async function Home() {
         <p className="mt-2 text-xs">
           Made by{" "}
           <a href="https://weblity.onrender.com/" target="_blank" rel="noopener" className="font-semibold underline hover:text-white">
-            Weblity
+            Digital Direct
           </a>
         </p>
       </footer>

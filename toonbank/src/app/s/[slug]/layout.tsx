@@ -117,7 +117,7 @@ export default async function StoreLayout({ children, params }: { children: Reac
         <p className="pb-6 -mt-4 text-center text-xs text-ink-400">
           Made by{" "}
           <a href="https://weblity.onrender.com/" target="_blank" rel="noopener" className="font-semibold underline">
-            Weblity
+            Digital Direct
           </a>
         </p>
       </footer>
