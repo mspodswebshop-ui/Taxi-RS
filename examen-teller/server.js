@@ -61,7 +61,7 @@ function pagina(s) {
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:0 auto;padding:24px 16px;color:#1b2a4a;background:#f7f8fb}h1{margin:0 0 16px}.n{font-size:3rem;font-weight:800;color:#2348c8;line-height:1}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}.c{background:#fff;border:1px solid #d5dbe8;border-radius:12px;padding:14px}table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:8px;border-bottom:1px solid #e3e8f2;text-align:left}</style></head>
 <body><h1>Examen studie 1Af</h1><div class="g"><div class="c"><div class="n">${s.totaal}</div>toestellen in totaal</div><div class="c"><div class="n">${s.vandaag}</div>toestellen vandaag</div><div class="c"><div class="n">${s.keer}</div>keer geopend</div></div>
 <table><thead><tr><th>Dag</th><th>Toestellen</th><th>Keer geopend</th></tr></thead><tbody>${rij}</tbody></table>
-<p style="color:#5d6a85;font-size:.9rem">Anoniem: per toestel wordt alleen een willekeurige code en de dag bewaard.</p></body></html>`;
+<p style="color:#5d6a85;font-size:.9rem">Anoniem: per toestel wordt alleen een willekeurige code en de dag bewaard.</p><div class="weblity-credit" style="text-align:center;padding:16px;font-size:13px;line-height:1.4;opacity:.7">Made by <a href="https://weblity.onrender.com/" target="_blank" rel="noopener" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px">Weblity</a></div></body></html>`;
 }
 
 const server = http.createServer(async (req, res) => {
