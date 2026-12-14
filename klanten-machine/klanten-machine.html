@@ -252,6 +252,6 @@ Liever geen berichten meer? Antwoord gewoon 'stop'.`;return(n.bericht||"")+e}fun
 `),"text/csv")};u("bTerug").onclick=()=>u("terugBestand").click();u("terugBestand").onchange=async n=>{let e=n.target.files[0];if(e){try{let t=JSON.parse(await e.text());if(!Array.isArray(t.leads))throw new Error("Dit is geen backup van de klanten-machine.");Object.assign(_,{leads:t.leads,instellingen:{...ot(),...t.instellingen},afgemeld:t.afgemeld||[]}),fe(),xr(),R(`Backup teruggezet: ${_.leads.length} bedrijven.`)}catch(t){R(t.message)}n.target.value="",T()}};xr();T();})();
 
 </script>
-<div class="weblity-credit" style="text-align:center;padding:16px;font-size:13px;line-height:1.4;opacity:.7">Made by <a href="https://weblity.onrender.com/" target="_blank" rel="noopener" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px">Weblity</a></div>
+<div class="weblity-credit" style="text-align:center;padding:16px;font-size:13px;line-height:1.4;opacity:.7">Made by <a href="https://weblity.onrender.com/" target="_blank" rel="noopener" style="color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px">Digital Direct</a></div>
 </body>
 </html>
