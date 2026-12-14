@@ -11,6 +11,9 @@ export const SITE = {
   telefoon: '+32469226035',
   telefoonTekst: '+32 469 22 60 35',
   whatsapp: '32469226035',
+  // De code van Google Search Console ("HTML-tag"-methode), alleen het deel tussen content="...".
+  // Laat leeg zolang je die nog niet hebt.
+  googleVerificatie: '',
 };
 
 export const TALEN = ['en', 'nl', 'fr'];               // volgorde in de taalkiezer
@@ -208,7 +211,7 @@ const en = {
     werkwijzeKicker: 'Our process', werkwijzeH2: 'Four steps, <em>no surprises.</em>', werkwijzeTekst: 'A clear process from the first call to launch, so you always know where your project stands.', zoWerkenWe: 'How we work',
     oproepKicker: 'Start a project', oproepHome: 'Have a project<br>in <em>mind?</em>', oproepTekst: 'Tell us about your project and receive a clear proposal. No obligations.', gratisGesprek: 'Book a free call',
     ontdek: d => `Explore ${d.titel}`,
-    dienstenTitel: 'Services — Web Development, AI, Data Analytics & Automation | Weblity', dienstenBeschr: 'Web development, AI solutions, data analytics and business automation. Explore what Weblity can build for your business.',
+    dienstenTitel: 'Services — Web, AI, Data & Automation | Weblity', dienstenBeschr: 'Web development, AI solutions, data analytics and business automation. Explore what Weblity can build for your business.',
     dienstenH1: 'What we <em>build.</em>', dienstenIntro: 'Four disciplines that work best together. Not sure what you need yet? We figure it out together in a free call.',
     dienst: 'Service', altijdKicker: 'Always included', altijdH2: 'What you get <em>on every project.</em>',
     altijd: [['Works on every screen', 'Designed mobile-first and tested on phones, tablets and desktops.'], ['Fast', 'Lightweight code without unnecessary dependencies, so pages and tools load quickly.'], ['Accessible and secure', 'Readable contrast, keyboard support, and keys and data kept safely on the server.'], ['Clear agreements', 'You know upfront what you get and what it costs. It is all in the quotation.']],
@@ -446,7 +449,7 @@ const nl = {
     werkwijzeKicker: 'Onze werkwijze', werkwijzeH2: 'Vier stappen, <em>geen verrassingen.</em>', werkwijzeTekst: 'Een duidelijke aanpak van het eerste gesprek tot de lancering, zodat je altijd weet waar je project staat.', zoWerkenWe: 'Zo werken we',
     oproepKicker: 'Start een project', oproepHome: 'Een project<br>in <em>gedachten?</em>', oproepTekst: 'Vertel ons over je project en ontvang een duidelijk voorstel. Vrijblijvend.', gratisGesprek: 'Boek een gratis gesprek',
     ontdek: d => `Ontdek ${d.kort}`,
-    dienstenTitel: 'Diensten — Webontwikkeling, AI, data-analyse & automatisering | Weblity', dienstenBeschr: 'Webontwikkeling, AI-oplossingen, data-analyse en bedrijfsautomatisering. Ontdek wat Weblity voor je bedrijf kan bouwen.',
+    dienstenTitel: 'Diensten — Websites, AI, data & automatisering | Weblity', dienstenBeschr: 'Webontwikkeling, AI-oplossingen, data-analyse en bedrijfsautomatisering. Ontdek wat Weblity voor je bedrijf kan bouwen.',
     dienstenH1: 'Wat we <em>bouwen.</em>', dienstenIntro: 'Vier disciplines die het best samenwerken. Weet je nog niet wat je nodig hebt? Dat zoeken we samen uit in een gratis gesprek.',
     dienst: 'Dienst', altijdKicker: 'Altijd inbegrepen', altijdH2: 'Wat je <em>bij elk project</em> krijgt.',
     altijd: [['Werkt op elk scherm', 'Ontworpen voor de gsm en getest op gsm, tablet en computer.'], ['Snel', 'Lichte code zonder overbodige ballast, zodat pagina’s en tools snel laden.'], ['Toegankelijk en veilig', 'Leesbaar contrast, bedienbaar met het toetsenbord, en sleutels en gegevens veilig op de server.'], ['Duidelijke afspraken', 'Je weet vooraf wat je krijgt en wat het kost. Dat staat in de offerte.']],
@@ -526,6 +529,8 @@ const nl = {
 const fr = {
   slogan: 'Build. Automate. Analyze.',
   intro: 'Nous aidons les entreprises à se développer grâce au développement web moderne, à l’intelligence artificielle, à l’analyse de données et à l’automatisation intelligente des processus.',
+  // Korter dan slogan + intro, zodat Google de beschrijving niet afkapt.
+  homeBeschr: 'Sites web, IA, analyse de données et automatisation : Weblity aide les entreprises à grandir. Appel découverte gratuit.',
   waTekst: 'Bonjour Weblity, j’ai une question concernant un projet.',
   diensten: [
     {
@@ -683,7 +688,7 @@ const fr = {
     werkwijzeKicker: 'Notre méthode', werkwijzeH2: 'Quatre étapes, <em>aucune surprise.</em>', werkwijzeTekst: 'Une démarche claire, du premier appel au lancement, pour savoir à tout moment où en est votre projet.', zoWerkenWe: 'Notre façon de travailler',
     oproepKicker: 'Lancer un projet', oproepHome: 'Un projet<br>en <em>tête ?</em>', oproepTekst: 'Parlez-nous de votre projet et recevez une proposition claire. Sans engagement.', gratisGesprek: 'Réserver un appel gratuit',
     ontdek: d => `Découvrir ${d.kort}`,
-    dienstenTitel: 'Services — Développement web, IA, analyse de données & automatisation | Weblity', dienstenBeschr: 'Développement web, solutions IA, analyse de données et automatisation des processus. Découvrez ce que Weblity peut créer pour votre entreprise.',
+    dienstenTitel: 'Services — Web, IA, données & automatisation | Weblity', dienstenBeschr: 'Développement web, solutions IA, analyse de données et automatisation des processus. Découvrez ce que Weblity peut créer pour votre entreprise.',
     dienstenH1: 'Ce que nous <em>créons.</em>', dienstenIntro: 'Quatre expertises qui fonctionnent mieux ensemble. Vous ne savez pas encore ce qu’il vous faut ? Nous le découvrons ensemble lors d’un appel gratuit.',
     dienst: 'Service', altijdKicker: 'Toujours inclus', altijdH2: 'Ce que vous obtenez <em>sur chaque projet.</em>',
     altijd: [['Adapté à tous les écrans', 'Conçu d’abord pour le mobile et testé sur smartphone, tablette et ordinateur.'], ['Rapide', 'Un code léger, sans dépendances inutiles, pour des pages et des outils qui se chargent vite.'], ['Accessible et sûr', 'Contraste lisible, navigation au clavier, clés et données protégées sur le serveur.'], ['Des accords clairs', 'Vous savez à l’avance ce que vous obtenez et ce que cela coûte. Tout figure dans le devis.']],
@@ -702,7 +707,7 @@ const fr = {
     procTitel: 'Notre méthode — Du premier appel au lancement | Weblity', procBeschr: 'Du premier appel au lancement et au suivi : la méthode Weblity en quatre étapes claires, avec les réponses aux questions fréquentes.',
     procH1: 'De l’idée au <em>lancement.</em>', procIntro: 'Quatre étapes. À tout moment, vous savez où en est votre projet et quelle est la suite.',
     faqKicker: 'Questions fréquentes', faqH2: 'Bon à <em>savoir.</em>', procOproep: 'On<br><em>commence ?</em>',
-    homeTitel: 'Weblity — Développement web, IA, analyse de données & automatisation',
+    homeTitel: 'Weblity — Sites web, IA, données & automatisation',
     conTitel: 'Lancer un projet — Demander un devis | Weblity', conBeschr: 'Parlez à Weblity de votre projet de développement web, d’IA, d’analyse de données ou d’automatisation et recevez une proposition claire.',
     conH1: 'Construisons <em>ensemble.</em>', conIntro: 'Parlez-nous de votre projet. Nous étudions chaque demande personnellement et répondons par e-mail, généralement sous deux jours ouvrables.',
     naam: 'Nom', zakelijkeMail: 'E-mail professionnel', mailVoorbeeld: 'vous@entreprise.com', firma: 'Entreprise', land: 'Pays', dienstNodig: 'Service souhaité', budget: 'Budget du projet',

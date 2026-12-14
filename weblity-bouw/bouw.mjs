@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, TALEN, TAAL_MAP, LOCALE, INTL, ICOON, DIENST_BASIS, BUDGET_WAARDEN, PROJECT_BASIS, INHOUD } from './inhoud.mjs';
+import { LOKAAL } from './lokaal.mjs';
 
 const UIT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'weblity');
 const VERSIE = Date.now().toString(36); // ververst css/js in de cache na elke bouw
@@ -52,7 +53,7 @@ for (const TAAL of TALEN) {
     const org = {
       '@context': 'https://schema.org', '@type': 'ProfessionalService', name: SITE.naam, url: adres(TAAL, 'index.html'),
       logo: SITE.url + '/icon-192.png', image: SITE.url + '/og-image.png', slogan: I.slogan, description: I.intro,
-      telephone: SITE.telefoon, areaServed: 'Worldwide', knowsLanguage: ['en', 'nl', 'fr'],
+      telephone: SITE.telefoon, areaServed: [{ '@type': 'City', name: 'Antwerpen' }, { '@type': 'Country', name: 'België' }, 'Worldwide'], knowsLanguage: ['en', 'nl', 'fr'],
       address: { '@type': 'PostalAddress', addressCountry: 'BE' },
       hasOfferCatalog: { '@type': 'OfferCatalog', name: T.diensten, itemListElement: DIENSTEN.map(d => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: d.titel, url: adres(TAAL, d.slug + '.html') } })) },
     };
@@ -66,7 +67,7 @@ for (const TAAL of TALEN) {
 <title>${esc(titel)}</title>
 <meta name="description" content="${esc(beschrijving)}">
 <meta name="theme-color" content="#08080b">
-<link rel="canonical" href="${url}">
+${SITE.googleVerificatie ? `<meta name="google-site-verification" content="${esc(SITE.googleVerificatie)}">\n` : ''}<link rel="canonical" href="${url}">
 ${talen}<meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE.naam}">
 <meta property="og:locale" content="${LOCALE[TAAL]}">
@@ -139,7 +140,7 @@ ${ld}
       </div>
       <div>
         <h2 class="voet__kop">${T.bedrijf}</h2>
-        <ul><li><a href="${l}projects.html">${T.projecten}</a></li><li><a href="${l}process.html">${T.werkwijze}</a></li><li><a href="${l}contact.html">${T.startProjectKlein}</a></li><li><a href="${l}book.html">${T.boekGesprek}</a></li></ul>
+        <ul><li><a href="${l}projects.html">${T.projecten}</a></li><li><a href="${l}process.html">${T.werkwijze}</a></li><li><a href="${l}contact.html">${T.startProjectKlein}</a></li><li><a href="${l}book.html">${T.boekGesprek}</a></li>${TAAL === 'nl' ? LOKAAL.map(p => `<li><a href="${l}${p.pad}">${esc(p.link)}</a></li>`).join('') : ''}</ul>
       </div>
       <div>
         <h2 class="voet__kop">${T.contact}</h2>
@@ -284,7 +285,7 @@ ${scripts.map(s => `<script src="${basis}${s}?v=${VERSIE}" defer></script>`).joi
   pagina({
     pad: 'index.html', actief: 'home',
     titel: T.homeTitel,
-    beschrijving: `${I.slogan} ${I.intro}`,
+    beschrijving: I.homeBeschr || `${I.slogan} ${I.intro}`,
     inhoud: `
   <section class="held">
     <canvas aria-hidden="true"></canvas>
@@ -388,7 +389,7 @@ ${oproep({ h2: T.dienstenOproep, tekst: T.dienstenOproepTekst })}`,
     const vraag = encodeURIComponent(d.waarde);
     pagina({
       pad: `${d.slug}.html`, actief: d.slug,
-      titel: `${d.titel} — ${d.aanbod.slice(0, 3).map(a => a.t).join(', ')} | Weblity`,
+      titel: [3, 2, 1, 0].map(n => n ? `${d.titel} — ${d.aanbod.slice(0, n).map(a => a.t).join(', ')} | Weblity` : `${d.titel} | Weblity`).find(t => t.length <= 62),
       beschrijving: d.seo,
       jsonld: [
         { '@context': 'https://schema.org', '@type': 'Service', name: d.titel, serviceType: d.waarde, description: d.seo, url: adres(TAAL, d.slug + '.html'), areaServed: 'Worldwide', inLanguage: TAAL, provider: { '@type': 'ProfessionalService', name: SITE.naam, url: SITE.url + '/' } },
@@ -669,6 +670,77 @@ ${oproep({ h2: T.procOproep })}`,
     scripts: ['boeken.js'],
   });
 
+  // ---------- Lokale Google-pagina's (alleen Nederlands, zie lokaal.mjs) ----------
+  if (TAAL === 'nl') {
+    for (const p of LOKAAL) {
+      const url = adres('nl', p.pad);
+      const jsonld = [
+        { '@context': 'https://schema.org', '@type': 'Service', name: p.link, serviceType: 'Webontwikkeling', description: p.beschrijving, url, inLanguage: 'nl',
+          areaServed: p.stad === 'België' ? { '@type': 'Country', name: 'België' } : { '@type': 'City', name: p.stad },
+          provider: { '@type': 'ProfessionalService', name: SITE.naam, url: SITE.url + '/', telephone: SITE.telefoon } },
+        { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'nl', mainEntity: p.vragen.map(q => ({ '@type': 'Question', name: q.v, acceptedAnswer: { '@type': 'Answer', text: q.a } })) },
+        { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: adres('nl', 'index.html') },
+          { '@type': 'ListItem', position: 2, name: p.link, item: url }] },
+      ];
+      const vraag = encodeURIComponent('Web Development');
+      const inhoud = `${paginakop({
+        kicker: esc(p.kicker), h1: p.h1, intro: esc(p.intro),
+        extra: `<div class="knoppen paginakop__knoppen" style="--i:3"><a class="knop knop--goud knop--groot" href="book.html?service=${vraag}">${T.gratisGesprek}</a><a class="knop knop--groot" href="contact.html?service=${vraag}">${T.offerteVragen}</a></div>`,
+      })}
+
+  <section class="sectie sectie--krap">
+    <div class="wrap">
+      ${sectieKop('Wat je krijgt', 'Een website die <em>klanten</em> oplevert')}
+      <div class="kaarten kaarten--aanbod">
+        ${p.blokken.map((b, i) => `<div class="kaart" data-reveal><span class="kaart__nr">0${i + 1}</span><h3>${esc(b.t)}</h3><p>${esc(b.d)}</p></div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie sectie--zonder-top">
+    <div class="wrap duo duo--intro">
+      <div class="duo__tekst">
+        <div class="kicker" data-reveal>Voor wie</div>
+        <h2 data-reveal>Voor ondernemers in <em>${esc(p.stad)}</em></h2>
+      </div>
+      <div class="proza"><p data-reveal>${esc(p.voorWie)}</p><p data-reveal><a class="link" href="projects.html">${T.bekijkProjecten}</a></p></div>
+    </div>
+  </section>
+
+  <section class="sectie sectie--zonder-top">
+    <div class="wrap">
+      ${sectieKop(T.werkwijzeKicker, 'Zo gaat het in <em>vier stappen</em>')}
+      <ol class="stappen">
+        ${p.stappen.map((st, i) => `<li class="stap" data-reveal style="--d:0"><div class="stap__nr">0${i + 1}</div><div><h3 class="stap__titel">${esc(st.t)}</h3><p>${esc(st.d)}</p></div></li>`).join('')}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sectie sectie--zonder-top">
+    <div class="wrap">
+      ${sectieKop(T.faqKicker, 'Veelgestelde <em>vragen</em>')}
+      <div class="vragen">
+        ${p.vragen.map(q => `<details data-reveal><summary>${esc(q.v)}</summary><p>${esc(q.a)}</p></details>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <section class="sectie sectie--zonder-top">
+    <div class="wrap">
+      ${sectieKop(T.meerKicker, T.meerH2)}
+      <div class="kaarten">
+        ${DIENSTEN.map(dienstKaart).join('')}
+      </div>
+    </div>
+  </section>
+${oproep({ h2: 'Klaar voor een website die <em>werkt</em>?' })}`;
+      const html = kopHtml({ titel: p.titel, beschrijving: p.beschrijving, pad: p.pad, jsonld, eenTaal: true })
+        + menuHtml('', 'index.html') + `\n<main id="inhoud">\n${inhoud}\n</main>\n` + voetHtml();
+      fs.writeFileSync(path.join(MAP, p.pad), html);
+    }
+  }
+
   // ---------- 404 (alleen Engels, in de hoofdmap) ----------
   // Render toont deze pagina voor elk onbekend adres, ook in nl/ of fr/, dus
   // alle links en bestanden gaan vanaf de hoofdmap ("/").
@@ -713,6 +785,7 @@ const alternatieven = p => TALEN.map(t => `<xhtml:link rel="alternate" hreflang=
 fs.writeFileSync(path.join(UIT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${TALEN.flatMap(t => gebouwd.map(p => `  <url><loc>${adres(t, p)}</loc><lastmod>${vandaag}</lastmod>${alternatieven(p)}</url>`)).join('\n')}
+${LOKAAL.map(p => `  <url><loc>${adres('nl', p.pad)}</loc><lastmod>${vandaag}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 fs.writeFileSync(path.join(UIT, 'robots.txt'), `User-agent: *

@@ -29,7 +29,7 @@
 
   // ---------- Tabbladen ----------
   let actief = 'boekingen';
-  const panelen = { boekingen: 'tabBoekingen', aanvragen: 'tabAanvragen', bezoekers: 'tabBezoekers', verdiend: 'tabVerdiend' };
+  const panelen = { boekingen: 'tabBoekingen', aanvragen: 'tabAanvragen', bezoekers: 'tabBezoekers', verdiend: 'tabVerdiend', seo: 'tabSeo' };
   function kies(tab) {
     actief = tab;
     document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
@@ -38,6 +38,7 @@
     if (tab === 'aanvragen') dispatchEvent(new Event('weblity:aanvragen'));
     if (tab === 'bezoekers') laadBezoekers();
     if (tab === 'verdiend') laadInkomsten();
+    if (tab === 'seo') dispatchEvent(new Event('weblity:seo'));
   }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) kies(b.dataset.tab); });
 
@@ -144,6 +145,9 @@
       return el;
     }));
   }
+
+  // Gedeeld met seo.js.
+  window.weblityHulp = { api, staafGrafiek, meters, tabel, getal, dagKort, dagLang, alsDatum, SITE, verbergTip };
 
   // ---------- Bezoekers ----------
   let dagen = 30, bezoekData = null;

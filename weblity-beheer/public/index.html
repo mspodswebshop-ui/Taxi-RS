@@ -45,6 +45,7 @@
     <button type="button" role="tab" data-tab="aanvragen" aria-selected="false">Aanvragen <span class="tabteller" id="aTeller" hidden></span></button>
     <button type="button" role="tab" data-tab="bezoekers" aria-selected="false">Bezoekers</button>
     <button type="button" role="tab" data-tab="verdiend" aria-selected="false">Verdiend</button>
+    <button type="button" role="tab" data-tab="seo" aria-selected="false">SEO &amp; Google</button>
   </nav>
 
   <div id="tabBoekingen" role="tabpanel">
@@ -146,6 +147,77 @@
     </details>
   </div>
 
+  <!-- SEO en Google -->
+  <div id="tabSeo" role="tabpanel" hidden>
+    <section class="cijfers" aria-label="SEO">
+      <div class="cijfer cijfer--goud"><b id="sScore">–</b><span>SEO-score</span></div>
+      <div class="cijfer"><b id="sGoogle">0</b><span id="sGoogleTekst">via Google</span></div>
+      <div class="cijfer"><b id="sReviews">–</b><span>Google-reviews</span></div>
+      <div class="cijfer"><b id="sStappen">0/10</b><span>stappen klaar</span></div>
+    </section>
+
+    <nav class="filters" id="sPeriode" aria-label="Periode">
+      <button type="button" data-dagen="7">7 dagen</button>
+      <button type="button" data-dagen="30" class="aan">30 dagen</button>
+      <button type="button" data-dagen="90">90 dagen</button>
+    </nav>
+    <section class="paneel">
+      <h3>Bezoekers via Google per dag</h3>
+      <p class="klein" id="sGoogleUitleg"></p>
+      <div class="grafiek" id="sGrafiek"></div>
+    </section>
+    <div class="twee">
+      <section class="paneel"><h3>Waar landen ze vanuit zoekmachines?</h3><div class="meters" id="sLanding"></div></section>
+      <section class="paneel"><h3>Welke zoekmachine?</h3><div class="meters" id="sMachines"></div></section>
+    </div>
+
+    <section class="paneel">
+      <div class="paneel__kop">
+        <h3>SEO-controle van je website</h3>
+        <button class="knop knop--mini" type="button" id="sScan">Opnieuw controleren</button>
+      </div>
+      <p class="klein" id="sScanTekst">Je website wordt gecontroleerd…</p>
+      <ul class="seo-site" id="sSite"></ul>
+      <div id="sPaginas"></div>
+    </section>
+
+    <section class="paneel">
+      <h3>Zoekwoorden in Google</h3>
+      <p class="klein">Tik op <b>Zoek</b> om het woord in Google België op te zoeken (doe dat liefst in een incognitovenster, anders past Google de resultaten aan jou aan) en vul in op welke plaats je site staat. Zo zie je of je stijgt. Staat je site er niet tussen in de eerste 100, laat het vak dan leeg.</p>
+      <form class="seo-nieuw" id="sWoordForm">
+        <input id="sWoord" maxlength="80" placeholder="bv. website laten maken antwerpen" aria-label="Nieuw zoekwoord" required>
+        <button class="knop knop--goud" type="submit">Volgen</button>
+      </form>
+      <p class="fout" id="sWoordFout" role="alert"></p>
+      <div class="seo-woorden" id="sWoorden"></div>
+    </section>
+
+    <div class="twee">
+      <form class="paneel" id="sReviewForm">
+        <h3>Google-reviews bijhouden</h3>
+        <p class="klein">Vul af en toe in hoeveel reviews je Bedrijfsprofiel heeft. Meer reviews = hoger in Google Maps.</p>
+        <div class="seo-velden">
+          <label>Aantal reviews<input id="sRevAantal" inputmode="numeric" required placeholder="12"></label>
+          <label>Score<input id="sRevScore" inputmode="decimal" placeholder="4,9"></label>
+        </div>
+        <div class="rij"><button class="knop knop--goud" type="submit">Bewaren</button></div>
+        <p class="fout" id="sRevFout" role="alert"></p>
+        <div class="grafiek" id="sRevGrafiek"></div>
+      </form>
+      <section class="paneel">
+        <h3>Stappen voor Google</h3>
+        <p class="klein">Vink af wat je gedaan hebt. Elke stap helpt om gevonden te worden.</p>
+        <div class="voortgang"><i id="sVoortgang"></i></div>
+        <ul class="seo-stappen" id="sStappenLijst"></ul>
+      </section>
+    </div>
+
+    <section class="paneel">
+      <h3>Teksten voor je Google Bedrijfsprofiel</h3>
+      <p class="klein">Maak je profiel aan op <a href="https://business.google.com/create" target="_blank" rel="noopener">business.google.com</a> en plak deze teksten erin. Tik op een tekst om hem te kopiëren.</p>
+      <div class="seo-teksten" id="sTeksten"></div>
+    </section>
+  </div>
   <!-- Wat je verdiend hebt -->
   <div id="tabVerdiend" role="tabpanel" hidden>
     <section class="cijfers cijfers--3" aria-label="Verdiend">
@@ -234,5 +306,6 @@
 <script src="beheer.js"></script>
 <script src="statistiek.js"></script>
 <script src="aanvragen.js"></script>
+<script src="seo.js"></script>
 </body>
 </html>

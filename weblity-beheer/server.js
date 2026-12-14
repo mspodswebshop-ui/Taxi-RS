@@ -143,6 +143,31 @@ async function maakTabellen() {
   // De taal van de bezoeker (en, nl of fr), zodat je in dezelfde taal antwoordt.
   await db.query("ALTER TABLE boekingen ADD COLUMN IF NOT EXISTS taal TEXT NOT NULL DEFAULT 'en'");
   await db.query("ALTER TABLE aanvragen ADD COLUMN IF NOT EXISTS taal TEXT NOT NULL DEFAULT 'en'");
+  // SEO: zoekwoorden die je volgt in Google, met de laatste en vorige positie.
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS seo_woorden (
+      id          BIGSERIAL PRIMARY KEY,
+      aangemaakt  TIMESTAMPTZ NOT NULL DEFAULT now(),
+      woord       TEXT NOT NULL UNIQUE,
+      positie     INTEGER,
+      vorige      INTEGER,
+      beste       INTEGER,
+      gemeten     DATE
+    )`);
+  // SEO: de stappen voor Google (Search Console, Bedrijfsprofiel ...) die je al gedaan hebt.
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS seo_checklist (
+      sleutel  TEXT PRIMARY KEY,
+      klaar    BOOLEAN NOT NULL DEFAULT false,
+      datum    DATE
+    )`);
+  // SEO: het aantal Google-reviews en de score, één meting per dag.
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS seo_reviews (
+      dag     DATE PRIMARY KEY,
+      aantal  INTEGER NOT NULL CHECK (aantal >= 0),
+      score   NUMERIC(2,1) CHECK (score IS NULL OR (score >= 1 AND score <= 5))
+    )`);
 }
 
 // ---------- Meldingen voor bezoekers, in hun eigen taal ----------
@@ -611,6 +636,198 @@ app.post('/api/beheer/testmelding', async (req, res) => {
   const n = await stuurMelding('Testmelding van Weblity', 'Als je dit ziet, werken de meldingen.');
   if (!n) return res.status(502).json({ fout: 'De testmelding kwam op geen enkel toestel aan. Zet de meldingen op dit toestel uit en weer aan.' });
   res.json({ ok: true, toestellen: n });
+});
+
+// ---------- SEO en Google ----------
+const SITE_URL = (toegestaan[0] || 'https://weblity.onrender.com').replace(/\/+$/, '');
+const ZOEKMACHINES = ['Google', 'Bing', 'DuckDuckGo'];
+const CHECKLIST = ['search-console', 'sitemap', 'bing', 'profiel', 'profiel-geverifieerd', 'profiel-foto', 'reviews-5', 'reviews-20', 'domein', 'socials'];
+
+// Hoe je site scoort, per pagina. Een volledige controle duurt enkele seconden,
+// dus het resultaat blijft 15 minuten bewaard (tenzij je opnieuw laat controleren).
+let scanCache = null, scanBezig = null;
+
+const ontsnapt = t => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ');
+function metaInhoud(html, naam) {
+  for (const m of html.matchAll(/<meta\s[^>]*>/gi)) {
+    const tag = m[0];
+    const n = /(?:name|property)\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1]?.toLowerCase();
+    if (n === naam) return ontsnapt(/content\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] || '').trim();
+  }
+  return null;
+}
+
+/** Controleert één pagina en geeft per punt aan of het goed zit. */
+function controleerPagina(url, html, status, ms) {
+  const titel = ontsnapt(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] || '').trim();
+  const beschrijving = metaInhoud(html, 'description');
+  const robots = (metaInhoud(html, 'robots') || '').toLowerCase();
+  const canonical = /<link\s[^>]*rel=["']canonical["'][^>]*>/i.test(html);
+  const h1 = (html.match(/<h1[\s>]/gi) || []).length;
+  const lang = /<html[^>]*\slang=["'][a-z]{2}/i.test(html);
+  const ogBeeld = !!metaInhoud(html, 'og:image');
+  const blokken = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+  const ldGoed = blokken.length > 0 && blokken.every(b => { try { JSON.parse(b); return true; } catch { return false; } });
+  const beelden = [...html.matchAll(/<img\s[^>]*>/gi)].map(m => m[0]);
+  const zonderAlt = beelden.filter(t => !/\salt\s*=/i.test(t)).length;
+  const zichtbaar = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
+  const woorden = ontsnapt(zichtbaar).split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  const kb = Math.round(Buffer.byteLength(html) / 1024);
+  const punten = [
+    { id: 'status', gewicht: 3, ok: status === 200, tekst: status === 200 ? 'Pagina is bereikbaar' : `Pagina geeft fout ${status}` },
+    { id: 'titel', gewicht: 3, ok: titel.length >= 25 && titel.length <= 65,
+      tekst: !titel ? 'Geen titel' : `Titel van ${titel.length} tekens` + (titel.length > 65 ? ' (te lang, Google kapt af na ±60)' : titel.length < 25 ? ' (te kort)' : '') },
+    { id: 'beschrijving', gewicht: 2, ok: !!beschrijving && beschrijving.length >= 70 && beschrijving.length <= 165,
+      tekst: !beschrijving ? 'Geen beschrijving voor Google' : `Beschrijving van ${beschrijving.length} tekens` + (beschrijving.length > 165 ? ' (te lang)' : beschrijving.length < 70 ? ' (te kort)' : '') },
+    { id: 'h1', gewicht: 2, ok: h1 === 1, tekst: h1 === 1 ? 'Eén hoofdtitel (h1)' : h1 === 0 ? 'Geen hoofdtitel (h1)' : `${h1} hoofdtitels (h1), beter één` },
+    { id: 'index', gewicht: 3, ok: !robots.includes('noindex'), tekst: robots.includes('noindex') ? 'Verborgen voor Google (noindex)' : 'Zichtbaar voor Google' },
+    { id: 'canonical', gewicht: 1, ok: canonical, tekst: canonical ? 'Vaste link (canonical) ingesteld' : 'Geen vaste link (canonical)' },
+    { id: 'ld', gewicht: 1, ok: ldGoed, tekst: ldGoed ? 'Gestructureerde gegevens voor Google' : blokken.length ? 'Fout in de gestructureerde gegevens' : 'Geen gestructureerde gegevens' },
+    { id: 'og', gewicht: 1, ok: ogBeeld, tekst: ogBeeld ? 'Deelafbeelding voor WhatsApp en sociale media' : 'Geen deelafbeelding (og:image)' },
+    { id: 'alt', gewicht: 1, ok: zonderAlt === 0, tekst: zonderAlt ? `${zonderAlt} afbeelding(en) zonder omschrijving (alt)` : 'Alle afbeeldingen hebben een omschrijving' },
+    { id: 'woorden', gewicht: 1, ok: woorden >= 300, tekst: `${woorden} woorden tekst` + (woorden < 300 ? ' (weinig, mik op 300+)' : '') },
+    { id: 'taal', gewicht: 1, ok: lang, tekst: lang ? 'Taal van de pagina ingesteld' : 'Taal van de pagina ontbreekt' },
+    { id: 'snel', gewicht: 1, ok: ms < 1500 && kb < 250, tekst: `Geladen in ${ms} ms, ${kb} kB` + (ms >= 1500 ? ' (traag)' : kb >= 250 ? ' (zwaar)' : '') },
+  ];
+  const totaal = punten.reduce((a, p) => a + p.gewicht, 0);
+  const score = Math.round((punten.filter(p => p.ok).reduce((a, p) => a + p.gewicht, 0) / totaal) * 100);
+  return { url, pad: url.replace(SITE_URL, '') || '/', titel, score, punten };
+}
+
+async function haal(url, ms = 15_000) {
+  const begin = Date.now();
+  const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'WeblitySeoControle/1.0' } });
+  const tekstInhoud = await r.text();
+  return { status: r.status, tekst: tekstInhoud, ms: Date.now() - begin };
+}
+
+async function scanSite() {
+  const site = [];
+  let urls = [];
+  try {
+    const sm = await haal(SITE_URL + '/sitemap.xml');
+    urls = [...sm.tekst.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1]).filter(u => u.startsWith(SITE_URL)).slice(0, 60);
+    site.push({ id: 'sitemap', ok: sm.status === 200 && urls.length > 0, tekst: sm.status === 200 ? `Sitemap gevonden met ${urls.length} pagina's` : `Sitemap geeft fout ${sm.status}` });
+  } catch (err) {
+    site.push({ id: 'sitemap', ok: false, tekst: 'Sitemap niet bereikbaar: ' + err.message });
+  }
+  try {
+    const rb = await haal(SITE_URL + '/robots.txt');
+    const blokkeert = /^\s*disallow:\s*\/\s*$/im.test(rb.tekst);
+    site.push({ id: 'robots', ok: rb.status === 200 && !blokkeert && /sitemap:/i.test(rb.tekst),
+      tekst: rb.status !== 200 ? 'Geen robots.txt' : blokkeert ? 'robots.txt blokkeert de hele site!' : /sitemap:/i.test(rb.tekst) ? 'robots.txt wijst Google naar je sitemap' : 'robots.txt noemt de sitemap niet' });
+  } catch { site.push({ id: 'robots', ok: false, tekst: 'robots.txt niet bereikbaar' }); }
+  site.push({ id: 'https', ok: SITE_URL.startsWith('https://'), tekst: SITE_URL.startsWith('https://') ? 'Beveiligde verbinding (https)' : 'Geen https' });
+  const eigenDomein = !/\.onrender\.com$|\.netlify\.app$|\.github\.io$|\.vercel\.app$/.test(new URL(SITE_URL).hostname);
+  site.push({ id: 'domein', ok: eigenDomein, tekst: eigenDomein ? 'Eigen domeinnaam' : 'Nog geen eigen domeinnaam (bv. weblity.be): Google en klanten vertrouwen een eigen domein meer' });
+
+  if (!urls.length) urls = [SITE_URL + '/'];
+  const paginas = [];
+  for (let i = 0; i < urls.length; i += 4) {
+    const groep = await Promise.all(urls.slice(i, i + 4).map(async url => {
+      try { const r = await haal(url); return controleerPagina(url, r.tekst, r.status, r.ms); }
+      catch (err) { return { url, pad: url.replace(SITE_URL, '') || '/', titel: '', score: 0, punten: [{ id: 'status', gewicht: 3, ok: false, tekst: 'Niet bereikbaar: ' + err.message }] }; }
+    }));
+    paginas.push(...groep);
+  }
+  // Dezelfde titel op meerdere pagina's verwart Google.
+  const titels = new Map();
+  for (const p of paginas) if (p.titel) titels.set(p.titel, (titels.get(p.titel) || 0) + 1);
+  for (const p of paginas) {
+    const dubbel = p.titel && titels.get(p.titel) > 1;
+    p.punten.push({ id: 'uniek', gewicht: 0, ok: !dubbel, tekst: dubbel ? 'Dezelfde titel staat ook op een andere pagina' : 'Unieke titel' });
+    if (dubbel) p.score = Math.max(0, p.score - 5);
+  }
+  const score = paginas.length ? Math.round(paginas.reduce((a, p) => a + p.score, 0) / paginas.length) : 0;
+  return { gecontroleerd: new Date().toISOString(), site: SITE_URL, score, siteChecks: site, paginas: paginas.sort((a, b) => a.score - b.score || a.pad.localeCompare(b.pad)) };
+}
+
+app.get('/api/beheer/seo/scan', async (req, res) => {
+  const vers = req.query.vers === '1';
+  if (vers || !scanCache || Date.now() - Date.parse(scanCache.gecontroleerd) > 15 * 60_000) {
+    scanBezig ??= scanSite().finally(() => { scanBezig = null; });
+    scanCache = await scanBezig;
+  }
+  res.set('Cache-Control', 'no-store').json(scanCache);
+});
+
+app.get('/api/beheer/seo', async (req, res) => {
+  const dagen = [7, 30, 90].includes(Number(req.query.dagen)) ? Number(req.query.dagen) : 30;
+  const tot = nu().datum, van = plusDagen(tot, -(dagen - 1)), vorigeVan = plusDagen(van, -dagen), vorigeTot = plusDagen(van, -1);
+  const [perDag, landing, machines, vorige, allen, woorden, checklist, reviews] = await Promise.all([
+    db.query(`SELECT dag, count(DISTINCT bezoeker)::int AS bezoekers FROM bezoeken
+               WHERE dag BETWEEN $1 AND $2 AND bron = 'Google' GROUP BY dag`, [van, tot]),
+    db.query(`SELECT pad, count(DISTINCT dag || bezoeker)::int AS bezoekers FROM bezoeken
+               WHERE dag BETWEEN $1 AND $2 AND bron = ANY($3) GROUP BY pad ORDER BY 2 DESC LIMIT 10`, [van, tot, ZOEKMACHINES]),
+    db.query(`SELECT bron, count(DISTINCT dag || bezoeker)::int AS bezoekers FROM bezoeken
+               WHERE dag BETWEEN $1 AND $2 AND bron = ANY($3) GROUP BY bron ORDER BY 2 DESC`, [van, tot, ZOEKMACHINES]),
+    db.query(`SELECT count(DISTINCT dag || bezoeker)::int AS n FROM bezoeken
+               WHERE dag BETWEEN $1 AND $2 AND bron = 'Google'`, [vorigeVan, vorigeTot]),
+    db.query(`SELECT count(DISTINCT dag || bezoeker)::int AS n FROM bezoeken WHERE dag BETWEEN $1 AND $2`, [van, tot]),
+    db.query('SELECT id, woord, positie, vorige, beste, gemeten FROM seo_woorden ORDER BY positie NULLS LAST, woord'),
+    db.query('SELECT sleutel, klaar, datum FROM seo_checklist'),
+    db.query('SELECT dag, aantal, score::float AS score FROM seo_reviews ORDER BY dag DESC LIMIT 60'),
+  ]);
+  const map = new Map(perDag.rows.map(r => [r.dag, r.bezoekers]));
+  const reeks = [];
+  for (let i = 0; i < dagen; i++) { const dag = plusDagen(van, i); reeks.push({ dag, bezoekers: map.get(dag) || 0 }); }
+  res.set('Cache-Control', 'no-store').json({
+    vandaag: tot, site: SITE_URL, dagen: reeks, landing: landing.rows, machines: machines.rows,
+    vorige: vorige.rows[0].n, alleBezoekers: allen.rows[0].n,
+    woorden: woorden.rows, checklist: Object.fromEntries(checklist.rows.map(r => [r.sleutel, { klaar: r.klaar, datum: r.datum }])),
+    reviews: reviews.rows,
+  });
+});
+
+app.put('/api/beheer/seo/checklist/:sleutel', async (req, res) => {
+  const sleutel = req.params.sleutel;
+  if (!CHECKLIST.includes(sleutel)) return res.status(400).json({ fout: 'Onbekende stap.' });
+  const klaar = req.body?.klaar === true;
+  await db.query(`INSERT INTO seo_checklist (sleutel, klaar, datum) VALUES ($1, $2, $3)
+                  ON CONFLICT (sleutel) DO UPDATE SET klaar = EXCLUDED.klaar, datum = EXCLUDED.datum`,
+    [sleutel, klaar, klaar ? nu().datum : null]);
+  res.json({ ok: true });
+});
+
+app.post('/api/beheer/seo/woorden', async (req, res) => {
+  const woord = tekst(req.body?.woord, 80).toLowerCase().replace(/\s+/g, ' ');
+  if (woord.length < 2) return res.status(400).json({ fout: 'Vul een zoekwoord in.' });
+  const { rows: [{ n }] } = await db.query('SELECT count(*)::int AS n FROM seo_woorden');
+  if (n >= 50) return res.status(400).json({ fout: 'Je volgt al 50 zoekwoorden. Verwijder er eerst een.' });
+  const { rows } = await db.query('INSERT INTO seo_woorden (woord) VALUES ($1) ON CONFLICT (woord) DO NOTHING RETURNING id', [woord]);
+  if (!rows.length) return res.status(400).json({ fout: 'Dat zoekwoord volg je al.' });
+  res.status(201).json({ ok: true, id: rows[0].id });
+});
+
+app.put('/api/beheer/seo/woorden/:id', async (req, res) => {
+  if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ fout: 'Ongeldig zoekwoord.' });
+  const ruw = req.body?.positie;
+  const positie = ruw === null || ruw === '' ? null : Number(ruw);
+  if (positie !== null && (!Number.isInteger(positie) || positie < 1 || positie > 100)) return res.status(400).json({ fout: 'Vul een plaats van 1 tot 100 in, of laat leeg als je niet gevonden wordt.' });
+  const { rowCount } = await db.query(
+    `UPDATE seo_woorden SET vorige = positie, positie = $2, gemeten = $3,
+            beste = CASE WHEN $2::int IS NULL THEN beste ELSE LEAST(COALESCE(beste, $2::int), $2::int) END
+      WHERE id = $1`, [req.params.id, positie, nu().datum]);
+  if (!rowCount) return res.status(404).json({ fout: 'Dat zoekwoord bestaat niet meer.' });
+  res.json({ ok: true });
+});
+
+app.delete('/api/beheer/seo/woorden/:id', async (req, res) => {
+  if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ fout: 'Ongeldig zoekwoord.' });
+  await db.query('DELETE FROM seo_woorden WHERE id = $1', [req.params.id]);
+  res.json({ ok: true });
+});
+
+app.post('/api/beheer/seo/reviews', async (req, res) => {
+  const aantal = Number(req.body?.aantal);
+  const ruw = req.body?.score;
+  const score = ruw === null || ruw === '' || ruw === undefined ? null : Number(String(ruw).replace(',', '.'));
+  if (!Number.isInteger(aantal) || aantal < 0 || aantal > 100_000) return res.status(400).json({ fout: 'Vul het aantal reviews in.' });
+  if (score !== null && (!(score >= 1 && score <= 5))) return res.status(400).json({ fout: 'De score ligt tussen 1 en 5, bv. 4,8.' });
+  await db.query(`INSERT INTO seo_reviews (dag, aantal, score) VALUES ($1, $2, $3)
+                  ON CONFLICT (dag) DO UPDATE SET aantal = EXCLUDED.aantal, score = EXCLUDED.score`,
+    [nu().datum, aantal, score === null ? null : Math.round(score * 10) / 10]);
+  res.json({ ok: true });
 });
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
