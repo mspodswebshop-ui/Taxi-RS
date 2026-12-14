@@ -120,7 +120,7 @@
     $('nVandaag').textContent = boekingen.filter(b => actief(b) && b.datum === vandaag).length;
     $('nKomend').textContent = boekingen.filter(filters.komend).length;
     $('nTotaal').textContent = boekingen.length;
-    document.title = (boekingen.filter(filters.nieuw).length ? `(${boekingen.filter(filters.nieuw).length}) ` : '') + 'Weblity · Beheer';
+    document.title = (boekingen.filter(filters.nieuw).length ? `(${boekingen.filter(filters.nieuw).length}) ` : '') + 'Digital Direct · Beheer';
 
     const q = zoekterm.toLowerCase();
     let lijst = boekingen.filter(filters[filter]);
@@ -166,9 +166,9 @@
     const taal = ['nl', 'fr'].includes(b.taal) ? b.taal : 'en';
     const dag = new Intl.DateTimeFormat({ en: 'en-GB', nl: 'nl-BE', fr: 'fr-BE' }[taal], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(alsDatum(b.datum));
     const bericht = {
-      nl: `Dag ${voornaam}, hier Weblity. Je gesprek over "${b.dienst}" op ${dag} om ${b.tijd} is bevestigd. Tot dan!`,
-      en: `Hi ${voornaam}, this is Weblity. Your call about "${b.dienst}" on ${dag} at ${b.tijd} (Belgian time) is confirmed. Talk soon!`,
-      fr: `Bonjour ${voornaam}, ici Weblity. Votre appel au sujet de « ${b.dienst} » le ${dag} à ${b.tijd} (heure belge) est confirmé. À bientôt !`,
+      nl: `Dag ${voornaam}, hier Digital Direct. Je gesprek over "${b.dienst}" op ${dag} om ${b.tijd} is bevestigd. Tot dan!`,
+      en: `Hi ${voornaam}, this is Digital Direct. Your call about "${b.dienst}" on ${dag} at ${b.tijd} (Belgian time) is confirmed. Talk soon!`,
+      fr: `Bonjour ${voornaam}, ici Digital Direct. Votre appel au sujet de « ${b.dienst} » le ${dag} à ${b.tijd} (heure belge) est confirmé. À bientôt !`,
     }[taal];
     k('.js-whatsapp').href = `https://wa.me/${waNummer(b.telefoon)}?text=${encodeURIComponent(bericht)}`;
 
@@ -247,7 +247,7 @@
     uit.textContent = 'Bezig…';
     try {
       if (await Notification.requestPermission() !== 'granted') {
-        uit.textContent = 'Meldingen zijn geweigerd. Zet ze aan in de instellingen van je toestel bij Weblity en probeer opnieuw.';
+        uit.textContent = 'Meldingen zijn geweigerd. Zet ze aan in de instellingen van je toestel bij Digital Direct en probeer opnieuw.';
         return;
       }
       const { sleutel } = await api('/api/beheer/push');

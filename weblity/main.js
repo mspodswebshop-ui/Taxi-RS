@@ -1,4 +1,4 @@
-// Weblity — gedeeld gedrag voor alle pagina's: menu, animaties en de schermen
+// Digital Direct — gedeeld gedrag voor alle pagina's: menu, animaties en de schermen
 // van de projecten. Alles hier is versiering: zonder dit script blijft elke
 // pagina leesbaar en bruikbaar.
 (() => {

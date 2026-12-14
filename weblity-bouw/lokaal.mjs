@@ -10,8 +10,8 @@ export const LOKAAL = [
   {
     pad: 'website-laten-maken-antwerpen.html',
     link: 'Website laten maken in Antwerpen',
-    titel: 'Website laten maken in Antwerpen | Weblity',
-    beschrijving: 'Website laten maken in Antwerpen? Weblity bouwt snelle, moderne websites voor zelfstandigen en kmo’s in Antwerpen en omgeving. Gratis kennismakingsgesprek.',
+    titel: 'Website laten maken in Antwerpen | Digital Direct',
+    beschrijving: 'Website laten maken in Antwerpen? Digital Direct bouwt snelle, moderne websites voor zelfstandigen en kmo’s in Antwerpen en omgeving. Gratis kennismakingsgesprek.',
     kicker: 'Antwerpen en omgeving',
     h1: 'Website laten maken in <em>Antwerpen</em>',
     intro: 'Een website die snel laadt, goed gevonden wordt in Google en bezoekers laat bellen, boeken of bestellen. Gemaakt door een team dat je stad kent.',
@@ -39,8 +39,8 @@ export const LOKAAL = [
   {
     pad: 'webshop-laten-maken.html',
     link: 'Webshop laten maken',
-    titel: 'Webshop laten maken in België | Weblity',
-    beschrijving: 'Webshop laten maken? Weblity bouwt webshops met Bancontact, kaartbetaling en een eenvoudig beheer voor je producten en bestellingen. Vraag een gratis gesprek aan.',
+    titel: 'Webshop laten maken in België | Digital Direct',
+    beschrijving: 'Webshop laten maken? Digital Direct bouwt webshops met Bancontact, kaartbetaling en een eenvoudig beheer voor je producten en bestellingen. Gratis gesprek.',
     kicker: 'Online verkopen',
     h1: 'Webshop laten <em>maken</em>',
     intro: 'Een webshop die vertrouwen geeft, snel afrekent met Bancontact of kaart en waarin je zelf je producten en bestellingen beheert.',
@@ -68,8 +68,8 @@ export const LOKAAL = [
   {
     pad: 'website-zelfstandige-kmo.html',
     link: 'Website voor zelfstandigen en kmo’s',
-    titel: 'Website voor zelfstandigen en kmo’s | Weblity',
-    beschrijving: 'Een professionele website voor je zaak, zonder gedoe. Weblity maakt websites voor zelfstandigen en kmo’s in België, met boekingen en WhatsApp.',
+    titel: 'Website voor zelfstandigen en kmo’s | Digital Direct',
+    beschrijving: 'Een professionele website voor je zaak, zonder gedoe. Digital Direct maakt websites voor zelfstandigen en kmo’s in België, met boekingen en WhatsApp.',
     kicker: 'Voor jouw zaak',
     h1: 'Een website voor <em>zelfstandigen</em> en kmo’s',
     intro: 'Je bent bezig met je zaak, niet met websites. Wij zorgen voor een site die er professioneel uitziet, klanten oplevert en waar je geen omkijken naar hebt.',

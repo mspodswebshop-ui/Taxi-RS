@@ -1,4 +1,4 @@
-// Weblity — het projectformulier (contact.html).
+// Digital Direct — het projectformulier (contact.html).
 // Stuurt de aanvraag naar de server van weblity-beheer, die ze bewaart in de
 // database en een pushmelding stuurt. Er verschijnt alleen een bevestiging als
 // de server de aanvraag echt heeft opgeslagen. Lukt dat niet, dan krijgt de

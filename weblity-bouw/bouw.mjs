@@ -1,4 +1,4 @@
-// Weblity — bouwt alle HTML-pagina's van weblity/ uit herbruikbare stukken,
+// Digital Direct — bouwt alle HTML-pagina's van weblity/ uit herbruikbare stukken,
 // in drie talen: Engels (hoofdtaal, in de hoofdmap), Nederlands (nl/) en Frans (fr/).
 //
 //   node weblity-bouw/bouw.mjs
@@ -105,7 +105,7 @@ ${ld}
     return `
 <header class="kop">
   <div class="wrap kop__in">
-    <a class="logo" href="${l}index.html" aria-label="${T.home}">Web<em>lity</em></a>
+    <a class="logo" href="${l}index.html" aria-label="${T.home}">Digital <em>Direct</em></a>
     <nav class="menu" id="menu" aria-label="${T.hoofdmenu}">
       <div class="menu__groep">
         <a href="${l}services.html" style="--n:0"${dienstActief ? ' aria-current="page"' : ''}>${T.diensten}</a>
@@ -130,7 +130,7 @@ ${ld}
   <div class="wrap">
     <div class="voet__in">
       <div class="voet__merk">
-        <a class="logo" href="${l}index.html">Web<em>lity</em></a>
+        <a class="logo" href="${l}index.html">Digital <em>Direct</em></a>
         <p class="voet__slogan">${I.slogan}</p>
         <p>${esc(I.intro)}</p>
       </div>
@@ -151,7 +151,7 @@ ${ld}
         </ul>
       </div>
     </div>
-    <div class="voet__onder"><span>© <span id="jaar">2026</span> Weblity. ${T.rechten}</span><span>${T.basis}</span></div>
+    <div class="voet__onder"><span>© <span id="jaar">2026</span> Digital Direct. ${T.rechten}</span><span>${T.basis}</span></div>
   </div>
 </footer>
 
@@ -389,7 +389,7 @@ ${oproep({ h2: T.dienstenOproep, tekst: T.dienstenOproepTekst })}`,
     const vraag = encodeURIComponent(d.waarde);
     pagina({
       pad: `${d.slug}.html`, actief: d.slug,
-      titel: [3, 2, 1, 0].map(n => n ? `${d.titel} — ${d.aanbod.slice(0, n).map(a => a.t).join(', ')} | Weblity` : `${d.titel} | Weblity`).find(t => t.length <= 62),
+      titel: [3, 2, 1, 0].map(n => n ? `${d.titel} — ${d.aanbod.slice(0, n).map(a => a.t).join(', ')} | Digital Direct` : `${d.titel} | Digital Direct`).find(t => t.length <= 62),
       beschrijving: d.seo,
       jsonld: [
         { '@context': 'https://schema.org', '@type': 'Service', name: d.titel, serviceType: d.waarde, description: d.seo, url: adres(TAAL, d.slug + '.html'), areaServed: 'Worldwide', inLanguage: TAAL, provider: { '@type': 'ProfessionalService', name: SITE.naam, url: SITE.url + '/' } },
@@ -745,7 +745,7 @@ ${oproep({ h2: 'Klaar voor een website die <em>werkt</em>?' })}`;
   // Render toont deze pagina voor elk onbekend adres, ook in nl/ of fr/, dus
   // alle links en bestanden gaan vanaf de hoofdmap ("/").
   if (TAAL === 'en') {
-    const html = kopHtml({ titel: 'Page not found | Weblity', beschrijving: 'This page does not exist (anymore).', pad: '404.html', basis: '/', eenTaal: true })
+    const html = kopHtml({ titel: 'Page not found | Digital Direct', beschrijving: 'This page does not exist (anymore).', pad: '404.html', basis: '/', eenTaal: true })
       .replace('<meta name="theme-color"', '<meta name="robots" content="noindex">\n<meta name="theme-color"')
       .replace(/<link rel="canonical"[^>]*>\n/, '')
       + menuHtml('', 'index.html', '/')
@@ -769,7 +769,7 @@ for (const [oud, { naar, ankers = {} }] of Object.entries(DOORSTUREN)) {
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex">
-<title>Weblity</title>
+<title>Digital Direct</title>
 <link rel="canonical" href="${SITE.url}/${naar}">
 <script>(function(){var a=${JSON.stringify(ankers)},h=location.hash.slice(1);location.replace((a[h]||${JSON.stringify(naar)})+location.search+(a[h]?'':location.hash));})();</script>
 <meta http-equiv="refresh" content="0; url=${naar}">

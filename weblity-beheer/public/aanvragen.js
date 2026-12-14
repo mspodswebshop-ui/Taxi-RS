@@ -72,11 +72,11 @@
     const voornaam = a.naam.split(' ')[0];
     // Een antwoord in de taal waarin de klant het formulier invulde.
     const taal = ['nl', 'fr'].includes(a.taal) ? a.taal : 'en';
-    const onderwerp = { en: `Your project request at Weblity (#${a.id})`, nl: `Je projectaanvraag bij Weblity (#${a.id})`, fr: `Votre demande de projet chez Weblity (#${a.id})` }[taal];
+    const onderwerp = { en: `Your project request at Digital Direct (#${a.id})`, nl: `Je projectaanvraag bij Digital Direct (#${a.id})`, fr: `Votre demande de projet chez Digital Direct (#${a.id})` }[taal];
     const tekst = {
-      en: `Hi ${voornaam},\n\nThank you for your project request for ${a.dienst}.\n\n\n\nKind regards,\nWeblity`,
-      nl: `Dag ${voornaam},\n\nBedankt voor je projectaanvraag voor ${a.dienst}.\n\n\n\nMet vriendelijke groeten,\nWeblity`,
-      fr: `Bonjour ${voornaam},\n\nMerci pour votre demande de projet concernant ${a.dienst}.\n\n\n\nCordialement,\nWeblity`,
+      en: `Hi ${voornaam},\n\nThank you for your project request for ${a.dienst}.\n\n\n\nKind regards,\nDigital Direct`,
+      nl: `Dag ${voornaam},\n\nBedankt voor je projectaanvraag voor ${a.dienst}.\n\n\n\nMet vriendelijke groeten,\nDigital Direct`,
+      fr: `Bonjour ${voornaam},\n\nMerci pour votre demande de projet concernant ${a.dienst}.\n\n\n\nCordialement,\nDigital Direct`,
     }[taal];
     k('.js-antwoord').href = `mailto:${a.email}?subject=${encodeURIComponent(onderwerp)}&body=${encodeURIComponent(tekst)}`;
 

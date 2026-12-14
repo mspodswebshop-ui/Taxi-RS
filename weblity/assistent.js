@@ -1,4 +1,4 @@
-// Weblity — de assistent rechtsonder (alle pagina's).
+// Digital Direct — de assistent rechtsonder (alle pagina's).
 //
 // Werkt helemaal in de browser: geen AI-dienst, geen API-sleutel, geen kosten.
 // Hij herkent aan trefwoorden waarover een vraag gaat (in het Engels,

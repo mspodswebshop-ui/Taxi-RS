@@ -1,4 +1,4 @@
-// Weblity — de boekpagina (book.html).
+// Digital Direct — de boekpagina (book.html).
 // Haalt de vrije uren op bij de boekingsserver, laat de bezoeker een dienst,
 // dag en uur kiezen en stuurt de boeking in. Lukt dat om welke reden ook niet,
 // dan kan de bezoeker altijd nog via WhatsApp of telefoon boeken.

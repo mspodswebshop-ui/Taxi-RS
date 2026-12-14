@@ -39,7 +39,7 @@
       d: 'Vraag elke tevreden klant om een review. Je vindt een deelbare reviewlink in je Bedrijfsprofiel ("Vraag om reviews").' },
     { id: 'reviews-20', t: '20 Google-reviews',
       d: 'Vanaf een twintigtal goede reviews scoor je merkbaar beter in Google Maps.' },
-    { id: 'domein', t: 'Eigen domeinnaam (bv. weblity.be)',
+    { id: 'domein', t: 'Eigen domeinnaam (bv. digitaldirect.be)',
       d: 'Een eigen domein ziet er professioneler uit en klanten onthouden het makkelijker. Koop hem bij bv. Combell, One.com of Cloudflare en koppel hem in Render.' },
     { id: 'socials', t: 'Link naar je website op Instagram, TikTok, Facebook en LinkedIn',
       d: 'Zet in elke bio je link met ?ref=, bv. ?ref=instagram, zodat je bij Bezoekers ziet waar mensen vandaan komen.' },
@@ -47,14 +47,14 @@
 
   // ---------- Teksten voor het Google Bedrijfsprofiel ----------
   const TEKSTEN = [
-    { t: 'Bedrijfsnaam', w: 'Weblity' },
+    { t: 'Bedrijfsnaam', w: 'Digital Direct' },
     { t: 'Hoofdcategorie', w: 'Websiteontwerper' },
     { t: 'Extra categorieën', w: 'Internetmarketingservice, Softwarebedrijf, Bureau voor zoekmachineoptimalisatie' },
-    { t: 'Beschrijving (max. 750 tekens)', w: 'Weblity maakt snelle, moderne websites, webshops en webapplicaties voor zelfstandigen en kmo’s in Antwerpen en heel België. Elke website is gebouwd om gevonden te worden in Google en om bezoekers te laten bellen, boeken of bestellen. Daarnaast helpen we met AI-oplossingen zoals chatbots en assistenten, data-analyse met overzichtelijke dashboards en het automatiseren van repetitief werk. We werken in het Nederlands, Frans en Engels. Je krijgt een duidelijk voorstel en prijs vooraf, en als je wilt een eenvoudig beheer om zelf je teksten, prijzen en foto’s aan te passen. Boek een gratis kennismakingsgesprek via onze website of stuur ons een bericht op WhatsApp.' },
+    { t: 'Beschrijving (max. 750 tekens)', w: 'Digital Direct maakt snelle, moderne websites, webshops en webapplicaties voor zelfstandigen en kmo’s in Antwerpen en heel België. Elke website is gebouwd om gevonden te worden in Google en om bezoekers te laten bellen, boeken of bestellen. Daarnaast helpen we met AI-oplossingen zoals chatbots en assistenten, data-analyse met overzichtelijke dashboards en het automatiseren van repetitief werk. We werken in het Nederlands, Frans en Engels. Je krijgt een duidelijk voorstel en prijs vooraf, en als je wilt een eenvoudig beheer om zelf je teksten, prijzen en foto’s aan te passen. Boek een gratis kennismakingsgesprek via onze website of stuur ons een bericht op WhatsApp.' },
     { t: 'Diensten', w: 'Website laten maken\nWebshop laten maken\nWebapplicatie op maat\nZoekmachineoptimalisatie (SEO)\nAI-chatbot voor je website\nData-analyse en dashboards\nBedrijfsautomatisering\nOnderhoud en hosting van websites' },
     { t: 'Servicegebied', w: 'Antwerpen, Mechelen, Lier, Brasschaat, Schoten, Mortsel, Edegem, Kontich, Gent, Brussel, België' },
-    { t: 'Eerste bericht (post)', w: 'Nieuw bij Weblity: laat je website maken die echt gevonden wordt in Google. Snel op elke gsm, met knoppen om te bellen, WhatsAppen of te boeken. Boek vandaag nog een gratis kennismakingsgesprek!' },
-    { t: 'Vraag om een review (WhatsApp)', w: 'Hoi! Bedankt om met Weblity te werken. Zou je ons willen helpen met een korte Google-review? Het duurt maar een minuutje en helpt ons enorm: [plak hier je reviewlink]' },
+    { t: 'Eerste bericht (post)', w: 'Nieuw bij Digital Direct: laat je website maken die echt gevonden wordt in Google. Snel op elke gsm, met knoppen om te bellen, WhatsAppen of te boeken. Boek vandaag nog een gratis kennismakingsgesprek!' },
+    { t: 'Vraag om een review (WhatsApp)', w: 'Hoi! Bedankt om met Digital Direct te werken. Zou je ons willen helpen met een korte Google-review? Het duurt maar een minuutje en helpt ons enorm: [plak hier je reviewlink]' },
   ];
 
   let dagen = 30, data = null, scan = null, laden = false;

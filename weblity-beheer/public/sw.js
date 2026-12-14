@@ -5,7 +5,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let data = {};
   try { data = e.data.json(); } catch { /* lege of onleesbare melding */ }
-  e.waitUntil(self.registration.showNotification(data.titel || 'Weblity', {
+  e.waitUntil(self.registration.showNotification(data.titel || 'Digital Direct', {
     body: data.bericht || 'Er is iets nieuws in je boekingen.',
     icon: 'icon-192.png',
     badge: 'icon-192.png',

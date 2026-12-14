@@ -1,4 +1,4 @@
-// Weblity — projecten filteren op categorie (projects.html).
+// Digital Direct — projecten filteren op categorie (projects.html).
 (() => {
   'use strict';
   const knoppen = [...document.querySelectorAll('.filter button')];

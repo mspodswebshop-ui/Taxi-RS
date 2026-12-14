@@ -1,4 +1,4 @@
-// Weblity-boekingen: de API voor de website en het beheerscherm.
+// Digital Direct-boekingen: de API voor de website en het beheerscherm.
 //
 // Twee soorten bezoekers:
 //   - de website (weblity.onrender.com) vraagt de vrije uren op en stuurt
@@ -633,7 +633,7 @@ app.delete('/api/beheer/push', async (req, res) => {
 });
 
 app.post('/api/beheer/testmelding', async (req, res) => {
-  const n = await stuurMelding('Testmelding van Weblity', 'Als je dit ziet, werken de meldingen.');
+  const n = await stuurMelding('Testmelding van Digital Direct', 'Als je dit ziet, werken de meldingen.');
   if (!n) return res.status(502).json({ fout: 'De testmelding kwam op geen enkel toestel aan. Zet de meldingen op dit toestel uit en weer aan.' });
   res.json({ ok: true, toestellen: n });
 });
@@ -696,7 +696,7 @@ function controleerPagina(url, html, status, ms) {
 
 async function haal(url, ms = 15_000) {
   const begin = Date.now();
-  const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'WeblitySeoControle/1.0' } });
+  const r = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(ms), headers: { 'User-Agent': 'DigitalDirectSeoControle/1.0' } });
   const tekstInhoud = await r.text();
   return { status: r.status, tekst: tekstInhoud, ms: Date.now() - begin };
 }
@@ -719,7 +719,7 @@ async function scanSite() {
   } catch { site.push({ id: 'robots', ok: false, tekst: 'robots.txt niet bereikbaar' }); }
   site.push({ id: 'https', ok: SITE_URL.startsWith('https://'), tekst: SITE_URL.startsWith('https://') ? 'Beveiligde verbinding (https)' : 'Geen https' });
   const eigenDomein = !/\.onrender\.com$|\.netlify\.app$|\.github\.io$|\.vercel\.app$/.test(new URL(SITE_URL).hostname);
-  site.push({ id: 'domein', ok: eigenDomein, tekst: eigenDomein ? 'Eigen domeinnaam' : 'Nog geen eigen domeinnaam (bv. weblity.be): Google en klanten vertrouwen een eigen domein meer' });
+  site.push({ id: 'domein', ok: eigenDomein, tekst: eigenDomein ? 'Eigen domeinnaam' : 'Nog geen eigen domeinnaam (bv. digitaldirect.be): Google en klanten vertrouwen een eigen domein meer' });
 
   if (!urls.length) urls = [SITE_URL + '/'];
   const paginas = [];
@@ -846,4 +846,4 @@ app.use((err, req, res, next) => {
 });
 
 await maakTabellen();
-app.listen(PORT, () => console.log(`Weblity-beheer draait op poort ${PORT}`));
+app.listen(PORT, () => console.log(`Digital Direct-beheer draait op poort ${PORT}`));
