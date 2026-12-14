@@ -137,6 +137,12 @@ export default async function Home() {
             Inloggen
           </Link>
         </p>
+        <p className="mt-2 text-xs">
+          Made by{" "}
+          <a href="https://weblity.onrender.com/" target="_blank" rel="noopener" className="font-semibold underline hover:text-white">
+            Weblity
+          </a>
+        </p>
       </footer>
     </div>
   );

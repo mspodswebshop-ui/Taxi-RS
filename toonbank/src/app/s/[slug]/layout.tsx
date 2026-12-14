@@ -114,6 +114,12 @@ export default async function StoreLayout({ children, params }: { children: Reac
         <p className="pb-6 text-center text-xs text-ink-400">
           © {new Date().getFullYear()} {store.name} · Gemaakt met <Link href="/" className="hover:underline">Toonbank</Link>
         </p>
+        <p className="pb-6 -mt-4 text-center text-xs text-ink-400">
+          Made by{" "}
+          <a href="https://weblity.onrender.com/" target="_blank" rel="noopener" className="font-semibold underline">
+            Weblity
+          </a>
+        </p>
       </footer>
     </div>
   );
