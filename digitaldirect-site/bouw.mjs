@@ -111,7 +111,7 @@ function schrijf(pad, html, meta) {
 // ---------------------------------------------------------------- vaste stukken
 function kop({ taal, pad, titel, beschrijving, alt = null, jsonld = [], noindex = false, ogType = 'website', ogBeeld = '/og-image.png' }) {
   const o = OVERRIDE[pad] || {};
-  titel = o.titel || titel; beschrijving = o.beschrijving || beschrijving;
+  titel = prijsIn(taal, o.titel || titel); beschrijving = prijsIn(taal, o.beschrijving || beschrijving);
   const alternates = alt ? Object.entries(alt).filter(([, p]) => p) : [];
   const hreflang = alternates.length > 1
     ? alternates.map(([t, p]) => `<link rel="alternate" hreflang="${t}" href="${url(p)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${url(alt.nl || alternates[0][1])}">\n` : '';
@@ -149,6 +149,41 @@ ${ld}
 ` };
 }
 
+// Mobiel menu (smartphone & tablet): schuift van rechts in, diensten in uitklapbare categorieën.
+const MM_CATS = { web: ['website', 'webshop', 'onderhoud'], ai: ['chatbot', 'ai', 'automatisering'], groei: ['data', 'dashboards', 'seo'] };
+function mobielMenu(taal, actief, taalLinks) {
+  const T = UI[taal], M = T.mm;
+  const link = (href, label, huidig) => `<li><a class="mm-link" href="${href}"${huidig ? ' aria-current="page"' : ''}>${label}</a></li>`;
+  const cats = Object.entries(MM_CATS).map(([k, ids]) => `<li class="mm-cat">
+        <button class="mm-uitklap" type="button" aria-expanded="false" aria-controls="mm-${k}">${M.cats[k]}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="mm-paneel" id="mm-${k}"><ul class="mm-sub">${ids.map(id => { const d = DIENSTEN.find(x => x.id === id); return `<li><a href="${dienstPad(d, taal)}">${ic(d.icoon)}<span>${esc(d[taal].naam)}</span><small>${UI[taal].vanaf} ${euro(taal, PRIJS[d.pakketten[0].prijs])}${d.pakketten[0].perMaand ? UI[taal].perMaand : ''}</small></a></li>`; }).join('')}</ul></div>
+      </li>`).join('\n      ');
+  return `<div class="mm-achter" data-mm-achter hidden></div>
+<div class="mm" id="mmenu" role="dialog" aria-modal="true" aria-label="${T.menu}" hidden>
+  <div class="mm-kop"><span class="logo"><span class="logo-m" aria-hidden="true"></span><span>Digital<b>Direct</b></span></span><button class="mm-sluit" type="button" aria-label="${M.sluit}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <nav class="mm-nav" aria-label="${T.menu}">
+    <ul class="mm-lijst">
+      ${link(padVan(taal, ''), T.home, actief === 'home')}
+      <li class="mm-groep"><span class="mm-titel">${T.nav.diensten}</span>
+        <ul class="mm-cats">
+      ${cats}
+          <li><a class="mm-alles" href="${padVan(taal, PAGINAS.diensten[taal])}">${M.alle} ${ic('pijl')}</a></li>
+        </ul>
+      </li>
+      ${link(padVan(taal, PAGINAS.prijzen[taal]), T.nav.prijzen, actief === 'prijzen')}
+      ${link(padVan(taal, PAGINAS.projecten[taal]), M.portfolio, actief === 'projecten')}
+      ${link(padVan(taal, PAGINAS.werkwijze[taal]) + '#over', M.over, actief === 'werkwijze')}
+      ${link(padVan(taal, PAGINAS.blog[taal]), T.nav.blog, actief === 'blog')}
+      ${link(padVan(taal, PAGINAS.contact[taal]), T.nav.contact, actief === 'contact')}
+    </ul>
+  </nav>
+  <div class="mm-voet">
+    <div class="mm-talen" role="group" aria-label="${M.taal}">${taalLinks}</div>
+    <a class="knop knop-groot mm-cta" href="${padVan(taal, PAGINAS.offerte[taal])}" data-event="cta_offerte">${T.cta} ${ic('pijl')}</a>
+  </div>
+</div>`;
+}
+
 function header(taal, actief, alt) {
   const T = UI[taal];
   const navItem = (k, label) => `<a href="${padVan(taal, PAGINAS[k][taal])}"${actief === k ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -175,9 +210,10 @@ function header(taal, actief, alt) {
       <div class="talen" role="group" aria-label="Taal / Language">${taalLinks}</div>
       <a class="knop knop-klein" href="${padVan(taal, PAGINAS.offerte[taal])}">${T.cta}</a>
     </nav>
-    <button class="hamburger" aria-expanded="false" aria-controls="nav" aria-label="${T.menu}"><span></span><span></span></button>
+    <button class="hamburger" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="${T.mm.open}" data-label-open="${T.mm.open}" data-label-sluit="${T.mm.sluit}"><span></span><span></span><span></span></button>
   </div>
 </header>
+${mobielMenu(taal, actief, taalLinks)}
 <main id="inhoud">`;
 }
 
@@ -365,7 +401,7 @@ for (const taal of TALEN) {
         <a class="knop knop-groot" href="${P('offerte')}" data-event="cta_offerte">${T.ctaLang} ${ic('pijl')}</a>
         <a class="knop knop-ghost" href="${P('prijzen')}#calculator">${T.dienst.calcLink}</a>
       </div>
-      <ul class="bewijs" data-reveal>${H.bewijs.map(b => `<li>${ic('check')}${b}</li>`).join('')}</ul>
+      <ul class="bewijs" data-reveal>${H.bewijs.map(b => `<li>${ic('check')}${esc(prijsIn(taal, b))}</li>`).join('')}</ul>
     </div>
     ${scene(taal)}
   </div>
@@ -459,7 +495,7 @@ ${ctaBlok(taal, T.dienst.offerteH2, T.dienst.offerteTekst, d.id)}`;
   // ---------------- Prijzen + calculator
   {
     const R = T.prijzen_, C = T.calc;
-    const calcPrijzen = Object.fromEntries(Object.entries(PRIJS).filter(([k]) => /^(calc_|website_|webshop_|chatbot_|auto_|dashboard|onderhoud_)/.test(k)));
+    const calcPrijzen = Object.fromEntries(Object.entries(PRIJS).filter(([k]) => /^(calc_|website_|webshop_|chatbot_|ai_|auto_|data_|dashboard|seo_|onderhoud_)/.test(k)));
     const body = `<section class="pagina-kop wrap"><h1 data-reveal>${R.h1}</h1><p class="lead" data-reveal>${R.intro}</p></section>
 <section class="sectie wrap" id="calculator">${sectieKop('', R.calcH2, T.indicatief)}
 <div class="calc" data-calc data-prijzen='${esc(JSON.stringify(calcPrijzen))}' data-offerte="${P('offerte')}">
@@ -468,7 +504,7 @@ ${ctaBlok(taal, T.dienst.offerteH2, T.dienst.offerteTekst, d.id)}`;
     <div class="calc-veld" data-voor="website webshop"><label for="c-paginas">${C.paginas}: <output id="o-paginas">5</output></label><input id="c-paginas" name="paginas" type="range" min="1" max="30" value="5"></div>
     <div class="calc-veld" data-voor="webshop"><label for="c-producten">${C.producten}: <output id="o-producten">50</output></label><input id="c-producten" name="producten" type="range" min="10" max="1000" step="10" value="50"></div>
     <div class="calc-veld" data-voor="website webshop chatbot"><label for="c-talen">${C.talen}: <output id="o-talen">1</output></label><input id="c-talen" name="talen" type="range" min="1" max="3" value="1"></div>
-    <div class="calc-veld" data-voor="automatisering dashboard webshop"><label for="c-koppelingen">${C.koppelingen}: <output id="o-koppelingen">1</output></label><input id="c-koppelingen" name="koppelingen" type="range" min="0" max="8" value="1"></div>
+    <div class="calc-veld" data-voor="automatisering dashboard webshop ai"><label for="c-koppelingen">${C.koppelingen}: <output id="o-koppelingen">1</output></label><input id="c-koppelingen" name="koppelingen" type="range" min="0" max="8" value="1"></div>
     <fieldset data-voor="website webshop"><legend>${C.extra}</legend><div class="keuzes">${Object.entries(C.extras).map(([k, v]) => `<label class="keuze"><input type="checkbox" name="extra" value="${k}"><span>${v}</span></label>`).join('')}</div></fieldset>
     <fieldset><legend>${C.onderhoud}</legend><div class="keuzes"><label class="keuze"><input type="radio" name="onderhoud" value="" checked><span>${C.geen}</span></label>${['basis', 'plus', 'pro'].map(k => `<label class="keuze"><input type="radio" name="onderhoud" value="${k}"><span>${DIENSTEN.find(x => x.id === 'onderhoud')[taal].pakketNamen[k]} (${euro(taal, PRIJS['onderhoud_' + k])}${T.perMaand})</span></label>`).join('')}</div></fieldset>
   </form>
@@ -502,7 +538,7 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
     const R = T.werkwijze_;
     const body = `<section class="pagina-kop wrap"><h1 data-reveal>${R.h1}</h1><p class="lead" data-reveal>${R.intro}</p></section>
 <section class="sectie wrap"><ol class="tijdlijn">${R.stappen.map((s, i) => `<li data-reveal><span class="nr">${String(i + 1).padStart(2, '0')}</span><div><h2 class="h3">${s.t}</h2><p>${s.d}</p></div></li>`).join('')}</ol></section>
-<section class="sectie wrap smal" data-reveal><h2>${R.overH2}</h2><p class="lead">${R.over}</p></section>
+<section class="sectie wrap smal" id="over" data-reveal><h2>${R.overH2}</h2><p class="lead">${R.over}</p></section>
 ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
     pagina({ taal, pad: P('werkwijze'), titel: R.titel, beschrijving: R.beschrijving, alt: altVan('werkwijze'), actief: 'werkwijze', kruimel: [{ naam: T.nav.werkwijze, pad: P('werkwijze') }], body, type: 'info' });
   }

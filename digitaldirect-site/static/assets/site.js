@@ -30,16 +30,54 @@
 
   // ---------- Menu ----------
   const kop = $('[data-kop]');
-  const nav = $('#nav'), ham = $('.hamburger');
-  ham?.addEventListener('click', () => {
-    const open = ham.getAttribute('aria-expanded') !== 'true';
-    ham.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); document.body.style.overflow = open ? 'hidden' : '';
+  const ham = $('.hamburger'), mm = $('#mmenu'), achter = $('[data-mm-achter]');
+  const html = document.documentElement;
+  const snel = matchMedia('(prefers-reduced-motion: reduce)');
+  let mmTimer;
+  const mmOpen = () => html.classList.contains('mm-open');
+  const focusbaar = () => $$('a[href], button:not([disabled])', mm).filter(el => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden');
+  function zetMenu(open, { focusTerug = true } = {}) {
+    if (!mm || !ham || open === mmOpen()) return;
+    clearTimeout(mmTimer);
+    ham.setAttribute('aria-expanded', String(open));
+    ham.setAttribute('aria-label', open ? ham.dataset.labelSluit : ham.dataset.labelOpen);
+    if (open) {
+      mm.hidden = false; achter.hidden = false;
+      void mm.offsetWidth; // reflow zodat de animatie start
+      html.classList.add('mm-open', 'mm-slot');
+      requestAnimationFrame(() => $('.mm-sluit', mm)?.focus({ preventScroll: true }));
+    } else {
+      html.classList.remove('mm-open');
+      mmTimer = setTimeout(() => { mm.hidden = true; achter.hidden = true; html.classList.remove('mm-slot'); }, snel.matches ? 0 : 420);
+      if (focusTerug) ham.focus({ preventScroll: true });
+    }
+  }
+  ham?.addEventListener('click', () => zetMenu(!mmOpen()));
+  $('.mm-sluit', mm)?.addEventListener('click', () => zetMenu(false));
+  achter?.addEventListener('click', () => zetMenu(false));
+  // Uitklapbare categorieen (een tegelijk open)
+  $$('.mm-uitklap', mm).forEach(b => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    $$('.mm-uitklap', mm).forEach(x => x.setAttribute('aria-expanded', 'false'));
+    b.setAttribute('aria-expanded', String(open));
+  }));
+  // Sluit zodra iemand een pagina kiest
+  $$('a[href]', mm).forEach(a => a.addEventListener('click', () => zetMenu(false, { focusTerug: false })));
+  // Focus binnen het menu houden
+  mm?.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = focusbaar(); if (!f.length) return;
+    const eerste = f[0], laatste = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
+    else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
   });
+  matchMedia('(min-width: 981px)').addEventListener?.('change', e => { if (e.matches) zetMenu(false, { focusTerug: false }); });
+  addEventListener('pageshow', e => { if (e.persisted) zetMenu(false, { focusTerug: false }); });
   const groep = $('.nav-groep'), knop = $('.nav-knop');
   const zetMega = open => { groep?.classList.toggle('open', open); knop?.setAttribute('aria-expanded', String(open)); };
   knop?.addEventListener('click', e => { e.stopPropagation(); zetMega(!groep.classList.contains('open')); });
   document.addEventListener('click', e => { if (groep && !groep.contains(e.target)) zetMega(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { zetMega(false); if (nav?.classList.contains('open')) ham.click(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { zetMega(false); if (mmOpen()) zetMenu(false); } });
   if (matchMedia('(hover: hover) and (min-width: 981px)').matches && groep) {
     let t; groep.addEventListener('mouseenter', () => { clearTimeout(t); zetMega(true); }); groep.addEventListener('mouseleave', () => { t = setTimeout(() => zetMega(false), 160); });
   }
@@ -191,8 +229,8 @@
     const P = JSON.parse(calc.dataset.prijzen);
     const f = $('form', calc);
     const fmt = n => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-GB' : document.documentElement.lang + '-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
-    const rond = n => Math.round(n / 50) * 50;
-    const ids = { website: 'website', webshop: 'webshop', chatbot: 'chatbot', automatisering: 'automatisering', dashboard: 'dashboards' };
+    const rond = n => Math.ceil(n / 10) * 10;
+    const ids = { website: 'website', webshop: 'webshop', chatbot: 'chatbot', ai: 'ai', automatisering: 'automatisering', data: 'data', dashboard: 'dashboards', seo: 'seo' };
     function reken() {
       const type = f.type.value, n = name => Number(f[name]?.value || 0);
       $$('[data-voor]', f).forEach(el => el.toggleAttribute('data-verborgen', !el.dataset.voor.split(' ').includes(type)));
@@ -201,19 +239,26 @@
       let eenmalig = 0, maand = 0;
       const paginas = n('paginas'), talen = n('talen'), kopp = n('koppelingen');
       if (type === 'website') {
-        eenmalig = paginas <= 1 ? P.website_start : P.website_business + Math.max(0, paginas - 6) * P.calc_extra_pagina;
+        // Starter = 1 pagina, Business = tot 6, Premium = tot 12 (+ beheer en blog inbegrepen), daarboven per extra pagina
+        eenmalig = paginas <= 1 ? P.website_start : paginas <= 6 ? P.website_business : P.website_maatwerk + Math.max(0, paginas - 12) * P.calc_extra_pagina;
       } else if (type === 'webshop') {
-        eenmalig = (n('producten') <= 50 ? P.webshop_start : P.webshop_groei) + Math.max(0, Math.ceil((n('producten') - 200) / 50)) * P.calc_product_per_50 + Math.max(0, paginas - 8) * P.calc_extra_pagina + Math.max(0, kopp - 1) * P.calc_koppeling;
+        // Starter tot 50 producten, Business tot 250, Premium tot 1.000 (+ 1 koppeling inbegrepen)
+        const prod = n('producten'), premium = prod > 250;
+        eenmalig = (prod <= 50 ? P.webshop_start : !premium ? P.webshop_groei : P.webshop_maatwerk) + Math.max(0, Math.ceil((prod - 1000) / 50)) * P.calc_product_per_50 + Math.max(0, paginas - 8) * P.calc_extra_pagina + Math.max(0, kopp - (premium ? 1 : 0)) * P.calc_koppeling;
       } else if (type === 'chatbot') { eenmalig = P.chatbot_setup; maand += P.chatbot_maand; }
+      else if (type === 'ai') { eenmalig = kopp <= 1 ? P.ai_workshop : P.ai_poc + Math.max(0, kopp - 3) * P.calc_koppeling; }
+      else if (type === 'data') { eenmalig = P.data_analyse; }
+      else if (type === 'seo') { eenmalig = P.seo_eenmalig; }
       else if (type === 'automatisering') { eenmalig = kopp <= 2 ? P.auto_flow : P.auto_proces + Math.max(0, kopp - 4) * P.calc_koppeling; }
       else if (type === 'dashboard') { eenmalig = P.dashboard + Math.max(0, kopp - 3) * P.calc_koppeling; maand += P.dashboard_maand; }
       if (['website', 'webshop', 'chatbot'].includes(type)) eenmalig += Math.max(0, talen - 1) * P.calc_extra_taal;
       if (['website', 'webshop'].includes(type)) {
         const map = { teksten: P.calc_teksten_per_pagina * Math.max(1, paginas), boekingen: P.calc_boekingen, blog: P.calc_blog, beheer: P.calc_beheer, seo: P.calc_seo_setup, logo: P.calc_logo };
-        extras.forEach(x => { eenmalig += map[x] || 0; });
+        const inbegrepen = type === 'website' && paginas > 6 ? ['beheer', 'blog'] : [];
+        extras.filter(x => !inbegrepen.includes(x)).forEach(x => { eenmalig += map[x] || 0; });
       }
       const ond = f.onderhoud.value; if (ond) maand += P['onderhoud_' + ond];
-      const laag = rond(eenmalig), hoog = rond(eenmalig * 1.25);
+      const laag = eenmalig, hoog = rond(eenmalig * 1.2);
       const bedrag = `${fmt(laag)} – ${fmt(hoog)}`;
       $('[data-uit="eenmalig"]', calc).textContent = bedrag;
       $('[data-maand]', calc).hidden = !maand;

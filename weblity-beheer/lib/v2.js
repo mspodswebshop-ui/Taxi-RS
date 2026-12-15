@@ -12,7 +12,7 @@ export const LEAD_STATUSSEN = ['nieuw', 'gecontacteerd', 'offerte', 'aanvaard', 
 const LEAD_SOORTEN = ['offerte', 'audit', 'contact', 'gesprek', 'handmatig'];
 const DIENST_IDS = [...DIENSTEN.map(d => d.id), 'anders'];
 const DIENST_NAAM = Object.fromEntries([...DIENSTEN.map(d => [d.id, d.nl.naam]), ['anders', 'Nog niet zeker']]);
-const BUDGETTEN = ['Minder dan € 1.000', '€ 1.000 – € 2.500', '€ 2.500 – € 5.000', '€ 5.000 – € 10.000', 'Meer dan € 10.000', 'Nog niet zeker'];
+const BUDGETTEN = ['Minder dan € 250', '€ 250 – € 500', '€ 500 – € 1.000', '€ 1.000 – € 2.500', 'Meer dan € 2.500', 'Nog niet zeker'];
 const TIJDLIJNEN = ['Zo snel mogelijk', 'Binnen 1 maand', 'Binnen 3 maanden', 'Nog niet zeker'];
 const ZOEKMACHINES = ['Google', 'Bing', 'DuckDuckGo'];
 const TALEN = ['nl', 'en', 'fr'];

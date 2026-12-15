@@ -312,7 +312,7 @@
   // ---- Prijzen
   TABS.prijzen = () => {
     const eigen = S.cms.instellingen.prijzen || {};
-    $('#tab-in').innerHTML = `<div class="melding waarsch klein">De standaardprijzen zijn <b>indicatieve voorstellen</b>. Controleer ze en pas ze aan naar je echte tarieven (excl. btw). Ze verschijnen op de dienstpagina's, de prijspagina en in de calculator.</div>
+    $('#tab-in').innerHTML = `<div class="melding klein">Dit zijn je tarieven exclusief btw. Pas een bedrag aan en klik op Publiceren: de dienstpagina’s, de prijspagina, de calculator, het menu en de SEO-titels in alle drie de talen worden automatisch bijgewerkt.</div>
       <form id="pr-form" class="sectie"><div class="raster r-3">${Object.entries(S.cms.prijsLabels).map(([k, l]) => `<div class="veld"><label for="pr-${k}">${esc(l)}</label><input id="pr-${k}" name="${k}" type="number" min="0" step="1" value="${eigen[k] ?? S.cms.prijzenStandaard[k]}"><span class="klein zachter">standaard € ${getal(S.cms.prijzenStandaard[k])}</span></div>`).join('')}</div>
       <button class="knop" type="submit">Prijzen opslaan</button></form>`;
     $('#pr-form').addEventListener('submit', async e => { e.preventDefault(); await bezig($('button', e.target), async () => { const w = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, Number(v)])); await api('/api/beheer/instellingen/prijzen', { method: 'PUT', body: { waarde: w } }); toast('Prijzen bewaard — publiceer om toe te passen'); herlaadCms(); }); });

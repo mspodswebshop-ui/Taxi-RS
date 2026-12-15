@@ -11,12 +11,12 @@ export const DIENSTEN = [
     pakketten: [
       { prijs: 'website_start', kenmerken: 'start' },
       { prijs: 'website_business', kenmerken: 'business', uitgelicht: true },
-      { prijs: 'website_maatwerk', kenmerken: 'maatwerk', vanaf: true },
+      { prijs: 'website_maatwerk', kenmerken: 'maatwerk' },
     ],
     nl: {
       naam: 'Professionele website', kort: 'Website laten maken',
-      titel: 'Website laten maken — snel, modern & vindbaar | DigitalDirect',
-      beschrijving: 'Professionele website laten maken voor je zaak: snel, mobielvriendelijk, vindbaar in Google en gebouwd om aanvragen op te leveren. Transparante prijzen.',
+      titel: 'Website laten maken vanaf {website_start} | DigitalDirect',
+      beschrijving: 'Professionele website laten maken voor je zaak: snel, mobielvriendelijk, vindbaar in Google en gebouwd om aanvragen op te leveren. Betaalbaar, vanaf {website_start} excl. btw.',
       h1: 'Een website die klanten oplevert, niet alleen bezoekers.',
       intro: 'Je website is vaak het eerste gesprek met een nieuwe klant. Wij bouwen websites die in een paar seconden duidelijk maken wat je doet, razendsnel laden op elke gsm en bezoekers naar één volgende stap leiden: bellen, boeken of een offerte vragen.',
       voordelen: [
@@ -31,7 +31,7 @@ export const DIENSTEN = [
         { t: 'Kmo met meerdere diensten', d: 'Een meertalige website (NL/FR/EN) met een pagina per dienst, projecten, vacatures en een beheer om zelf teksten aan te passen.' },
       ],
       faq: [
-        { v: 'Hoeveel kost een website laten maken?', a: 'Een one-page website start vanaf {website_start}, een bedrijfswebsite tot zes pagina’s vanaf {website_business}. Voor maatwerk krijg je een offerte op maat. Alle prijzen zijn exclusief btw en indicatief; de prijscalculator geeft je meteen een raming.' },
+        { v: 'Hoeveel kost een website laten maken?', a: 'Website Starter (one-page) kost {website_start}, Business (tot zes pagina’s) {website_business} en Premium (tot twaalf pagina’s) {website_maatwerk}. Grotere projecten krijgen een offerte op maat. Alle prijzen zijn exclusief btw; de prijscalculator geeft je meteen een raming.' },
         { v: 'Hoe lang duurt het om een website te maken?', a: 'Een one-page site staat meestal binnen twee weken online, een bedrijfswebsite binnen drie tot vijf weken. De planning hangt vooral af van hoe snel teksten en beelden beschikbaar zijn.' },
         { v: 'Kan ik zelf teksten aanpassen?', a: 'Ja. Op vraag voorzien we een eenvoudig beheer voor teksten, foto’s en blogberichten. Wil je dat liever niet zelf doen, dan doen wij het via een onderhoudsabonnement.' },
         { v: 'Schrijven jullie ook de teksten?', a: 'Dat kan. We schrijven SEO-vriendelijke teksten in het Nederlands, Frans of Engels op basis van een kort gesprek. Dat staat apart in de offerte.' },
@@ -39,14 +39,14 @@ export const DIENSTEN = [
       kenmerken: {
         start: ['One-page website', 'Mobielvriendelijk ontwerp', 'Contactformulier + WhatsApp-knop', 'Basis-SEO en Google-koppeling'],
         business: ['Tot 6 pagina’s', 'Eigen ontwerp in je huisstijl', 'Technische SEO + sitemap', 'Formulieren met e-mailmelding', 'Statistieken met cookietoestemming'],
-        maatwerk: ['Onbeperkt aantal pagina’s', 'Meertalig (NL/FR/EN)', 'Koppelingen met je systemen', 'Eigen beheeromgeving'],
+        maatwerk: ['Tot 12 pagina’s', 'Premium ontwerp met animaties', 'Zelf teksten en blog beheren', 'Uitgebreide SEO + snelheidsoptimalisatie'],
       },
-      pakketNamen: { start: 'Start', business: 'Business', maatwerk: 'Maatwerk' },
+      pakketNamen: { start: 'Starter', business: 'Business', maatwerk: 'Premium' },
     },
     en: {
       naam: 'Professional websites', kort: 'Website development',
-      titel: 'Website Development — Fast, Modern & Findable | DigitalDirect',
-      beschrijving: 'Professional website development for businesses: fast, mobile-first, visible in Google and designed to generate enquiries. Transparent pricing.',
+      titel: 'Website Development from {website_start} | DigitalDirect',
+      beschrijving: 'Professional website development for businesses: fast, mobile-first, visible in Google and designed to generate enquiries. Affordable, from {website_start} excl. VAT.',
       h1: 'A website that brings in customers, not just visitors.',
       intro: 'Your website is often the first conversation with a new customer. We build websites that explain what you do in seconds, load instantly on every phone and guide visitors to one clear next step: call, book or request a quote.',
       voordelen: [
@@ -61,7 +61,7 @@ export const DIENSTEN = [
         { t: 'SME with several services', d: 'A multilingual website (NL/FR/EN) with a page per service, projects, vacancies and a back office to edit texts yourself.' },
       ],
       faq: [
-        { v: 'How much does a website cost?', a: 'A one-page website starts from {website_start}, a business website of up to six pages from {website_business}. Custom projects get a tailored quote. All prices exclude VAT and are indicative; the price calculator gives you an estimate instantly.' },
+        { v: 'How much does a website cost?', a: 'Website Starter (one page) costs {website_start}, Business (up to six pages) {website_business} and Premium (up to twelve pages) {website_maatwerk}. Larger projects get a tailored quote. All prices exclude VAT; the price calculator gives you an estimate instantly.' },
         { v: 'How long does it take to build a website?', a: 'A one-page site is usually live within two weeks, a business website within three to five weeks. The timeline mostly depends on how quickly texts and images are available.' },
         { v: 'Can I edit the texts myself?', a: 'Yes. On request we provide a simple back office for texts, photos and blog posts. Prefer not to? We handle it through a maintenance plan.' },
         { v: 'Do you write the copy too?', a: 'We can. We write SEO-friendly copy in Dutch, French or English based on a short interview. It is listed separately in the quote.' },
@@ -69,14 +69,14 @@ export const DIENSTEN = [
       kenmerken: {
         start: ['One-page website', 'Mobile-first design', 'Contact form + WhatsApp button', 'Basic SEO and Google setup'],
         business: ['Up to 6 pages', 'Custom design in your brand', 'Technical SEO + sitemap', 'Forms with email notification', 'Analytics with cookie consent'],
-        maatwerk: ['Unlimited pages', 'Multilingual (NL/FR/EN)', 'Integrations with your systems', 'Custom back office'],
+        maatwerk: ['Up to 12 pages', 'Premium design with animations', 'Manage your own texts and blog', 'Advanced SEO + speed optimisation'],
       },
-      pakketNamen: { start: 'Start', business: 'Business', maatwerk: 'Custom' },
+      pakketNamen: { start: 'Starter', business: 'Business', maatwerk: 'Premium' },
     },
     fr: {
       naam: 'Sites web professionnels', kort: 'Création de site web',
-      titel: 'Création de site web — rapide, moderne & visible | DigitalDirect',
-      beschrijving: 'Création de sites web professionnels : rapides, adaptés au mobile, visibles sur Google et conçus pour générer des demandes. Prix transparents.',
+      titel: 'Création de site web dès {website_start} | DigitalDirect',
+      beschrijving: 'Création de sites web professionnels : rapides, adaptés au mobile, visibles sur Google et conçus pour générer des demandes. Abordable, dès {website_start} HTVA.',
       h1: 'Un site web qui amène des clients, pas seulement des visiteurs.',
       intro: 'Votre site est souvent la première conversation avec un nouveau client. Nous créons des sites qui expliquent votre activité en quelques secondes, se chargent instantanément sur mobile et guident le visiteur vers une seule étape : appeler, réserver ou demander un devis.',
       voordelen: [
@@ -91,7 +91,7 @@ export const DIENSTEN = [
         { t: 'PME aux services multiples', d: 'Un site multilingue (NL/FR/EN) avec une page par service, des projets, des offres d’emploi et une gestion des textes.' },
       ],
       faq: [
-        { v: 'Combien coûte un site web ?', a: 'Un site one-page commence à partir de {website_start}, un site d’entreprise jusqu’à six pages à partir de {website_business}. Le sur-mesure fait l’objet d’un devis. Tous les prix sont hors TVA et indicatifs ; le calculateur vous donne une estimation immédiate.' },
+        { v: 'Combien coûte un site web ?', a: 'Le site Starter (one-page) coûte {website_start}, Business (jusqu’à six pages) {website_business} et Premium (jusqu’à douze pages) {website_maatwerk}. Les projets plus grands font l’objet d’un devis. Tous les prix sont hors TVA ; le calculateur vous donne une estimation immédiate.' },
         { v: 'Combien de temps faut-il ?', a: 'Un site one-page est généralement en ligne en deux semaines, un site d’entreprise en trois à cinq semaines. Le délai dépend surtout de la disponibilité des textes et images.' },
         { v: 'Puis-je modifier les textes moi-même ?', a: 'Oui. Sur demande, nous prévoyons une gestion simple des textes, photos et articles. Sinon, nous nous en chargeons via un contrat de maintenance.' },
         { v: 'Rédigez-vous aussi les textes ?', a: 'C’est possible. Nous rédigeons des textes optimisés SEO en néerlandais, français ou anglais après un court entretien. C’est indiqué séparément dans le devis.' },
@@ -99,9 +99,9 @@ export const DIENSTEN = [
       kenmerken: {
         start: ['Site one-page', 'Design adapté au mobile', 'Formulaire + bouton WhatsApp', 'SEO de base et configuration Google'],
         business: ['Jusqu’à 6 pages', 'Design sur mesure à votre image', 'SEO technique + sitemap', 'Formulaires avec notification e-mail', 'Statistiques avec consentement cookies'],
-        maatwerk: ['Pages illimitées', 'Multilingue (NL/FR/EN)', 'Intégrations avec vos systèmes', 'Espace de gestion sur mesure'],
+        maatwerk: ['Jusqu’à 12 pages', 'Design premium avec animations', 'Gérez vos textes et votre blog', 'SEO avancé + optimisation de la vitesse'],
       },
-      pakketNamen: { start: 'Start', business: 'Business', maatwerk: 'Sur mesure' },
+      pakketNamen: { start: 'Starter', business: 'Business', maatwerk: 'Premium' },
     },
   },
   // ------------------------------------------------------------------ WEBSHOP
@@ -111,12 +111,12 @@ export const DIENSTEN = [
     pakketten: [
       { prijs: 'webshop_start', kenmerken: 'start' },
       { prijs: 'webshop_groei', kenmerken: 'groei', uitgelicht: true },
-      { prijs: 'webshop_maatwerk', kenmerken: 'maatwerk', vanaf: true },
+      { prijs: 'webshop_maatwerk', kenmerken: 'maatwerk' },
     ],
     nl: {
       naam: 'E-commerce & webshops', kort: 'Webshop laten maken',
-      titel: 'Webshop laten maken met Bancontact & beheer | DigitalDirect',
-      beschrijving: 'Webshop laten maken die verkoopt: snelle productpagina’s, Bancontact, kaart en Payconiq, voorraadbeheer en verzending. Indicatieve prijzen excl. btw.',
+      titel: 'Webshop laten maken vanaf {webshop_start} | DigitalDirect',
+      beschrijving: 'Webshop laten maken die verkoopt: snelle productpagina’s, Bancontact, kaart en Payconiq, voorraadbeheer en verzending. Betaalbaar, vanaf {webshop_start} excl. btw.',
       h1: 'Een webshop die verkoopt terwijl jij slaapt.',
       intro: 'Een goede webshop haalt drempels weg: snelle productpagina’s, een afrekening in drie stappen en de betaalmethodes die Belgen echt gebruiken. Wij bouwen webshops die je zelf eenvoudig beheert en die meegroeien met je assortiment.',
       voordelen: [
@@ -131,22 +131,22 @@ export const DIENSTEN = [
         { t: 'B2B-bestelportaal', d: 'Vaste klanten bestellen online aan hun eigen prijzen, met facturatie op rekening en btw-nummer.' },
       ],
       faq: [
-        { v: 'Wat kost een webshop laten maken?', a: 'Een webshop tot 50 producten start vanaf {webshop_start}, een groeiwebshop met uitgebreide filters en koppelingen vanaf {webshop_groei}. Betaalprovider-kosten (per transactie) betaal je rechtstreeks aan de provider. Prijzen exclusief btw en indicatief.' },
+        { v: 'Wat kost een webshop laten maken?', a: 'Webshop Starter (tot 50 producten) kost {webshop_start}, Business (tot 250 producten, met filters en verzendkoppeling) {webshop_groei} en Premium (tot 1.000 producten, met klantaccounts en een koppeling) {webshop_maatwerk}. Betaalprovider-kosten (per transactie) betaal je rechtstreeks aan de provider. Prijzen exclusief btw.' },
         { v: 'Welke betaalmethodes zijn mogelijk?', a: 'Bancontact, Visa/Mastercard, Payconiq, Apple Pay, Google Pay en overschrijving, via een erkende betaalprovider. Wij koppelen het, jij ontvangt het geld rechtstreeks.' },
         { v: 'Kan ik koppelen met mijn boekhouding of kassasysteem?', a: 'In veel gevallen wel, bijvoorbeeld met boekhoudpakketten die een API hebben. We bekijken je systemen tijdens het eerste gesprek.' },
         { v: 'Regelen jullie ook verzending?', a: 'We koppelen verzendlabels via diensten zoals Sendcloud of bpost, zodat je een label met één klik maakt en klanten automatisch een track-and-trace krijgen.' },
       ],
       kenmerken: {
         start: ['Tot 50 producten', 'Bancontact, kaart & Payconiq', 'Voorraad- en bestelbeheer', 'Algemene voorwaarden-pagina’s'],
-        groei: ['Onbeperkt producten', 'Filters, varianten & kortingscodes', 'Verzendkoppeling (Sendcloud/bpost)', 'Productfeed voor Google', 'Meertalig mogelijk'],
-        maatwerk: ['B2B-prijzen en klantaccounts', 'Koppeling met ERP of kassa', 'Abonnementen', 'Eigen functionaliteit'],
+        groei: ['Tot 250 producten', 'Filters, varianten & kortingscodes', 'Verzendkoppeling (Sendcloud/bpost)', 'Productfeed voor Google'],
+        maatwerk: ['Tot 1.000 producten', 'Klantaccounts en B2B-prijzen', 'Eén koppeling (boekhouding, kassa of ERP)', 'Uitgebreide SEO + snelheidsoptimalisatie'],
       },
-      pakketNamen: { start: 'Starter', groei: 'Groei', maatwerk: 'Maatwerk' },
+      pakketNamen: { start: 'Starter', groei: 'Business', maatwerk: 'Premium' },
     },
     en: {
       naam: 'E-commerce development', kort: 'E-commerce development',
-      titel: 'E-commerce Development with Bancontact & CMS | DigitalDirect',
-      beschrijving: 'Online stores that sell: fast product pages, Bancontact, card and Payconiq, stock management and shipping integration. Indicative prices excl. VAT.',
+      titel: 'Online Store Development from {webshop_start} | DigitalDirect',
+      beschrijving: 'Online stores that sell: fast product pages, Bancontact, card and Payconiq, stock management and shipping. Affordable, from {webshop_start} excl. VAT.',
       h1: 'An online store that sells while you sleep.',
       intro: 'A good online store removes friction: fast product pages, a three-step checkout and the payment methods your customers actually use. We build stores that are easy to manage and grow with your catalogue.',
       voordelen: [
@@ -161,22 +161,22 @@ export const DIENSTEN = [
         { t: 'B2B ordering portal', d: 'Regular customers order online at their own prices, with invoicing and VAT numbers.' },
       ],
       faq: [
-        { v: 'How much does an online store cost?', a: 'A store with up to 50 products starts from {webshop_start}, a growth store with advanced filters and integrations from {webshop_groei}. Payment provider fees are paid directly to the provider. Prices exclude VAT and are indicative.' },
+        { v: 'How much does an online store cost?', a: 'Store Starter (up to 50 products) costs {webshop_start}, Business (up to 250 products, with filters and shipping integration) {webshop_groei} and Premium (up to 1,000 products, with customer accounts and one integration) {webshop_maatwerk}. Payment provider fees are paid directly to the provider. Prices exclude VAT.' },
         { v: 'Which payment methods are available?', a: 'Bancontact, Visa/Mastercard, Payconiq, Apple Pay, Google Pay and bank transfer, through a licensed payment provider. We integrate it; you receive the money directly.' },
         { v: 'Can it connect to my accounting or POS?', a: 'Often yes, for example with accounting software that offers an API. We review your systems in the first call.' },
         { v: 'Do you handle shipping?', a: 'We integrate shipping labels through services such as Sendcloud or bpost, so you create a label in one click and customers get tracking automatically.' },
       ],
       kenmerken: {
         start: ['Up to 50 products', 'Bancontact, card & Payconiq', 'Stock and order management', 'Terms & conditions pages'],
-        groei: ['Unlimited products', 'Filters, variants & discount codes', 'Shipping integration', 'Google product feed', 'Multilingual option'],
-        maatwerk: ['B2B pricing and accounts', 'ERP or POS integration', 'Subscriptions', 'Custom features'],
+        groei: ['Up to 250 products', 'Filters, variants & discount codes', 'Shipping integration', 'Google product feed'],
+        maatwerk: ['Up to 1,000 products', 'Customer accounts and B2B pricing', 'One integration (accounting, POS or ERP)', 'Advanced SEO + speed optimisation'],
       },
-      pakketNamen: { start: 'Starter', groei: 'Growth', maatwerk: 'Custom' },
+      pakketNamen: { start: 'Starter', groei: 'Business', maatwerk: 'Premium' },
     },
     fr: {
       naam: 'E-commerce & boutiques en ligne', kort: 'Création de boutique en ligne',
-      titel: 'Création de boutique en ligne avec Bancontact | DigitalDirect',
-      beschrijving: 'Des boutiques en ligne qui vendent : fiches produits rapides, Bancontact, carte et Payconiq, gestion des stocks et expédition. Prix indicatifs HTVA.',
+      titel: 'Boutique en ligne dès {webshop_start} | DigitalDirect',
+      beschrijving: 'Des boutiques en ligne qui vendent : fiches produits rapides, Bancontact, carte et Payconiq, gestion des stocks et expédition. Abordable, dès {webshop_start} HTVA.',
       h1: 'Une boutique en ligne qui vend pendant que vous dormez.',
       intro: 'Une bonne boutique supprime les obstacles : fiches produits rapides, paiement en trois étapes et les moyens de paiement que vos clients utilisent vraiment. Nous créons des boutiques simples à gérer, qui grandissent avec votre catalogue.',
       voordelen: [
@@ -191,17 +191,17 @@ export const DIENSTEN = [
         { t: 'Portail de commande B2B', d: 'Vos clients réguliers commandent en ligne à leurs propres prix, avec facturation et numéro de TVA.' },
       ],
       faq: [
-        { v: 'Combien coûte une boutique en ligne ?', a: 'Une boutique jusqu’à 50 produits commence à partir de {webshop_start}, une boutique « croissance » avec filtres avancés et intégrations à partir de {webshop_groei}. Les frais du prestataire de paiement sont payés directement à celui-ci. Prix HTVA et indicatifs.' },
+        { v: 'Combien coûte une boutique en ligne ?', a: 'La boutique Starter (jusqu’à 50 produits) coûte {webshop_start}, Business (jusqu’à 250 produits, avec filtres et expédition) {webshop_groei} et Premium (jusqu’à 1 000 produits, avec comptes clients et une intégration) {webshop_maatwerk}. Les frais du prestataire de paiement sont payés directement au prestataire. Prix HTVA.' },
         { v: 'Quels moyens de paiement ?', a: 'Bancontact, Visa/Mastercard, Payconiq, Apple Pay, Google Pay et virement, via un prestataire agréé. Nous l’intégrons ; vous recevez l’argent directement.' },
         { v: 'Connexion à ma comptabilité ou caisse ?', a: 'Souvent oui, par exemple avec un logiciel comptable disposant d’une API. Nous analysons vos outils lors du premier appel.' },
         { v: 'Gérez-vous l’expédition ?', a: 'Nous intégrons des étiquettes d’envoi via Sendcloud ou bpost : une étiquette en un clic et un suivi automatique pour vos clients.' },
       ],
       kenmerken: {
         start: ['Jusqu’à 50 produits', 'Bancontact, carte & Payconiq', 'Gestion stock et commandes', 'Pages conditions générales'],
-        groei: ['Produits illimités', 'Filtres, variantes & codes promo', 'Intégration expédition', 'Flux produits Google', 'Multilingue possible'],
-        maatwerk: ['Prix et comptes B2B', 'Intégration ERP ou caisse', 'Abonnements', 'Fonctionnalités sur mesure'],
+        groei: ['Jusqu’à 250 produits', 'Filtres, variantes & codes promo', 'Intégration expédition', 'Flux produits Google'],
+        maatwerk: ['Jusqu’à 1 000 produits', 'Comptes clients et prix B2B', 'Une intégration (comptabilité, caisse ou ERP)', 'SEO avancé + optimisation de la vitesse'],
       },
-      pakketNamen: { start: 'Starter', groei: 'Croissance', maatwerk: 'Sur mesure' },
+      pakketNamen: { start: 'Starter', groei: 'Business', maatwerk: 'Premium' },
     },
   },
   // ------------------------------------------------------------------ AI CHATBOT
@@ -214,7 +214,7 @@ export const DIENSTEN = [
     ],
     nl: {
       naam: 'AI-chatbots', kort: 'AI-chatbot',
-      titel: 'AI-chatbot voor je website & WhatsApp | DigitalDirect',
+      titel: 'AI-chatbot voor je website vanaf {chatbot_setup} | DigitalDirect',
       beschrijving: 'Een AI-chatbot die vragen van klanten 24/7 beantwoordt met jouw eigen informatie, afspraken plant en leads doorstuurt. In het Nederlands, Frans en Engels.',
       h1: 'Een AI-assistent die je klanten dag en nacht helpt.',
       intro: 'Veel vragen die je dagelijks krijgt, komen steeds terug: openingsuren, prijzen, levertijden, beschikbaarheid. Een AI-chatbot beantwoordt ze meteen, met jouw eigen informatie, en geeft het gesprek door aan jou zodra er een echte klant klaarstaat.',
@@ -230,7 +230,7 @@ export const DIENSTEN = [
         { t: 'Interne kennisbank', d: 'Medewerkers stellen vragen over procedures en handleidingen en krijgen een antwoord met bronvermelding.' },
       ],
       faq: [
-        { v: 'Wat kost een AI-chatbot?', a: 'De opzet en training op je eigen informatie start vanaf {chatbot_setup}. Hosting, onderhoud en AI-gebruik kosten vanaf {chatbot_maand} per maand, afhankelijk van het aantal gesprekken. Prijzen exclusief btw en indicatief.' },
+        { v: 'Wat kost een AI-chatbot?', a: 'De opzet en training op je eigen informatie start vanaf {chatbot_setup}. Hosting, onderhoud en AI-gebruik kosten vanaf {chatbot_maand} per maand, afhankelijk van het aantal gesprekken. Prijzen exclusief btw.' },
         { v: 'Verzint de chatbot geen antwoorden?', a: 'We beperken de chatbot tot jouw eigen bronnen en testen hem op lastige vragen. Is iets niet gekend, dan verwijst hij door naar jou in plaats van te gokken.' },
         { v: 'Werkt het ook op WhatsApp?', a: 'Ja, via de officiële WhatsApp Business API. Daarvoor heb je een geverifieerd bedrijfsaccount bij Meta nodig; we helpen je daarbij.' },
         { v: 'Welk AI-model gebruiken jullie?', a: 'We kiezen per project een betrouwbaar taalmodel van een grote aanbieder, met afspraken over gegevensverwerking die passen bij de GDPR.' },
@@ -243,7 +243,7 @@ export const DIENSTEN = [
     },
     en: {
       naam: 'AI chatbots', kort: 'AI chatbot',
-      titel: 'AI Chatbots for Your Website & WhatsApp | DigitalDirect',
+      titel: 'AI Chatbot for Your Website from {chatbot_setup} | DigitalDirect',
       beschrijving: 'An AI chatbot that answers customer questions 24/7 using your own information, books appointments and forwards leads. In Dutch, French and English.',
       h1: 'An AI assistant that helps your customers day and night.',
       intro: 'Many questions you receive come back every day: opening hours, prices, delivery times, availability. An AI chatbot answers them instantly using your own information, and hands the conversation to you as soon as a real customer is ready.',
@@ -259,7 +259,7 @@ export const DIENSTEN = [
         { t: 'Internal knowledge base', d: 'Staff ask questions about procedures and manuals and get answers with sources.' },
       ],
       faq: [
-        { v: 'How much does an AI chatbot cost?', a: 'Setup and training on your own information starts from {chatbot_setup}. Hosting, maintenance and AI usage start from {chatbot_maand} per month, depending on volume. Prices exclude VAT and are indicative.' },
+        { v: 'How much does an AI chatbot cost?', a: 'Setup and training on your own information starts from {chatbot_setup}. Hosting, maintenance and AI usage start from {chatbot_maand} per month, depending on volume. Prices exclude VAT.' },
         { v: 'Does the chatbot make things up?', a: 'We restrict it to your own sources and test it on tricky questions. When something is unknown it refers to you instead of guessing.' },
         { v: 'Does it work on WhatsApp?', a: 'Yes, through the official WhatsApp Business API. You need a verified business account with Meta; we help you set it up.' },
         { v: 'Which AI model do you use?', a: 'We choose a reliable language model from a major provider per project, with data processing terms that fit the GDPR.' },
@@ -272,7 +272,7 @@ export const DIENSTEN = [
     },
     fr: {
       naam: 'Chatbots IA', kort: 'Chatbot IA',
-      titel: 'Chatbot IA pour votre site & WhatsApp | DigitalDirect',
+      titel: 'Chatbot IA pour votre site dès {chatbot_setup} | DigitalDirect',
       beschrijving: 'Un chatbot IA qui répond 24h/24 aux questions de vos clients avec vos propres informations, prend des rendez-vous et transmet les leads. NL, FR et EN.',
       h1: 'Un assistant IA qui aide vos clients jour et nuit.',
       intro: 'Beaucoup de questions reviennent chaque jour : horaires, prix, délais, disponibilités. Un chatbot IA y répond immédiatement avec vos propres informations et vous passe la main dès qu’un vrai client est prêt.',
@@ -288,7 +288,7 @@ export const DIENSTEN = [
         { t: 'Base de connaissances interne', d: 'Vos collaborateurs posent des questions sur les procédures et obtiennent une réponse sourcée.' },
       ],
       faq: [
-        { v: 'Combien coûte un chatbot IA ?', a: 'La mise en place et l’entraînement sur vos informations commencent à partir de {chatbot_setup}. L’hébergement, la maintenance et l’usage IA à partir de {chatbot_maand} par mois selon le volume. Prix HTVA et indicatifs.' },
+        { v: 'Combien coûte un chatbot IA ?', a: 'La mise en place et l’entraînement sur vos informations commencent à partir de {chatbot_setup}. L’hébergement, la maintenance et l’usage IA à partir de {chatbot_maand} par mois selon le volume. Prix HTVA.' },
         { v: 'Le chatbot invente-t-il des réponses ?', a: 'Nous le limitons à vos propres sources et le testons sur des questions difficiles. S’il ne sait pas, il vous renvoie la question au lieu de deviner.' },
         { v: 'Fonctionne-t-il sur WhatsApp ?', a: 'Oui, via l’API officielle WhatsApp Business. Il faut un compte professionnel vérifié chez Meta ; nous vous aidons.' },
         { v: 'Quel modèle d’IA utilisez-vous ?', a: 'Nous choisissons par projet un modèle fiable d’un grand fournisseur, avec des conditions de traitement conformes au RGPD.' },
@@ -310,7 +310,7 @@ export const DIENSTEN = [
     ],
     nl: {
       naam: 'AI-oplossingen', kort: 'AI-oplossingen',
-      titel: 'AI-oplossingen voor kmo’s — praktisch en veilig | DigitalDirect',
+      titel: 'AI-oplossingen voor kmo’s vanaf {ai_workshop} | DigitalDirect',
       beschrijving: 'Praktische AI-oplossingen voor kmo’s: documenten verwerken, offertes opstellen, e-mails sorteren en kennis doorzoekbaar maken. Veilig en GDPR-bewust.',
       h1: 'AI die echt werk uit handen neemt.',
       intro: 'AI is geen doel op zich. We zoeken samen de taken waar je team elke week uren aan verliest, en bouwen een oplossing die daar meetbaar tijd op wint. Klein beginnen, snel testen, en pas opschalen wanneer het resultaat er is.',
@@ -326,7 +326,7 @@ export const DIENSTEN = [
         { t: 'Mails sorteren en samenvatten', d: 'Een gedeelde inbox wordt automatisch gelabeld, samengevat en naar de juiste persoon gestuurd.' },
       ],
       faq: [
-        { v: 'Wat kost een AI-project?', a: 'Een verkennende AI-workshop kost {ai_workshop}. Een werkend proof of concept voor één proces start vanaf {ai_poc}. Daarna weet je precies wat het oplevert voor je verder investeert. Prijzen exclusief btw en indicatief.' },
+        { v: 'Wat kost een AI-project?', a: 'Een verkennende AI-workshop kost {ai_workshop}. Een werkend proof of concept voor één proces start vanaf {ai_poc}. Daarna weet je precies wat het oplevert voor je verder investeert. Prijzen exclusief btw.' },
         { v: 'Moet ik technisch zijn?', a: 'Nee. Wij vertalen je dagelijkse werk naar een oplossing en leggen in gewone taal uit wat ze doet.' },
         { v: 'Is AI veilig voor bedrijfsgegevens?', a: 'Met de juiste instellingen wel: zakelijke API’s zonder training op je gegevens, toegangsbeheer en een verwerkersovereenkomst. We bespreken dat vooraf.' },
         { v: 'Hoe weet ik of het iets oplevert?', a: 'We meten vooraf hoeveel tijd een taak kost en vergelijken dat na de testfase. Zie je geen winst, dan schalen we niet op.' },
@@ -339,7 +339,7 @@ export const DIENSTEN = [
     },
     en: {
       naam: 'AI solutions', kort: 'AI solutions',
-      titel: 'AI Solutions for SMEs — Practical and Secure | DigitalDirect',
+      titel: 'AI Solutions for SMEs from {ai_workshop} | DigitalDirect',
       beschrijving: 'Practical AI solutions for small businesses: process documents, draft quotes, sort emails and make knowledge searchable. Secure and GDPR-aware.',
       h1: 'AI that actually takes work off your plate.',
       intro: 'AI is not a goal in itself. Together we find the tasks your team loses hours on every week and build a solution that measurably saves time there. Start small, test fast, and only scale up once the results are in.',
@@ -355,7 +355,7 @@ export const DIENSTEN = [
         { t: 'Email triage and summaries', d: 'A shared inbox is automatically labelled, summarised and routed to the right person.' },
       ],
       faq: [
-        { v: 'How much does an AI project cost?', a: 'An exploratory AI workshop costs {ai_workshop}. A working proof of concept for one process starts from {ai_poc}. You know exactly what it delivers before investing further. Prices exclude VAT and are indicative.' },
+        { v: 'How much does an AI project cost?', a: 'An exploratory AI workshop costs {ai_workshop}. A working proof of concept for one process starts from {ai_poc}. You know exactly what it delivers before investing further. Prices exclude VAT.' },
         { v: 'Do I need to be technical?', a: 'No. We translate your daily work into a solution and explain in plain language what it does.' },
         { v: 'Is AI safe for business data?', a: 'With the right setup, yes: business APIs without training on your data, access control and a data processing agreement. We discuss it upfront.' },
         { v: 'How do I know it pays off?', a: 'We measure how long a task takes beforehand and compare after the test phase. No gain, no scale-up.' },
@@ -368,7 +368,7 @@ export const DIENSTEN = [
     },
     fr: {
       naam: 'Solutions IA', kort: 'Solutions IA',
-      titel: 'Solutions IA pour PME — pratiques et sûres | DigitalDirect',
+      titel: 'Solutions IA pour PME dès {ai_workshop} | DigitalDirect',
       beschrijving: 'Des solutions IA pratiques pour PME : traiter des documents, rédiger des devis, trier les e-mails et rendre vos connaissances consultables. Conformes RGPD.',
       h1: 'Une IA qui vous fait vraiment gagner du temps.',
       intro: 'L’IA n’est pas une fin en soi. Ensemble, nous identifions les tâches qui coûtent des heures à votre équipe chaque semaine et construisons une solution qui y fait gagner du temps de façon mesurable. Commencer petit, tester vite, puis passer à l’échelle.',
@@ -384,7 +384,7 @@ export const DIENSTEN = [
         { t: 'Tri et résumé des e-mails', d: 'Une boîte partagée est automatiquement étiquetée, résumée et transmise à la bonne personne.' },
       ],
       faq: [
-        { v: 'Combien coûte un projet IA ?', a: 'Un atelier IA exploratoire coûte {ai_workshop}. Une preuve de concept fonctionnelle pour un processus commence à partir de {ai_poc}. Vous savez ce que cela rapporte avant d’investir davantage. Prix HTVA et indicatifs.' },
+        { v: 'Combien coûte un projet IA ?', a: 'Un atelier IA exploratoire coûte {ai_workshop}. Une preuve de concept fonctionnelle pour un processus commence à partir de {ai_poc}. Vous savez ce que cela rapporte avant d’investir davantage. Prix HTVA.' },
         { v: 'Faut-il être technique ?', a: 'Non. Nous traduisons votre travail quotidien en solution et expliquons simplement ce qu’elle fait.' },
         { v: 'L’IA est-elle sûre pour mes données ?', a: 'Avec la bonne configuration, oui : API professionnelles sans entraînement, gestion des accès et contrat de sous-traitance. Nous en parlons au préalable.' },
         { v: 'Comment savoir si c’est rentable ?', a: 'Nous mesurons le temps d’une tâche avant et après la phase de test. Sans gain, pas de passage à l’échelle.' },
@@ -406,7 +406,7 @@ export const DIENSTEN = [
     ],
     nl: {
       naam: 'Bedrijfsautomatisering', kort: 'Bedrijfsautomatisering',
-      titel: 'Bedrijfsautomatisering — minder manueel werk | DigitalDirect',
+      titel: 'Bedrijfsautomatisering vanaf {auto_flow} | DigitalDirect',
       beschrijving: 'Bedrijfsprocessen automatiseren: formulieren, facturen, herinneringen en koppelingen tussen je tools. Minder overtypen, minder fouten, meer tijd.',
       h1: 'Stop met overtypen. Laat je systemen samenwerken.',
       intro: 'Gegevens uit e-mails in Excel kopiëren, elke week dezelfde herinneringen sturen, bestellingen manueel doorgeven: dat kost tijd en zorgt voor fouten. We brengen je processen in kaart en automatiseren de herhalende stappen.',
@@ -422,7 +422,7 @@ export const DIENSTEN = [
         { t: 'Nachtelijke data-import', d: 'De prijslijst of voorraad van een leverancier wordt elke nacht ingelezen en je webshop bijgewerkt.' },
       ],
       faq: [
-        { v: 'Wat kost bedrijfsautomatisering?', a: 'Eén automatische workflow (bijvoorbeeld formulier → CRM → bevestigingsmail) start vanaf {auto_flow}. Een volledig proces met meerdere koppelingen vanaf {auto_proces}. Prijzen exclusief btw en indicatief.' },
+        { v: 'Wat kost bedrijfsautomatisering?', a: 'Eén automatische workflow (bijvoorbeeld formulier → CRM → bevestigingsmail) start vanaf {auto_flow}. Een volledig proces met meerdere koppelingen vanaf {auto_proces}. Prijzen exclusief btw.' },
         { v: 'Welke tools kunnen jullie koppelen?', a: 'Alles met een API of export: Google Workspace, Microsoft 365, Teamleader, Odoo, Exact, Shopify, WooCommerce, Mollie en veel meer.' },
         { v: 'Wat als een koppeling faalt?', a: 'Elke automatisering logt wat ze doet en stuurt een melding bij fouten. Met een onderhoudscontract volgen wij dat voor je op.' },
         { v: 'Moet ik betalen voor tools zoals Zapier of Make?', a: 'Niet altijd. Waar het voordeliger is, schrijven we de koppeling zelf, zodat je geen maandelijkse kosten per taak betaalt.' },
@@ -435,7 +435,7 @@ export const DIENSTEN = [
     },
     en: {
       naam: 'Business automation', kort: 'Business automation',
-      titel: 'Business Automation — Less Manual Work | DigitalDirect',
+      titel: 'Business Automation from {auto_flow} | DigitalDirect',
       beschrijving: 'Automate business processes: forms, invoices, reminders and integrations between your tools. Less re-typing, fewer mistakes, more time.',
       h1: 'Stop re-typing. Let your systems work together.',
       intro: 'Copying data from emails into spreadsheets, sending the same reminders every week, passing on orders by hand: it costs time and causes mistakes. We map your processes and automate the repetitive steps.',
@@ -451,7 +451,7 @@ export const DIENSTEN = [
         { t: 'Nightly data import', d: 'A supplier price list or stock file is imported every night and your store is updated.' },
       ],
       faq: [
-        { v: 'How much does business automation cost?', a: 'One automated workflow (e.g. form → CRM → confirmation email) starts from {auto_flow}. A complete process with multiple integrations from {auto_proces}. Prices exclude VAT and are indicative.' },
+        { v: 'How much does business automation cost?', a: 'One automated workflow (e.g. form → CRM → confirmation email) starts from {auto_flow}. A complete process with multiple integrations from {auto_proces}. Prices exclude VAT.' },
         { v: 'Which tools can you connect?', a: 'Anything with an API or export: Google Workspace, Microsoft 365, Teamleader, Odoo, Exact, Shopify, WooCommerce, Mollie and many more.' },
         { v: 'What if an integration fails?', a: 'Every automation logs what it does and alerts on errors. With a maintenance plan we monitor it for you.' },
         { v: 'Do I need to pay for Zapier or Make?', a: 'Not always. Where it is cheaper, we write the integration ourselves so you do not pay monthly per-task fees.' },
@@ -464,7 +464,7 @@ export const DIENSTEN = [
     },
     fr: {
       naam: 'Automatisation des processus', kort: 'Automatisation',
-      titel: 'Automatisation des processus pour PME | DigitalDirect',
+      titel: 'Automatisation pour PME dès {auto_flow} | DigitalDirect',
       beschrijving: 'Automatisez vos processus : formulaires, factures, rappels et connexions entre vos outils. Moins de ressaisie, moins d’erreurs, plus de temps.',
       h1: 'Arrêtez de ressaisir. Faites travailler vos outils ensemble.',
       intro: 'Copier des données d’e-mails vers Excel, envoyer les mêmes rappels chaque semaine, transmettre les commandes à la main : cela coûte du temps et crée des erreurs. Nous cartographions vos processus et automatisons les étapes répétitives.',
@@ -480,7 +480,7 @@ export const DIENSTEN = [
         { t: 'Import de données nocturne', d: 'La liste de prix ou le stock d’un fournisseur est importé chaque nuit et votre boutique est mise à jour.' },
       ],
       faq: [
-        { v: 'Combien coûte l’automatisation ?', a: 'Un workflow automatisé (ex. formulaire → CRM → e-mail de confirmation) commence à partir de {auto_flow}. Un processus complet avec plusieurs connexions à partir de {auto_proces}. Prix HTVA et indicatifs.' },
+        { v: 'Combien coûte l’automatisation ?', a: 'Un workflow automatisé (ex. formulaire → CRM → e-mail de confirmation) commence à partir de {auto_flow}. Un processus complet avec plusieurs connexions à partir de {auto_proces}. Prix HTVA.' },
         { v: 'Quels outils pouvez-vous connecter ?', a: 'Tout outil avec API ou export : Google Workspace, Microsoft 365, Teamleader, Odoo, Exact, Shopify, WooCommerce, Mollie et bien d’autres.' },
         { v: 'Et si une connexion échoue ?', a: 'Chaque automatisation journalise ses actions et alerte en cas d’erreur. Avec un contrat de maintenance, nous assurons le suivi.' },
         { v: 'Dois-je payer Zapier ou Make ?', a: 'Pas toujours. Quand c’est plus avantageux, nous développons la connexion nous-mêmes, sans frais mensuels par tâche.' },
@@ -502,7 +502,7 @@ export const DIENSTEN = [
     ],
     nl: {
       naam: 'Data-analyse', kort: 'Data-analyse',
-      titel: 'Data-analyse voor kmo’s — beslissen op cijfers | DigitalDirect',
+      titel: 'Data-analyse voor kmo’s vanaf {data_analyse} | DigitalDirect',
       beschrijving: 'Data-analyse voor kmo’s: we brengen verkoop-, klant- en marketingdata samen en vertalen ze naar duidelijke inzichten en concrete acties.',
       h1: 'Beslis op cijfers, niet op buikgevoel.',
       intro: 'Je bedrijf verzamelt elke dag data: verkopen, offertes, websitebezoekers, voorraad. Meestal zit die verspreid over verschillende tools. Wij brengen ze samen, maken ze betrouwbaar en vertalen ze naar antwoorden op de vragen die er voor jou toe doen.',
@@ -518,7 +518,7 @@ export const DIENSTEN = [
         { t: 'Voorraad en planning', d: 'Voorspel welke producten je wanneer nodig hebt, op basis van historische verkoop.' },
       ],
       faq: [
-        { v: 'Wat kost een data-analyse?', a: 'Een afgebakende analyse-opdracht start vanaf {data_analyse}. Wil je maandelijks opvolging en rapportage, dan kan dat vanaf {data_maand} per maand. Prijzen exclusief btw en indicatief.' },
+        { v: 'Wat kost een data-analyse?', a: 'Een afgebakende analyse-opdracht start vanaf {data_analyse}. Wil je maandelijks opvolging en rapportage, dan kan dat vanaf {data_maand} per maand. Prijzen exclusief btw.' },
         { v: 'Mijn data staat in Excel. Is dat een probleem?', a: 'Helemaal niet. Excel is vaak het startpunt. We automatiseren daarna stap voor stap het verzamelen.' },
         { v: 'Welke tools gebruiken jullie?', a: 'SQL, Python en moderne BI-tools zoals Looker Studio of Power BI, afhankelijk van wat bij je bedrijf past.' },
         { v: 'Wat krijg ik concreet?', a: 'Een helder rapport met conclusies en aanbevelingen, en de onderliggende data zodat je zelf verder kan.' },
@@ -531,7 +531,7 @@ export const DIENSTEN = [
     },
     en: {
       naam: 'Data analytics', kort: 'Data analytics',
-      titel: 'Data Analytics for SMEs — Decide on Facts | DigitalDirect',
+      titel: 'Data Analytics for SMEs from {data_analyse} | DigitalDirect',
       beschrijving: 'Data analytics for small businesses: we combine sales, customer and marketing data and turn it into clear insights and concrete actions.',
       h1: 'Decide on numbers, not gut feeling.',
       intro: 'Your business collects data every day: sales, quotes, website visitors, stock. Usually it is scattered across tools. We bring it together, make it reliable and turn it into answers to the questions that matter to you.',
@@ -547,7 +547,7 @@ export const DIENSTEN = [
         { t: 'Stock and planning', d: 'Predict which products you need when, based on historical sales.' },
       ],
       faq: [
-        { v: 'How much does data analysis cost?', a: 'A defined analysis project starts from {data_analyse}. Monthly follow-up and reporting from {data_maand} per month. Prices exclude VAT and are indicative.' },
+        { v: 'How much does data analysis cost?', a: 'A defined analysis project starts from {data_analyse}. Monthly follow-up and reporting from {data_maand} per month. Prices exclude VAT.' },
         { v: 'My data is in Excel. Is that a problem?', a: 'Not at all. Excel is often the starting point. We then automate data collection step by step.' },
         { v: 'Which tools do you use?', a: 'SQL, Python and modern BI tools such as Looker Studio or Power BI, depending on what fits your business.' },
         { v: 'What do I actually get?', a: 'A clear report with conclusions and recommendations, plus the underlying data so you can continue yourself.' },
@@ -560,7 +560,7 @@ export const DIENSTEN = [
     },
     fr: {
       naam: 'Analyse de données', kort: 'Analyse de données',
-      titel: 'Analyse de données pour PME | DigitalDirect',
+      titel: 'Analyse de données pour PME dès {data_analyse} | DigitalDirect',
       beschrijving: 'Analyse de données pour PME : nous réunissons vos données de ventes, clients et marketing et les traduisons en insights clairs et actions concrètes.',
       h1: 'Décidez sur des chiffres, pas à l’intuition.',
       intro: 'Votre entreprise collecte des données chaque jour : ventes, devis, visiteurs, stock. Elles sont souvent dispersées. Nous les réunissons, les fiabilisons et les traduisons en réponses aux questions qui comptent pour vous.',
@@ -576,7 +576,7 @@ export const DIENSTEN = [
         { t: 'Stock et planification', d: 'Prévoir quels produits il vous faut et quand, à partir des ventes historiques.' },
       ],
       faq: [
-        { v: 'Combien coûte une analyse de données ?', a: 'Une mission d’analyse définie commence à partir de {data_analyse}. Un suivi et reporting mensuels à partir de {data_maand} par mois. Prix HTVA et indicatifs.' },
+        { v: 'Combien coûte une analyse de données ?', a: 'Une mission d’analyse définie commence à partir de {data_analyse}. Un suivi et reporting mensuels à partir de {data_maand} par mois. Prix HTVA.' },
         { v: 'Mes données sont dans Excel. Est-ce un problème ?', a: 'Pas du tout. Excel est souvent le point de départ. Nous automatisons ensuite la collecte étape par étape.' },
         { v: 'Quels outils utilisez-vous ?', a: 'SQL, Python et des outils BI modernes comme Looker Studio ou Power BI, selon ce qui convient à votre entreprise.' },
         { v: 'Que vais-je recevoir ?', a: 'Un rapport clair avec conclusions et recommandations, ainsi que les données pour continuer vous-même.' },
@@ -598,7 +598,7 @@ export const DIENSTEN = [
     ],
     nl: {
       naam: 'Bedrijfsdashboards', kort: 'Dashboards',
-      titel: 'Bedrijfsdashboard laten maken — live KPI’s | DigitalDirect',
+      titel: 'Dashboard laten maken vanaf {dashboard} | DigitalDirect',
       beschrijving: 'Een bedrijfsdashboard met je belangrijkste cijfers live op één scherm: omzet, aanvragen, marges en doelen. Automatisch bijgewerkt, ook op je gsm.',
       h1: 'Al je belangrijke cijfers. Eén scherm. Altijd actueel.',
       intro: 'Elke maandag cijfers bij elkaar zoeken in vijf verschillende tools? Een dashboard toont je omzet, aanvragen, marges en doelen automatisch en live, op je computer en op je gsm. Zo stuur je bij wanneer het nog kan.',
@@ -614,7 +614,7 @@ export const DIENSTEN = [
         { t: 'Operationeel dashboard', d: 'Planning, openstaande taken en doorlooptijden voor een dienstverlenend team.' },
       ],
       faq: [
-        { v: 'Wat kost een dashboard?', a: 'Een dashboard met koppelingen naar je belangrijkste databronnen start vanaf {dashboard}. Hosting en onderhoud vanaf {dashboard_maand} per maand. Prijzen exclusief btw en indicatief.' },
+        { v: 'Wat kost een dashboard?', a: 'Een dashboard met koppelingen naar je belangrijkste databronnen start vanaf {dashboard}. Hosting en onderhoud vanaf {dashboard_maand} per maand. Prijzen exclusief btw.' },
         { v: 'Welke databronnen kunnen jullie koppelen?', a: 'Boekhouding, CRM, webshop, Google Analytics, Search Console, spreadsheets en databanken. Als er een API of export is, kan het meestal.' },
         { v: 'Werkt het op mijn gsm?', a: 'Ja. Onze dashboards zijn volledig responsive en kunnen als app op je beginscherm gezet worden.' },
         { v: 'Kan ik later KPI’s toevoegen?', a: 'Zeker. Een dashboard groeit mee met je bedrijf; nieuwe grafieken voegen we toe via het onderhoudsabonnement of als kleine opdracht.' },
@@ -627,7 +627,7 @@ export const DIENSTEN = [
     },
     en: {
       naam: 'Business dashboards', kort: 'Business dashboards',
-      titel: 'Business Dashboards — Live KPIs on One Screen | DigitalDirect',
+      titel: 'Business Dashboards from {dashboard} | DigitalDirect',
       beschrijving: 'A business dashboard with your key numbers live on one screen: revenue, enquiries, margins and targets. Updated automatically, on your phone too.',
       h1: 'All your key numbers. One screen. Always up to date.',
       intro: 'Collecting numbers from five different tools every Monday? A dashboard shows revenue, enquiries, margins and targets automatically and live, on your computer and your phone. So you can steer while there is still time.',
@@ -643,7 +643,7 @@ export const DIENSTEN = [
         { t: 'Operations dashboard', d: 'Planning, open tasks and lead times for a service team.' },
       ],
       faq: [
-        { v: 'How much does a dashboard cost?', a: 'A dashboard connected to your key data sources starts from {dashboard}. Hosting and maintenance from {dashboard_maand} per month. Prices exclude VAT and are indicative.' },
+        { v: 'How much does a dashboard cost?', a: 'A dashboard connected to your key data sources starts from {dashboard}. Hosting and maintenance from {dashboard_maand} per month. Prices exclude VAT.' },
         { v: 'Which data sources can you connect?', a: 'Accounting, CRM, online store, Google Analytics, Search Console, spreadsheets and databases. If there is an API or export, it usually works.' },
         { v: 'Does it work on my phone?', a: 'Yes. Our dashboards are fully responsive and can be added to your home screen as an app.' },
         { v: 'Can I add KPIs later?', a: 'Certainly. A dashboard grows with your business; we add new charts through a maintenance plan or as a small project.' },
@@ -656,7 +656,7 @@ export const DIENSTEN = [
     },
     fr: {
       naam: 'Tableaux de bord', kort: 'Tableaux de bord',
-      titel: 'Tableau de bord d’entreprise — KPI en direct | DigitalDirect',
+      titel: 'Tableau de bord d’entreprise dès {dashboard} | DigitalDirect',
       beschrijving: 'Un tableau de bord avec vos chiffres clés en direct sur un seul écran : chiffre d’affaires, demandes, marges et objectifs. Mis à jour automatiquement.',
       h1: 'Tous vos chiffres clés. Un seul écran. Toujours à jour.',
       intro: 'Rassembler des chiffres de cinq outils chaque lundi ? Un tableau de bord affiche automatiquement et en direct votre chiffre d’affaires, vos demandes, marges et objectifs, sur ordinateur et mobile. Vous corrigez le cap à temps.',
@@ -672,7 +672,7 @@ export const DIENSTEN = [
         { t: 'Tableau opérationnel', d: 'Planning, tâches ouvertes et délais pour une équipe de services.' },
       ],
       faq: [
-        { v: 'Combien coûte un tableau de bord ?', a: 'Un tableau de bord connecté à vos principales sources commence à partir de {dashboard}. Hébergement et maintenance à partir de {dashboard_maand} par mois. Prix HTVA et indicatifs.' },
+        { v: 'Combien coûte un tableau de bord ?', a: 'Un tableau de bord connecté à vos principales sources commence à partir de {dashboard}. Hébergement et maintenance à partir de {dashboard_maand} par mois. Prix HTVA.' },
         { v: 'Quelles sources pouvez-vous connecter ?', a: 'Comptabilité, CRM, boutique, Google Analytics, Search Console, tableurs et bases de données. S’il existe une API ou un export, c’est généralement possible.' },
         { v: 'Fonctionne-t-il sur mobile ?', a: 'Oui. Nos tableaux de bord sont responsive et s’ajoutent à l’écran d’accueil comme une app.' },
         { v: 'Puis-je ajouter des KPI plus tard ?', a: 'Bien sûr. Nous ajoutons de nouveaux graphiques via la maintenance ou une petite mission.' },
@@ -694,7 +694,7 @@ export const DIENSTEN = [
     ],
     nl: {
       naam: 'SEO-optimalisatie', kort: 'SEO-optimalisatie',
-      titel: 'SEO-optimalisatie — beter gevonden in Google | DigitalDirect',
+      titel: 'SEO-optimalisatie vanaf {seo_eenmalig} | DigitalDirect',
       beschrijving: 'SEO-optimalisatie voor Belgische bedrijven: technische SEO, lokale SEO, content en Google Bedrijfsprofiel. Transparante rapportage met echte Search Console-data.',
       h1: 'Gevonden worden door klanten die al naar je zoeken.',
       intro: 'De beste klanten zijn mensen die vandaag al googelen naar wat jij aanbiedt. SEO zorgt dat ze jou vinden in plaats van je concurrent. We werken aan drie dingen: een technisch sterke site, inhoud die vragen beantwoordt en lokale signalen die Google vertrouwt.',
@@ -710,7 +710,7 @@ export const DIENSTEN = [
         { t: 'B2B-bedrijf', d: 'Kennisartikelen en dienstpagina’s die beslissers aanspreken in de oriëntatiefase.' },
       ],
       faq: [
-        { v: 'Wat kost SEO?', a: 'Een eenmalige SEO-optimalisatie van je bestaande site start vanaf {seo_eenmalig}. Doorlopende SEO met content en rapportage vanaf {seo_maand} per maand. Een eerste website-audit is gratis. Prijzen exclusief btw en indicatief.' },
+        { v: 'Wat kost SEO?', a: 'Een eenmalige SEO-optimalisatie van je bestaande site start vanaf {seo_eenmalig}. Doorlopende SEO met content en rapportage vanaf {seo_maand} per maand. Een eerste website-audit is gratis. Prijzen exclusief btw.' },
         { v: 'Hoe snel zie ik resultaat?', a: 'Technische verbeteringen tonen vaak binnen weken effect; nieuwe pagina’s hebben meestal drie tot zes maanden nodig om stevig te ranken. Niemand kan een eerste plaats garanderen, ook wij niet.' },
         { v: 'Garanderen jullie een plaats in Google?', a: 'Nee. Wie dat belooft, vertelt niet de waarheid. We beloven wel transparant werk en meetbare vooruitgang in klikken en aanvragen.' },
         { v: 'Werken jullie ook met Google Ads?', a: 'Onze focus is organische zichtbaarheid. Voor advertenties verwijzen we naar een gespecialiseerde partner als je dat wenst.' },
@@ -723,7 +723,7 @@ export const DIENSTEN = [
     },
     en: {
       naam: 'SEO optimisation', kort: 'SEO optimisation',
-      titel: 'SEO Optimisation — Get Found on Google | DigitalDirect',
+      titel: 'SEO Optimisation from {seo_eenmalig} | DigitalDirect',
       beschrijving: 'SEO for Belgian businesses: technical SEO, local SEO, content and Google Business Profile. Transparent reporting with real Search Console data.',
       h1: 'Get found by customers who are already searching for you.',
       intro: 'The best customers are people searching today for what you offer. SEO makes sure they find you instead of a competitor. We work on three things: a technically strong site, content that answers questions and local signals Google trusts.',
@@ -739,7 +739,7 @@ export const DIENSTEN = [
         { t: 'B2B company', d: 'Knowledge articles and service pages that speak to decision-makers in the research phase.' },
       ],
       faq: [
-        { v: 'How much does SEO cost?', a: 'A one-off SEO optimisation of your existing site starts from {seo_eenmalig}. Ongoing SEO with content and reporting from {seo_maand} per month. A first website audit is free. Prices exclude VAT and are indicative.' },
+        { v: 'How much does SEO cost?', a: 'A one-off SEO optimisation of your existing site starts from {seo_eenmalig}. Ongoing SEO with content and reporting from {seo_maand} per month. A first website audit is free. Prices exclude VAT.' },
         { v: 'How soon will I see results?', a: 'Technical improvements often show within weeks; new pages usually need three to six months to rank well. Nobody can guarantee a top position, including us.' },
         { v: 'Do you guarantee a position in Google?', a: 'No. Anyone who promises that is not telling the truth. We do promise transparent work and measurable progress in clicks and enquiries.' },
         { v: 'Do you also run Google Ads?', a: 'Our focus is organic visibility. For ads we can refer you to a specialised partner if you wish.' },
@@ -752,7 +752,7 @@ export const DIENSTEN = [
     },
     fr: {
       naam: 'Référencement SEO', kort: 'Référencement SEO',
-      titel: 'Référencement SEO — être trouvé sur Google | DigitalDirect',
+      titel: 'Référencement SEO dès {seo_eenmalig} | DigitalDirect',
       beschrijving: 'SEO pour entreprises belges : SEO technique, référencement local, contenu et fiche Google Business. Rapports transparents avec données Search Console.',
       h1: 'Soyez trouvé par les clients qui vous cherchent déjà.',
       intro: 'Les meilleurs clients sont ceux qui cherchent aujourd’hui ce que vous proposez. Le SEO fait en sorte qu’ils vous trouvent, vous, plutôt qu’un concurrent. Nous travaillons trois axes : un site techniquement solide, du contenu qui répond aux questions et des signaux locaux fiables.',
@@ -768,7 +768,7 @@ export const DIENSTEN = [
         { t: 'Entreprise B2B', d: 'Articles et pages de services qui parlent aux décideurs en phase de recherche.' },
       ],
       faq: [
-        { v: 'Combien coûte le SEO ?', a: 'Une optimisation SEO ponctuelle de votre site commence à partir de {seo_eenmalig}. Un SEO continu avec contenu et rapports à partir de {seo_maand} par mois. Un premier audit est gratuit. Prix HTVA et indicatifs.' },
+        { v: 'Combien coûte le SEO ?', a: 'Une optimisation SEO ponctuelle de votre site commence à partir de {seo_eenmalig}. Un SEO continu avec contenu et rapports à partir de {seo_maand} par mois. Un premier audit est gratuit. Prix HTVA.' },
         { v: 'Quand verrai-je des résultats ?', a: 'Les améliorations techniques ont souvent un effet en quelques semaines ; de nouvelles pages demandent généralement trois à six mois. Personne ne peut garantir une première place, nous non plus.' },
         { v: 'Garantissez-vous une position sur Google ?', a: 'Non. Celui qui le promet ne dit pas la vérité. Nous promettons un travail transparent et des progrès mesurables en clics et demandes.' },
         { v: 'Faites-vous aussi Google Ads ?', a: 'Notre focus est la visibilité organique. Pour la publicité, nous pouvons vous orienter vers un partenaire spécialisé.' },
@@ -791,7 +791,7 @@ export const DIENSTEN = [
     ],
     nl: {
       naam: 'Website-onderhoud', kort: 'Website-onderhoud',
-      titel: 'Website-onderhoud & hosting — zorgeloos online | DigitalDirect',
+      titel: 'Website-onderhoud vanaf {onderhoud_basis}/maand | DigitalDirect',
       beschrijving: 'Website-onderhoud met updates, back-ups, beveiliging, monitoring en kleine aanpassingen. Vaste maandprijs, opzegbaar per maand. Ook voor bestaande sites.',
       h1: 'Je website veilig, snel en up-to-date. Zonder omkijken.',
       intro: 'Een website is nooit echt af. Software heeft updates nodig, certificaten verlopen, formulieren moeten blijven werken en af en toe wil je een tekst of foto aanpassen. Met een onderhoudsabonnement regelen wij dat voor een vaste prijs per maand.',
@@ -807,7 +807,7 @@ export const DIENSTEN = [
         { t: 'Groeiende kmo', d: 'Elke maand kleine verbeteringen aan inhoud en conversie, op basis van de bezoekerscijfers.' },
       ],
       faq: [
-        { v: 'Wat kost website-onderhoud?', a: 'Basis kost {onderhoud_basis} per maand, Plus {onderhoud_plus} per maand (inclusief één uur wijzigingen) en Pro {onderhoud_pro} per maand. Exclusief btw, maandelijks opzegbaar, indicatieve prijzen.' },
+        { v: 'Wat kost website-onderhoud?', a: 'Basis kost {onderhoud_basis} per maand, Plus {onderhoud_plus} per maand (inclusief één uur wijzigingen) en Pro {onderhoud_pro} per maand. Exclusief btw en maandelijks opzegbaar.' },
         { v: 'Nemen jullie ook sites over die we niet bij jullie lieten maken?', a: 'Ja, na een korte technische controle. Soms raden we eerst een opknapbeurt aan als de site verouderd of onveilig is.' },
         { v: 'Wat gebeurt er met ongebruikte uren?', a: 'Ongebruikte wijzigingsuren schuiven één maand door. Zo hoef je niet elke maand iets te verzinnen.' },
         { v: 'Is hosting inbegrepen?', a: 'Hosting voor sites die wij bouwden is inbegrepen. Voor bestaande sites bekijken we of verhuizen voordeliger is.' },
@@ -821,7 +821,7 @@ export const DIENSTEN = [
     },
     en: {
       naam: 'Website maintenance', kort: 'Website maintenance',
-      titel: 'Website Maintenance & Hosting — Worry-free | DigitalDirect',
+      titel: 'Website Maintenance from {onderhoud_basis}/month | DigitalDirect',
       beschrijving: 'Website maintenance with updates, backups, security, monitoring and small changes. Fixed monthly price, cancel any month. Existing sites welcome.',
       h1: 'Your website secure, fast and up to date. Without the worry.',
       intro: 'A website is never really finished. Software needs updates, certificates expire, forms must keep working and now and then you want to change a text or photo. With a maintenance plan we handle all that for a fixed monthly price.',
@@ -837,7 +837,7 @@ export const DIENSTEN = [
         { t: 'Growing SME', d: 'Small monthly improvements to content and conversion, based on visitor data.' },
       ],
       faq: [
-        { v: 'How much does website maintenance cost?', a: 'Basic costs {onderhoud_basis} per month, Plus {onderhoud_plus} per month (including one hour of changes) and Pro {onderhoud_pro} per month. Excl. VAT, cancel monthly, indicative prices.' },
+        { v: 'How much does website maintenance cost?', a: 'Basic costs {onderhoud_basis} per month, Plus {onderhoud_plus} per month (including one hour of changes) and Pro {onderhoud_pro} per month. Excl. VAT, cancel any month.' },
         { v: 'Do you take over sites built by others?', a: 'Yes, after a short technical check. Sometimes we first recommend a refresh if the site is outdated or insecure.' },
         { v: 'What happens to unused hours?', a: 'Unused change hours roll over one month, so you do not need to invent work every month.' },
         { v: 'Is hosting included?', a: 'Hosting for sites we built is included. For existing sites we check whether moving is more cost-effective.' },
@@ -851,7 +851,7 @@ export const DIENSTEN = [
     },
     fr: {
       naam: 'Maintenance de site web', kort: 'Maintenance de site web',
-      titel: 'Maintenance de site web & hébergement | DigitalDirect',
+      titel: 'Maintenance de site web dès {onderhoud_basis}/mois | DigitalDirect',
       beschrijving: 'Maintenance de site web : mises à jour, sauvegardes, sécurité, surveillance et petites modifications. Prix mensuel fixe, résiliable chaque mois.',
       h1: 'Votre site sécurisé, rapide et à jour. Sans souci.',
       intro: 'Un site web n’est jamais vraiment terminé. Les logiciels ont besoin de mises à jour, les certificats expirent, les formulaires doivent fonctionner et vous voulez parfois changer un texte ou une photo. Avec un contrat de maintenance, nous gérons tout cela pour un prix mensuel fixe.',
@@ -867,7 +867,7 @@ export const DIENSTEN = [
         { t: 'PME en croissance', d: 'De petites améliorations mensuelles du contenu et de la conversion, basées sur les statistiques.' },
       ],
       faq: [
-        { v: 'Combien coûte la maintenance ?', a: 'Basic coûte {onderhoud_basis} par mois, Plus {onderhoud_plus} par mois (une heure de modifications incluse) et Pro {onderhoud_pro} par mois. HTVA, résiliable chaque mois, prix indicatifs.' },
+        { v: 'Combien coûte la maintenance ?', a: 'Basic coûte {onderhoud_basis} par mois, Plus {onderhoud_plus} par mois (une heure de modifications incluse) et Pro {onderhoud_pro} par mois. HTVA, résiliable chaque mois.' },
         { v: 'Reprenez-vous des sites créés par d’autres ?', a: 'Oui, après un court contrôle technique. Parfois, nous recommandons d’abord une remise à niveau si le site est obsolète ou peu sûr.' },
         { v: 'Que deviennent les heures non utilisées ?', a: 'Elles sont reportées d’un mois, pour ne pas devoir inventer du travail chaque mois.' },
         { v: 'L’hébergement est-il inclus ?', a: 'Pour les sites que nous avons créés, oui. Pour les sites existants, nous vérifions si un déménagement est plus avantageux.' },

@@ -160,6 +160,18 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - Oude site https://weblity.onrender.com ongewijzigd.
 - Lokale testprocessen gestopt.
 
+## Update 15-12-2026: nieuwe prijzen + mobiel menu
+- **Prijzen** (standaard in `digitaldirect-site/data/prijzen.mjs`, aanpasbaar in Beheer → Prijzen):
+  - opgegeven door de eigenaar: Website Starter 200 / Business 350 / Premium 700; Webshop Starter 399 / Business 699 / Premium 999; AI-chatbot 199; AI-oplossingen 249; Automatisering 199; Data-analyse 149; Dashboard 299; SEO 99; Onderhoud 19/maand.
+  - afgeleid (voorstel, nog door de eigenaar te bevestigen): chatbot 29/maand, AI proof of concept vanaf 799, procesautomatisering vanaf 499, data 79/maand, dashboard 19/maand, SEO 79/maand, onderhoud Plus 39 en Pro 79, calculator-bouwstenen (extra pagina 35, taal 99, teksten 25/pagina, boekingen 99, blog 79, beheer 99, SEO-opstart 99, logo 149, per 50 producten 49, koppeling 99).
+- Pakketten heten nu Starter/Business/Premium. Premium-website: tot 12 pagina's. Webshop: Starter tot 50, Business tot 250, Premium tot 1.000 producten met 1 koppeling.
+- `{prijssleutel}` werkt nu ook in titels en beschrijvingen (ook in CMS-overrides): SEO-titels tonen "vanaf € …" en volgen automatisch een prijswijziging.
+- Calculator: nieuwe types AI, data en SEO; pakketgrenzen zoals hierboven; raming = prijs tot +20%.
+- Offertebudgetten: < 250, 250–500, 500–1.000, 1.000–2.500, > 2.500, nog niet zeker.
+- "Indicatief" overal vervangen door vaste prijzen excl. btw. Positionering: professioneel en betaalbaar.
+- **Mobiel menu** (≤ 980 px): schuift van rechts in, met backdrop, uitklapbare categorieën (Websites & webshops / AI & automatisering / Data, dashboards & SEO), Home, Prijzen, Portfolio, Over ons (→ werkwijze#over), Blog, Contact, NL/EN/FR en de knop "Gratis offerte". Sluit bij een paginakeuze, met Escape of de backdrop; focus blijft in het menu; scroll is geblokkeerd. Het desktopmenu is ongewijzigd.
+- Tests: Playwright (iPhone 13, iPad Mini, desktop 1366) op 7 pagina's in 3 talen, alles OK; alle interne links op 77 bestanden OK; geen oude bedragen of placeholders; calculator 14 gevallen OK; Lighthouse mobiel 100/100/100/100 op /, /prijzen/, /fr/, /en/services/website-development/.
+
 ## Nog te doen
 1. Eigenaar: V2 bekijken en een echte test-aanvraag via /offerte/ sturen (de sandbox kan onrender.com niet bereiken).
 2. Eigenaar: deploy hook kopiëren naar Beheer → Koppelingen (zonder hook werkt "Publiceren" niet).
