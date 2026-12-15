@@ -613,7 +613,7 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
       const artikel = `<article class="wrap smal artikel">
   <header class="pagina-kop"><time datetime="${esc(String(b.gepubliceerd_op).slice(0, 10))}">${R.gepubliceerd} ${datum(b.gepubliceerd_op)}</time><h1>${esc(b.titel)}</h1><p class="lead">${esc(b.beschrijving)}</p></header>
   ${b.afbeelding ? `<img class="artikel-beeld" src="${esc(b.afbeelding)}" alt="${esc(b.afbeelding_alt || '')}" width="1200" height="675" fetchpriority="high">` : ''}
-  <div class="prose">${markdown(b.inhoud)}</div>
+  <div class="prose">${markdown(prijsIn(taal, b.inhoud))}</div>
   ${b.bijgewerkt_op && String(b.bijgewerkt_op).slice(0, 10) !== String(b.gepubliceerd_op).slice(0, 10) ? `<p class="klein">${R.bijgewerkt} ${datum(b.bijgewerkt_op)}</p>` : ''}
   <p><a class="pijl-link" href="${P('blog')}">${R.terug} ${ic('pijl')}</a></p>
 </article>
