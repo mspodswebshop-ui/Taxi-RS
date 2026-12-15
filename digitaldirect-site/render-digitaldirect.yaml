@@ -1,0 +1,66 @@
+# Render-configuratie van DigitalDirect V2, ter referentie.
+# Dit bestand wordt NIET automatisch toegepast (de bestaande render.yaml in de root
+# is een blueprint voor een andere app). Gebruik het als checklist, of maak er een
+# eigen Blueprint van via Render → New → Blueprint.
+# Geheime waarden staan hier bewust niet in (sync: false = Render vraagt ernaar).
+
+services:
+  # De snelle statische website
+  - type: web
+    runtime: static
+    name: digitaldirect
+    branch: claude/trusting-allen-2mhmul
+    buildCommand: node digitaldirect-site/bouw.mjs
+    staticPublishPath: digitaldirect
+    envVars:
+      - key: CMS_URL
+        value: https://weblity-beheer.onrender.com
+      - key: API_URL
+        value: https://weblity-beheer.onrender.com
+      - key: SITE_URL
+        value: https://digitaldirect.onrender.com
+      - key: NODE_VERSION
+        value: "20"
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /img/*
+        name: Cache-Control
+        value: public, max-age=2592000
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+
+  # Backend + beheer (/admin)
+  - type: web
+    runtime: node
+    name: weblity-beheer
+    plan: free
+    region: frankfurt
+    branch: claude/trusting-allen-2mhmul
+    buildCommand: cd weblity-beheer && npm install
+    startCommand: cd weblity-beheer && npm start
+    healthCheckPath: /api/ping
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: SITE_URL
+        value: https://digitaldirect.onrender.com
+      - key: PUBLIC_ORIGINS
+        value: https://digitaldirect.onrender.com,https://weblity.onrender.com

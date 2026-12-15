@@ -1,0 +1,282 @@
+// DigitalDirect — gedrag van de website. Geen frameworks, één klein bestand.
+(() => {
+  'use strict';
+  const DD = window.DD || {};
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const opslag = {
+    lees(k, s = localStorage) { try { return s.getItem(k); } catch { return null; } },
+    zet(k, v, s = localStorage) { try { s.setItem(k, v); } catch { /* privémodus */ } },
+  };
+  const lokaal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const API = DD.api || (lokaal ? 'http://localhost:4200' : '');
+
+  // Bezoekers op het oude onrender-adres naar het echte domein sturen (canonical regelt het voor Google).
+  try {
+    const echt = new URL(DD.site);
+    if (!lokaal && echt.hostname !== location.hostname && /\.onrender\.com$/.test(location.hostname) && !/\.onrender\.com$/.test(echt.hostname)) {
+      location.replace(echt.origin + location.pathname + location.search + location.hash);
+    }
+  } catch { /* ongeldig */ }
+
+  // ---------- Herkomst onthouden (eerste bezoek in deze sessie) ----------
+  const params = new URLSearchParams(location.search);
+  if (!opslag.lees('dd-bron', sessionStorage)) {
+    let bron = params.get('utm_source') || params.get('ref') || '';
+    if (!bron && document.referrer) { try { const h = new URL(document.referrer).hostname; if (h !== location.hostname) bron = h; } catch { /* */ } }
+    opslag.zet('dd-bron', JSON.stringify({ bron: bron.slice(0, 80), medium: (params.get('utm_medium') || '').slice(0, 40), campagne: (params.get('utm_campaign') || '').slice(0, 80), landing: location.pathname }), sessionStorage);
+  }
+  const herkomst = () => { try { return JSON.parse(opslag.lees('dd-bron', sessionStorage) || '{}'); } catch { return {}; } };
+
+  // ---------- Menu ----------
+  const kop = $('[data-kop]');
+  const nav = $('#nav'), ham = $('.hamburger');
+  ham?.addEventListener('click', () => {
+    const open = ham.getAttribute('aria-expanded') !== 'true';
+    ham.setAttribute('aria-expanded', String(open)); nav.classList.toggle('open', open); document.body.style.overflow = open ? 'hidden' : '';
+  });
+  const groep = $('.nav-groep'), knop = $('.nav-knop');
+  const zetMega = open => { groep?.classList.toggle('open', open); knop?.setAttribute('aria-expanded', String(open)); };
+  knop?.addEventListener('click', e => { e.stopPropagation(); zetMega(!groep.classList.contains('open')); });
+  document.addEventListener('click', e => { if (groep && !groep.contains(e.target)) zetMega(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { zetMega(false); if (nav?.classList.contains('open')) ham.click(); } });
+  if (matchMedia('(hover: hover) and (min-width: 981px)').matches && groep) {
+    let t; groep.addEventListener('mouseenter', () => { clearTimeout(t); zetMega(true); }); groep.addEventListener('mouseleave', () => { t = setTimeout(() => zetMega(false), 160); });
+  }
+  const opScroll = () => kop?.classList.toggle('gescrold', scrollY > 8);
+  addEventListener('scroll', opScroll, { passive: true }); opScroll();
+
+  // ---------- Verschijnen bij scrollen ----------
+  const reveal = $$('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(items => items.forEach(i => { if (i.isIntersecting) { i.target.classList.add('zichtbaar'); io.unobserve(i.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    reveal.forEach((el, i) => { el.style.transitionDelay = `${Math.min(i % 6, 5) * 60}ms`; io.observe(el); });
+  } else reveal.forEach(el => el.classList.add('zichtbaar'));
+
+  // ---------- 3D: scène volgt de muis, kaarten kantelen licht ----------
+  const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fijn = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const scene = $('[data-scene]');
+  if (scene && !rustig) {
+    const stapel = $('.stapel', scene);
+    let raf = 0;
+    const beweeg = (x, y) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { stapel.style.setProperty('--rx', `${x * 10}deg`); stapel.style.setProperty('--ry', `${-y * 8}deg`); }); };
+    if (fijn) addEventListener('pointermove', e => beweeg(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5), { passive: true });
+    else addEventListener('scroll', () => beweeg(0, Math.min(scrollY / 600, 1) - .3), { passive: true });
+  }
+  if (fijn && !rustig) {
+    $$('[data-tilt]').forEach(k => {
+      k.addEventListener('pointermove', e => { const r = k.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; k.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-2px)`; });
+      k.addEventListener('pointerleave', () => { k.style.transform = ''; });
+    });
+  }
+
+  // ---------- Toestemming & Google Analytics ----------
+  const banner = $('[data-consent]');
+  let gaGeladen = false;
+  function laadGa() {
+    if (gaGeladen || !DD.ga4) return; gaGeladen = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', DD.ga4, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
+    const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(DD.ga4); document.head.appendChild(s);
+  }
+  const keuze = () => opslag.lees('dd-toestemming');
+  if (keuze() === 'ja') laadGa();
+  else if (!keuze() && banner && DD.ga4) banner.hidden = false;
+  $('[data-consent-ja]')?.addEventListener('click', () => { opslag.zet('dd-toestemming', 'ja'); banner.hidden = true; laadGa(); });
+  $('[data-consent-nee]')?.addEventListener('click', () => {
+    opslag.zet('dd-toestemming', 'nee'); banner.hidden = true;
+    if (gaGeladen) { // Toestemming ingetrokken: GA-cookies wissen en pagina herladen zonder GA.
+      document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga/.test(n)).forEach(n => { document.cookie = `${n}=; Max-Age=0; path=/; domain=${location.hostname.replace(/^www\./, '.')}`; document.cookie = `${n}=; Max-Age=0; path=/`; });
+      location.reload();
+    }
+  });
+  $$('[data-consent-open]').forEach(b => b.addEventListener('click', () => { banner.hidden = false; $('[data-consent-ja]', banner)?.focus(); }));
+  const meld = (naam, extra = {}) => { if (gaGeladen && window.gtag) gtag('event', naam, extra); };
+  $$('[data-event]').forEach(a => a.addEventListener('click', () => meld(a.dataset.event, { link_url: a.href })));
+
+  // ---------- Eigen bezoekersteller (zonder cookies, zonder IP-opslag) ----------
+  if (opslag.lees('dd-niet-tellen') !== '1' && (lokaal || location.protocol === 'https:') && navigator.sendBeacon && API) {
+    if (params.has('niet-tellen')) opslag.zet('dd-niet-tellen', '1');
+    else {
+      const h = herkomst();
+      navigator.sendBeacon(API + '/api/bezoek', JSON.stringify({ pad: location.pathname, ref: params.get('utm_source') || params.get('ref') || '', verwijzer: document.referrer, taal: DD.taal, bron: h.bron }));
+    }
+  }
+
+  // ---------- Formulieren ----------
+  const tekstVan = taal => ({
+    nl: { verplicht: 'Vul dit veld in.', email: 'Vul een geldig e-mailadres in.', kort: 'Schrijf minstens 20 tekens.', akkoord: 'Vink dit aan om verder te gaan.', url: 'Vul een geldig webadres in.', bezig: 'Bezig met versturen…', ok: 'Bedankt! Je aanvraag is goed ontvangen. Je krijgt binnen één werkdag antwoord.', okc: 'Bedankt voor je bericht. We antwoorden zo snel mogelijk.', fout: 'Versturen lukte niet. Probeer opnieuw of stuur ons een bericht via WhatsApp.', wakker: 'De server wordt even gewekt, nog een ogenblik…' },
+    en: { verplicht: 'Please fill in this field.', email: 'Please enter a valid email address.', kort: 'Please write at least 20 characters.', akkoord: 'Please tick this box to continue.', url: 'Please enter a valid web address.', bezig: 'Sending…', ok: 'Thank you! Your request has been received. You will hear back within one business day.', okc: 'Thank you for your message. We will reply as soon as possible.', fout: 'Sending failed. Please try again or message us on WhatsApp.', wakker: 'Waking up the server, one moment…' },
+    fr: { verplicht: 'Veuillez remplir ce champ.', email: 'Veuillez indiquer une adresse e-mail valide.', kort: 'Écrivez au moins 20 caractères.', akkoord: 'Cochez cette case pour continuer.', url: 'Indiquez une adresse web valide.', bezig: 'Envoi en cours…', ok: 'Merci ! Votre demande a bien été reçue. Réponse sous un jour ouvrable.', okc: 'Merci pour votre message. Nous répondons au plus vite.', fout: 'L’envoi a échoué. Réessayez ou écrivez-nous sur WhatsApp.', wakker: 'Réveil du serveur, un instant…' },
+  }[taal] || {});
+  const M = tekstVan(DD.taal);
+  const geopend = Date.now();
+  // De API slaapt soms (gratis server): alvast wekken als er een formulier op de pagina staat.
+  if ($('[data-form]') || $('[data-boek]')) fetch(API + '/api/ping', { mode: 'cors' }).catch(() => {});
+
+  function zetFout(veld, tekst) {
+    const fout = document.getElementById('e-' + veld.name);
+    veld.setAttribute('aria-invalid', tekst ? 'true' : 'false');
+    if (fout) fout.textContent = tekst || '';
+  }
+  function controleer(f) {
+    let eerste = null;
+    for (const v of $$('input, select, textarea', f)) {
+      if (!v.name || v.name === 'fax') continue;
+      let t = '';
+      const w = v.type === 'checkbox' ? v.checked : v.value.trim();
+      if (v.required && !w) t = v.type === 'checkbox' ? M.akkoord : M.verplicht;
+      else if (v.type === 'email' && w && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(w)) t = M.email;
+      else if (v.minLength > 0 && w && w.length < v.minLength) t = v.minLength >= 20 ? M.kort : M.verplicht;
+      else if (v.name === 'website' && w && !/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(w)) t = M.url;
+      zetFout(v, t);
+      if (t && !eerste) eerste = v;
+    }
+    eerste?.focus();
+    return !eerste;
+  }
+  async function post(pad, data) {
+    let wekTimer = null;
+    const status = data.__status;
+    delete data.__status;
+    wekTimer = setTimeout(() => { if (status) status.textContent = M.wakker; }, 4000);
+    try {
+      const r = await fetch(API + pad, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout?.(70_000) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.fout || M.fout);
+      return j;
+    } finally { clearTimeout(wekTimer); }
+  }
+
+  // Offerte vooraf invullen: ?dienst= of een raming uit de calculator.
+  const offerte = $('[data-form="offerte"]');
+  if (offerte) {
+    const d = params.get('dienst'); if (d && offerte.dienst.querySelector(`option[value="${CSS.escape(d)}"]`)) offerte.dienst.value = d;
+    const raming = opslag.lees('dd-raming', sessionStorage);
+    if (raming && params.has('raming')) {
+      try { const r = JSON.parse(raming); if (r.dienst) offerte.dienst.value = r.dienst; offerte.bericht.value = r.tekst + '\n\n'; } catch { /* */ }
+    }
+  }
+
+  $$('[data-form]').forEach(f => {
+    $$('input, select, textarea', f).forEach(v => v.addEventListener('blur', () => { if (v.getAttribute('aria-invalid') === 'true') controleer(f); }));
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const status = $('.form-status', f), knopje = $('button[type="submit"]', f);
+      status.className = 'form-status'; status.textContent = '';
+      if (!controleer(f)) return;
+      const data = Object.fromEntries(new FormData(f));
+      data.akkoord = f.akkoord.checked; data.soort = f.dataset.form; data.taal = DD.taal; data.pagina = location.pathname;
+      data.ms = Date.now() - geopend; data.herkomst = herkomst();
+      const raming = opslag.lees('dd-raming', sessionStorage);
+      if (raming && f.dataset.form === 'offerte') { try { data.raming = JSON.parse(raming).bedrag; } catch { /* */ } }
+      knopje.disabled = true; status.textContent = M.bezig; data.__status = status;
+      try {
+        await post('/api/leads', data);
+        status.className = 'form-status ok'; status.textContent = f.dataset.form === 'contact' ? M.okc : M.ok;
+        meld('generate_lead', { form: f.dataset.form, service: data.dienst || '' });
+        f.reset(); sessionStorage.removeItem?.('dd-raming');
+      } catch (err) {
+        status.className = 'form-status fout'; status.textContent = err.message && err.message !== 'Failed to fetch' ? err.message : M.fout;
+      } finally { knopje.disabled = false; }
+    });
+  });
+
+  // ---------- Prijscalculator ----------
+  const calc = $('[data-calc]');
+  if (calc) {
+    const P = JSON.parse(calc.dataset.prijzen);
+    const f = $('form', calc);
+    const fmt = n => new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-GB' : document.documentElement.lang + '-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+    const rond = n => Math.round(n / 50) * 50;
+    const ids = { website: 'website', webshop: 'webshop', chatbot: 'chatbot', automatisering: 'automatisering', dashboard: 'dashboards' };
+    function reken() {
+      const type = f.type.value, n = name => Number(f[name]?.value || 0);
+      $$('[data-voor]', f).forEach(el => el.toggleAttribute('data-verborgen', !el.dataset.voor.split(' ').includes(type)));
+      $$('output', f).forEach(o => { const i = f[o.id.replace('o-', '')]; if (i) o.textContent = i.value; });
+      const extras = $$('input[name="extra"]:checked', f).map(x => x.value);
+      let eenmalig = 0, maand = 0;
+      const paginas = n('paginas'), talen = n('talen'), kopp = n('koppelingen');
+      if (type === 'website') {
+        eenmalig = paginas <= 1 ? P.website_start : P.website_business + Math.max(0, paginas - 6) * P.calc_extra_pagina;
+      } else if (type === 'webshop') {
+        eenmalig = (n('producten') <= 50 ? P.webshop_start : P.webshop_groei) + Math.max(0, Math.ceil((n('producten') - 200) / 50)) * P.calc_product_per_50 + Math.max(0, paginas - 8) * P.calc_extra_pagina + Math.max(0, kopp - 1) * P.calc_koppeling;
+      } else if (type === 'chatbot') { eenmalig = P.chatbot_setup; maand += P.chatbot_maand; }
+      else if (type === 'automatisering') { eenmalig = kopp <= 2 ? P.auto_flow : P.auto_proces + Math.max(0, kopp - 4) * P.calc_koppeling; }
+      else if (type === 'dashboard') { eenmalig = P.dashboard + Math.max(0, kopp - 3) * P.calc_koppeling; maand += P.dashboard_maand; }
+      if (['website', 'webshop', 'chatbot'].includes(type)) eenmalig += Math.max(0, talen - 1) * P.calc_extra_taal;
+      if (['website', 'webshop'].includes(type)) {
+        const map = { teksten: P.calc_teksten_per_pagina * Math.max(1, paginas), boekingen: P.calc_boekingen, blog: P.calc_blog, beheer: P.calc_beheer, seo: P.calc_seo_setup, logo: P.calc_logo };
+        extras.forEach(x => { eenmalig += map[x] || 0; });
+      }
+      const ond = f.onderhoud.value; if (ond) maand += P['onderhoud_' + ond];
+      const laag = rond(eenmalig), hoog = rond(eenmalig * 1.25);
+      const bedrag = `${fmt(laag)} – ${fmt(hoog)}`;
+      $('[data-uit="eenmalig"]', calc).textContent = bedrag;
+      $('[data-maand]', calc).hidden = !maand;
+      $('[data-uit="maand"]', calc).textContent = fmt(maand);
+      const labels = $$('input:checked', f).map(x => x.nextElementSibling?.textContent).filter(Boolean);
+      const regels = [`${$('.calc-uitkomst .kicker', calc).textContent}: ${bedrag}${maand ? ' + ' + fmt(maand) + '/m' : ''}`, labels.join(', ')];
+      if (['website', 'webshop'].includes(type)) regels.push(`${paginas} p.`);
+      if (type === 'webshop') regels.push(`${n('producten')} producten/products`);
+      opslag.zet('dd-raming', JSON.stringify({ dienst: ids[type], bedrag, tekst: regels.join(' · ') }), sessionStorage);
+    }
+    f.addEventListener('input', reken); reken();
+    const k = $('[data-calc-knop]', calc);
+    k.addEventListener('click', () => { k.href = calc.dataset.offerte + '?raming=1'; });
+  }
+
+  // ---------- Gesprek plannen ----------
+  const boek = $('[data-boek]');
+  if (boek) {
+    const B = JSON.parse(boek.dataset.tekst), intl = boek.dataset.intl;
+    const f = $('form', boek), dagenEl = $('[data-dagen]', boek), urenEl = $('[data-uren]', boek), status = $('.form-status', boek);
+    let dagen = [], gekozen = { datum: '', tijd: '' };
+    const dagNaam = d => new Intl.DateTimeFormat(intl, { weekday: 'short', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+    const dagNr = d => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+    function toonUren() {
+      const dag = dagen.find(d => d.datum === gekozen.datum);
+      urenEl.innerHTML = '';
+      (dag?.uren || []).forEach(u => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'uur'; b.textContent = u.tijd; b.disabled = !u.vrij;
+        b.setAttribute('aria-pressed', String(gekozen.tijd === u.tijd));
+        b.addEventListener('click', () => { gekozen.tijd = u.tijd; toonUren(); });
+        urenEl.appendChild(b);
+      });
+    }
+    function toonDagen() {
+      dagenEl.innerHTML = '';
+      if (!dagen.length) { dagenEl.innerHTML = `<p>${B.geen}</p>`; return; }
+      dagen.forEach(d => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'dag';
+        b.innerHTML = `${dagNaam(d.datum)}<b>${dagNr(d.datum)}</b>`;
+        b.setAttribute('aria-pressed', String(gekozen.datum === d.datum));
+        b.addEventListener('click', () => { gekozen = { datum: d.datum, tijd: '' }; toonDagen(); toonUren(); });
+        dagenEl.appendChild(b);
+      });
+    }
+    fetch(API + '/api/agenda').then(r => r.json()).then(j => {
+      dagen = (j.dagen || []).filter(d => d.uren.some(u => u.vrij));
+      if (dagen[0]) gekozen.datum = dagen[0].datum;
+      toonDagen(); toonUren();
+    }).catch(() => { dagenEl.innerHTML = `<p>${B.fout}</p>`; });
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      status.className = 'form-status';
+      if (!gekozen.datum || !gekozen.tijd) { status.className = 'form-status fout'; status.textContent = B.uur; return; }
+      if (!f.naam.value.trim() || !f.telefoon.value.trim()) { status.className = 'form-status fout'; status.textContent = M.verplicht; (f.naam.value.trim() ? f.telefoon : f.naam).focus(); return; }
+      const knopje = $('button[type="submit"]', f); knopje.disabled = true; status.textContent = M.bezig;
+      try {
+        await post('/api/boekingen', { dienst: f.dienst.value, datum: gekozen.datum, tijd: gekozen.tijd, naam: f.naam.value, telefoon: f.telefoon.value, email: f.email.value, bericht: f.bericht.value, website: f.website.value, taal: DD.taal, __status: status });
+        status.className = 'form-status ok';
+        status.textContent = B.ok.replace('{dag}', `${dagNaam(gekozen.datum)} ${dagNr(gekozen.datum)}`).replace('{uur}', gekozen.tijd);
+        meld('generate_lead', { form: 'gesprek' });
+        f.reset();
+      } catch (err) { status.className = 'form-status fout'; status.textContent = err.message || B.fout; }
+      finally { knopje.disabled = false; }
+    });
+  }
+})();

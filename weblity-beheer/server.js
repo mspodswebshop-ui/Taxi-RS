@@ -11,8 +11,10 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import pg from 'pg';
 import * as webpush from 'web-push';
+import { maakDb, maakTabellen } from './lib/db.js';
+import { registreerV2, boekingAlsLead } from './lib/v2.js';
+import { laadConfig } from './lib/config.js';
 
 const {
   DATABASE_URL,
@@ -20,7 +22,8 @@ const {
   SESSION_SECRET = '',
   VAPID_PUBLIC_KEY = '',
   VAPID_PRIVATE_KEY = '',
-  PUBLIC_ORIGINS = 'https://weblity.onrender.com',
+  PUBLIC_ORIGINS = 'https://digitaldirect.onrender.com,https://weblity.onrender.com',
+  SITE_URL = '',
   RENDER_EXTERNAL_URL = '',
   NODE_ENV = 'development',
   PORT = 4200,
@@ -72,103 +75,8 @@ if (PRODUCTIE && (!ADMIN_PASSWORD || !SESSION_SECRET)) {
 }
 const sessieSleutel = SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
-// ---------- Database ----------
-pg.types.setTypeParser(1082, v => v); // DATE als tekst "2026-11-20", niet als tijdstip
-const db = new pg.Pool({ connectionString: DATABASE_URL, max: 4, idleTimeoutMillis: 30_000 });
-db.on('error', err => console.error('Databasefout:', err.message));
-
-async function maakTabellen() {
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS boekingen (
-      id          BIGSERIAL PRIMARY KEY,
-      aangemaakt  TIMESTAMPTZ NOT NULL DEFAULT now(),
-      dienst      TEXT NOT NULL,
-      datum       DATE NOT NULL,
-      tijd        TEXT NOT NULL,
-      naam        TEXT NOT NULL,
-      telefoon    TEXT NOT NULL,
-      email       TEXT NOT NULL DEFAULT '',
-      bericht     TEXT NOT NULL DEFAULT '',
-      status      TEXT NOT NULL DEFAULT 'nieuw'
-    )`);
-  // Eén boeking per uur. Een geannuleerde boeking geeft het uur weer vrij.
-  await db.query(`
-    CREATE UNIQUE INDEX IF NOT EXISTS boekingen_uur
-      ON boekingen (datum, tijd) WHERE status <> 'geannuleerd'`);
-  // De toestellen die een melding willen krijgen bij een nieuwe boeking.
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS push_abonnementen (
-      endpoint    TEXT PRIMARY KEY,
-      sleutels    JSONB NOT NULL,
-      aangemaakt  TIMESTAMPTZ NOT NULL DEFAULT now()
-    )`);
-  // Bezoeken van de website. Er wordt geen IP-adres en geen cookie bewaard: alleen
-  // een code die per dag verandert, zodat één bezoeker per dag één keer telt.
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS bezoeken (
-      id         BIGSERIAL PRIMARY KEY,
-      tijd       TIMESTAMPTZ NOT NULL DEFAULT now(),
-      dag        DATE NOT NULL,
-      pad        TEXT NOT NULL,
-      bron       TEXT NOT NULL DEFAULT '',
-      apparaat   TEXT NOT NULL DEFAULT '',
-      bezoeker   TEXT NOT NULL
-    )`);
-  await db.query('CREATE INDEX IF NOT EXISTS bezoeken_dag ON bezoeken (dag)');
-  // Wat je verdiend hebt, in centen. Optioneel gekoppeld aan een boeking.
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS inkomsten (
-      id            BIGSERIAL PRIMARY KEY,
-      aangemaakt    TIMESTAMPTZ NOT NULL DEFAULT now(),
-      datum         DATE NOT NULL,
-      omschrijving  TEXT NOT NULL,
-      bedrag_cent   INTEGER NOT NULL CHECK (bedrag_cent > 0),
-      boeking_id    BIGINT REFERENCES boekingen (id) ON DELETE SET NULL
-    )`);
-  await db.query('CREATE INDEX IF NOT EXISTS inkomsten_datum ON inkomsten (datum)');
-  // Projectaanvragen via het formulier op de website.
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS aanvragen (
-      id            BIGSERIAL PRIMARY KEY,
-      aangemaakt    TIMESTAMPTZ NOT NULL DEFAULT now(),
-      naam          TEXT NOT NULL,
-      email         TEXT NOT NULL,
-      bedrijf       TEXT NOT NULL,
-      land          TEXT NOT NULL,
-      dienst        TEXT NOT NULL,
-      budget        TEXT NOT NULL,
-      beschrijving  TEXT NOT NULL,
-      status        TEXT NOT NULL DEFAULT 'nieuw'
-    )`);
-  // De taal van de bezoeker (en, nl of fr), zodat je in dezelfde taal antwoordt.
-  await db.query("ALTER TABLE boekingen ADD COLUMN IF NOT EXISTS taal TEXT NOT NULL DEFAULT 'en'");
-  await db.query("ALTER TABLE aanvragen ADD COLUMN IF NOT EXISTS taal TEXT NOT NULL DEFAULT 'en'");
-  // SEO: zoekwoorden die je volgt in Google, met de laatste en vorige positie.
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS seo_woorden (
-      id          BIGSERIAL PRIMARY KEY,
-      aangemaakt  TIMESTAMPTZ NOT NULL DEFAULT now(),
-      woord       TEXT NOT NULL UNIQUE,
-      positie     INTEGER,
-      vorige      INTEGER,
-      beste       INTEGER,
-      gemeten     DATE
-    )`);
-  // SEO: de stappen voor Google (Search Console, Bedrijfsprofiel ...) die je al gedaan hebt.
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS seo_checklist (
-      sleutel  TEXT PRIMARY KEY,
-      klaar    BOOLEAN NOT NULL DEFAULT false,
-      datum    DATE
-    )`);
-  // SEO: het aantal Google-reviews en de score, één meting per dag.
-  await db.query(`
-    CREATE TABLE IF NOT EXISTS seo_reviews (
-      dag     DATE PRIMARY KEY,
-      aantal  INTEGER NOT NULL CHECK (aantal >= 0),
-      score   NUMERIC(2,1) CHECK (score IS NULL OR (score >= 1 AND score <= 5))
-    )`);
-}
+// ---------- Database (schema in lib/db.js) ----------
+const db = maakDb(DATABASE_URL);
 
 // ---------- Meldingen voor bezoekers, in hun eigen taal ----------
 const TALEN = ['en', 'nl', 'fr'];
@@ -244,7 +152,6 @@ function rem(max, venster) {
   };
 }
 const boekRem = rem(6, 60 * 60_000);    // 6 boekingen per uur per adres
-const loginRem = rem(8, 15 * 60_000);   // 8 inlogpogingen per kwartier per adres
 const aanvraagRem = rem(5, 60 * 60_000); // 5 projectaanvragen per uur per adres
 
 function gelijk(a, b) {
@@ -327,7 +234,9 @@ const datumTekst = datum => new Intl.DateTimeFormat('nl-BE', {
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(express.json({ limit: '20kb' }));
+// Bezoekers sturen kleine formulieren; het beheer mag grotere teksten sturen (blogartikels).
+const jsonKlein = express.json({ limit: '20kb' }), jsonGroot = express.json({ limit: '300kb' });
+app.use((req, res, next) => (req.path.startsWith('/api/beheer/') ? jsonGroot : jsonKlein)(req, res, next));
 
 app.use((req, res, next) => {
   res.set({
@@ -335,7 +244,7 @@ app.use((req, res, next) => {
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'same-origin',
     'X-Robots-Tag': 'noindex, nofollow',
-    'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https:; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   });
   next();
 });
@@ -397,7 +306,7 @@ app.post('/api/bezoek', express.text({ type: '*/*', limit: '2kb' }), (req, res) 
   try { b = JSON.parse(typeof req.body === 'string' ? req.body : '{}'); } catch { return; }
   const pad = '/' + tekst(b.pad, 120).replace(/^\/+/, '').replace(/\.html$/, '').replace(/^index$/, '');
   if (!/^\/[a-z0-9/_-]*$/i.test(pad)) return;
-  const bron = bronVan(b.ref, tekst(b.verwijzer, 300));
+  const bron = bronVan(b.ref || b.bron, tekst(b.verwijzer, 300));
   const apparaat = /Mobi|Android|iPhone|iPod/i.test(ua) ? 'gsm' : /iPad|Tablet/i.test(ua) ? 'tablet' : 'computer';
   const dag = nu().datum;
   db.query('INSERT INTO bezoeken (dag, pad, bron, apparaat, bezoeker) VALUES ($1, $2, $3, $4, $5)',
@@ -447,6 +356,7 @@ app.post('/api/boekingen', async (req, res) => {
       `INSERT INTO boekingen (dienst, datum, tijd, naam, telefoon, email, bericht, taal)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
       [dienst, datum, tijd, naam, telefoon, email, bericht, taal]);
+    boekingAlsLead(db, { id: rows[0].id, naam, telefoon, email, bericht, taal, dienst }).catch(err => console.error('Lead voor boeking niet bewaard:', err.message));
     // De melding bevat bewust geen telefoonnummer of e-mailadres.
     stuurMelding('Nieuwe boeking', `${naam} · ${dienst} · ${taal.toUpperCase()}\n${datumTekst(datum)} om ${tijd}`).catch(err => console.error('Melding mislukt:', err.message));
     res.status(201).json({ ok: true, id: rows[0].id, datum, tijd });
@@ -476,10 +386,11 @@ app.post('/api/aanvragen', async (req, res) => {
   if (!BUDGETTEN.includes(budget)) return res.status(400).json(m('budget'));
   if (beschrijving.length < 20) return res.status(400).json(m('beschrijving'));
 
+  // Komt sinds v2 rechtstreeks in het CRM (tabel leads).
   const { rows } = await db.query(
-    `INSERT INTO aanvragen (naam, email, bedrijf, land, dienst, budget, beschrijving, taal)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-    [naam, email, bedrijf, land, dienst, budget, beschrijving, taal]);
+    `INSERT INTO leads (soort, naam, email, bedrijf, budget, bericht, taal, bron)
+     VALUES ('offerte', $1, $2, $3, $4, $5, $6, 'oude website') RETURNING id`,
+    [naam, email, bedrijf, budget, `${beschrijving}\n\nDienst: ${dienst}\nLand: ${land}`, taal]);
   // De melding bevat bewust geen e-mailadres.
   stuurMelding('Nieuwe projectaanvraag', `${naam} · ${bedrijf} (${land}) · ${taal.toUpperCase()}\n${dienst} · ${budget}`).catch(err => console.error('Melding mislukt:', err.message));
   res.status(201).json({ ok: true, id: rows[0].id });
@@ -488,10 +399,19 @@ app.post('/api/aanvragen', async (req, res) => {
 // ---------- Beheer ----------
 app.get('/api/sessie', (req, res) => res.json({ ingelogd: sessieGeldig(req) }));
 
+// Alleen MISLUKTE pogingen tellen: 8 foute wachtwoorden per kwartier per adres, daarna slot.
+const loginFouten = new Map();
+setInterval(() => { const t = Date.now(); for (const [k, v] of loginFouten) if (v.tot < t) loginFouten.delete(k); }, 60_000).unref();
 app.post('/api/login', (req, res) => {
-  if (!loginRem(req.ip)) return res.status(429).json({ fout: 'Te veel pogingen. Wacht een kwartier.' });
+  const t = Date.now(), f = loginFouten.get(req.ip);
+  if (f && f.tot > t && f.n >= 8) return res.status(429).json({ fout: 'Te veel foute pogingen. Wacht een kwartier.' });
   if (!ADMIN_PASSWORD) return res.status(503).json({ fout: 'Er is nog geen wachtwoord ingesteld (ADMIN_PASSWORD).' });
-  if (!gelijk(tekst(req.body?.wachtwoord, 200), ADMIN_PASSWORD)) return res.status(401).json({ fout: 'Verkeerd wachtwoord.' });
+  if (!gelijk(tekst(req.body?.wachtwoord, 200), ADMIN_PASSWORD)) {
+    const v = f && f.tot > t ? f : { n: 0, tot: t + 15 * 60_000 };
+    v.n++; loginFouten.set(req.ip, v);
+    return res.status(401).json({ fout: 'Verkeerd wachtwoord.' });
+  }
+  loginFouten.delete(req.ip);
   res.set('Set-Cookie', koekje(maakSessie(), SESSIE_DAGEN * 86_400)).json({ ok: true });
 });
 
@@ -639,7 +559,7 @@ app.post('/api/beheer/testmelding', async (req, res) => {
 });
 
 // ---------- SEO en Google ----------
-const SITE_URL = (toegestaan[0] || 'https://weblity.onrender.com').replace(/\/+$/, '');
+const SITE_URL_V2 = (SITE_URL || toegestaan[0] || 'https://digitaldirect.onrender.com').replace(/\/+$/, '');
 const ZOEKMACHINES = ['Google', 'Bing', 'DuckDuckGo'];
 const CHECKLIST = ['search-console', 'sitemap', 'bing', 'profiel', 'profiel-geverifieerd', 'profiel-foto', 'reviews-5', 'reviews-20', 'domein', 'socials'];
 
@@ -691,7 +611,7 @@ function controleerPagina(url, html, status, ms) {
   ];
   const totaal = punten.reduce((a, p) => a + p.gewicht, 0);
   const score = Math.round((punten.filter(p => p.ok).reduce((a, p) => a + p.gewicht, 0) / totaal) * 100);
-  return { url, pad: url.replace(SITE_URL, '') || '/', titel, score, punten };
+  return { url, pad: url.replace(SITE_URL_V2, '') || '/', titel, score, punten };
 }
 
 async function haal(url, ms = 15_000) {
@@ -705,28 +625,28 @@ async function scanSite() {
   const site = [];
   let urls = [];
   try {
-    const sm = await haal(SITE_URL + '/sitemap.xml');
-    urls = [...sm.tekst.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1]).filter(u => u.startsWith(SITE_URL)).slice(0, 60);
+    const sm = await haal(SITE_URL_V2 + '/sitemap.xml');
+    urls = [...sm.tekst.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => m[1]).filter(u => u.startsWith(SITE_URL_V2)).slice(0, 60);
     site.push({ id: 'sitemap', ok: sm.status === 200 && urls.length > 0, tekst: sm.status === 200 ? `Sitemap gevonden met ${urls.length} pagina's` : `Sitemap geeft fout ${sm.status}` });
   } catch (err) {
     site.push({ id: 'sitemap', ok: false, tekst: 'Sitemap niet bereikbaar: ' + err.message });
   }
   try {
-    const rb = await haal(SITE_URL + '/robots.txt');
+    const rb = await haal(SITE_URL_V2 + '/robots.txt');
     const blokkeert = /^\s*disallow:\s*\/\s*$/im.test(rb.tekst);
     site.push({ id: 'robots', ok: rb.status === 200 && !blokkeert && /sitemap:/i.test(rb.tekst),
       tekst: rb.status !== 200 ? 'Geen robots.txt' : blokkeert ? 'robots.txt blokkeert de hele site!' : /sitemap:/i.test(rb.tekst) ? 'robots.txt wijst Google naar je sitemap' : 'robots.txt noemt de sitemap niet' });
   } catch { site.push({ id: 'robots', ok: false, tekst: 'robots.txt niet bereikbaar' }); }
-  site.push({ id: 'https', ok: SITE_URL.startsWith('https://'), tekst: SITE_URL.startsWith('https://') ? 'Beveiligde verbinding (https)' : 'Geen https' });
-  const eigenDomein = !/\.onrender\.com$|\.netlify\.app$|\.github\.io$|\.vercel\.app$/.test(new URL(SITE_URL).hostname);
+  site.push({ id: 'https', ok: SITE_URL_V2.startsWith('https://'), tekst: SITE_URL_V2.startsWith('https://') ? 'Beveiligde verbinding (https)' : 'Geen https' });
+  const eigenDomein = !/\.onrender\.com$|\.netlify\.app$|\.github\.io$|\.vercel\.app$/.test(new URL(SITE_URL_V2).hostname);
   site.push({ id: 'domein', ok: eigenDomein, tekst: eigenDomein ? 'Eigen domeinnaam' : 'Nog geen eigen domeinnaam (bv. digitaldirect.be): Google en klanten vertrouwen een eigen domein meer' });
 
-  if (!urls.length) urls = [SITE_URL + '/'];
+  if (!urls.length) urls = [SITE_URL_V2 + '/'];
   const paginas = [];
   for (let i = 0; i < urls.length; i += 4) {
     const groep = await Promise.all(urls.slice(i, i + 4).map(async url => {
       try { const r = await haal(url); return controleerPagina(url, r.tekst, r.status, r.ms); }
-      catch (err) { return { url, pad: url.replace(SITE_URL, '') || '/', titel: '', score: 0, punten: [{ id: 'status', gewicht: 3, ok: false, tekst: 'Niet bereikbaar: ' + err.message }] }; }
+      catch (err) { return { url, pad: url.replace(SITE_URL_V2, '') || '/', titel: '', score: 0, punten: [{ id: 'status', gewicht: 3, ok: false, tekst: 'Niet bereikbaar: ' + err.message }] }; }
     }));
     paginas.push(...groep);
   }
@@ -739,7 +659,7 @@ async function scanSite() {
     if (dubbel) p.score = Math.max(0, p.score - 5);
   }
   const score = paginas.length ? Math.round(paginas.reduce((a, p) => a + p.score, 0) / paginas.length) : 0;
-  return { gecontroleerd: new Date().toISOString(), site: SITE_URL, score, siteChecks: site, paginas: paginas.sort((a, b) => a.score - b.score || a.pad.localeCompare(b.pad)) };
+  return { gecontroleerd: new Date().toISOString(), site: SITE_URL_V2, score, siteChecks: site, paginas: paginas.sort((a, b) => a.score - b.score || a.pad.localeCompare(b.pad)) };
 }
 
 app.get('/api/beheer/seo/scan', async (req, res) => {
@@ -772,7 +692,7 @@ app.get('/api/beheer/seo', async (req, res) => {
   const reeks = [];
   for (let i = 0; i < dagen; i++) { const dag = plusDagen(van, i); reeks.push({ dag, bezoekers: map.get(dag) || 0 }); }
   res.set('Cache-Control', 'no-store').json({
-    vandaag: tot, site: SITE_URL, dagen: reeks, landing: landing.rows, machines: machines.rows,
+    vandaag: tot, site: SITE_URL_V2, dagen: reeks, landing: landing.rows, machines: machines.rows,
     vorige: vorige.rows[0].n, alleBezoekers: allen.rows[0].n,
     woorden: woorden.rows, checklist: Object.fromEntries(checklist.rows.map(r => [r.sleutel, { klaar: r.klaar, datum: r.datum }])),
     reviews: reviews.rows,
@@ -830,7 +750,12 @@ app.post('/api/beheer/seo/reviews', async (req, res) => {
   res.json({ ok: true });
 });
 
+registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stuurMelding, SITE_URL: SITE_URL_V2 });
+
 const hier = path.dirname(fileURLToPath(import.meta.url));
+app.get('/', (req, res) => res.redirect(302, '/admin/'));
+app.use('/admin', (req, res, next) => (req.originalUrl === '/admin' ? res.redirect(301, '/admin/') : next()));
+app.use('/admin', express.static(path.join(hier, 'admin'), { index: 'index.html', maxAge: 0 }));
 app.use(express.static(path.join(hier, 'public'), { extensions: ['html'] }));
 
 app.use('/api', (req, res) => res.status(404).json({ fout: 'Niet gevonden.' }));
@@ -845,5 +770,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ fout: beheer ? 'Er ging iets mis. Probeer het opnieuw.' : MELDINGEN.fout[taal] });
 });
 
-await maakTabellen();
+await maakTabellen(db);
+await laadConfig(db, sessieSleutel);
 app.listen(PORT, () => console.log(`Digital Direct-beheer draait op poort ${PORT}`));

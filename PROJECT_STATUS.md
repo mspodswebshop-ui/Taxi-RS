@@ -1,0 +1,177 @@
+# DigitalDirect V2 — projectstatus
+
+_Laatst bijgewerkt: 15 december 2026_
+
+> Dit bestand wordt tijdens de bouw regelmatig bijgewerkt. Er staan bewust **geen wachtwoorden of API-sleutels** in.
+
+## Doel
+
+DigitalDirect, voorheen "Weblity", wordt een professioneel agency-platform met drie delen:
+
+- een snelle meertalige website (NL/EN/FR);
+- een beveiligd beheer met CRM, SEO-dashboard en CMS;
+- een maandrapport dat stuurt op **minstens 5 nieuwe klanten per maand**.
+
+## Spelregels van de eigenaar
+
+- De bestaande site (https://weblity.onrender.com) **blijft online** tot V2 volledig getest en goedgekeurd is. Er komen geen redirects van de oude site voordat de eigenaar akkoord geeft.
+- Klantgegevens staan in **Neon Postgres** (project "weblity", id `royal-base-07107103`). Ze overleven dus een herstart van Render; er wordt niets op de Render-schijf bewaard.
+- Het hele beheer is beveiligd.
+- Alleen echte statistieken. Er wordt nooit data verzonnen; een ontbrekende koppeling wordt als "niet gekoppeld" getoond.
+- Geen fictieve bedrijfsgegevens, reviews, klanten of medewerkers.
+- API-koppelingen moeten instelbaar zijn vanuit het beheer.
+- **Geen betaalde diensten** zonder toestemming. Alleen gratis plannen: Render Free, Neon Free, Resend Free, Google API's.
+- Pushen alleen naar branch `claude/trusting-allen-2mhmul` van GitHub mspodswebshop-ui/Taxi-RS. Render deployt automatisch vanaf die branch.
+
+## Architectuur
+
+| Deel | Map | Render-dienst | Status |
+|---|---|---|---|
+| Oude site | `weblity/` | static site "weblity" `srv-dbsti6psrm7s73aihf3g` | live, blijft ongewijzigd |
+| Nieuwe site V2 | generator `digitaldirect-site/` → uitvoer `digitaldirect/` (niet in git) | nieuw aan te maken: static site "digitaldirect" | lokaal getest |
+| Backend en beheer | `weblity-beheer/` | web service "weblity-beheer" `srv-dbstsf8ae00c7392t2gg` | lokaal getest, nog niet gepusht |
+
+### Nieuwe site
+
+- `node digitaldirect-site/bouw.mjs` genereert statische HTML: 70 pagina's plus CMS-blog en landingspagina's.
+- Bij de build haalt de generator gepubliceerde inhoud op via `GET {CMS_URL}/api/publiek/cms`. Hij probeert dat 12 keer met 15 s ertussen. Lukt het niet, dan stopt de build met exit 1 en blijft de vorige versie online.
+- De knop **Publiceren** in het beheer roept de Render Deploy Hook aan, die in het beheer is ingesteld.
+- **Redirects** zijn meta-refresh-pagina's met canonical en noindex. Een echte 301 kan alleen via de Redirect/Rewrite-regels in het Render-dashboard.
+- CMS-landingspagina's en -redirects kunnen **nooit** een bestaande pagina overschrijven.
+
+### Backend (Express 5 + pg)
+
+| Bestand | Inhoud |
+|---|---|
+| `server.js` | boekingen, push, bezoekersteller, inkomsten, oude SEO-routes, login |
+| `lib/db.js` | volledig schema; idempotente migraties bij het opstarten |
+| `lib/v2.js` | leads/CRM, rapport, CMS, publiceren, SEO-audit en -overzicht, koppelingen |
+| `lib/google.js` | Search Console, URL Inspection, sitemaps, GA4 Data API, PageSpeed (JWT-serviceaccount, zonder extra pakketten) |
+| `lib/mail.js` | Resend |
+| `lib/audit.js` | interne SEO-crawler |
+| `lib/config.js` | koppelingen, versleuteld in de database |
+| `admin/` | nieuw beheerscherm op `/admin/` (`index.html`, `admin.css`, `grafiek.js`, `admin.js`, `admin-2.js`) |
+| `public/` | alleen nog sw.js, manifest en iconen; het oude beheerscherm is verwijderd |
+
+### Database (Neon)
+
+**Bestaande tabellen:** boekingen, push_abonnementen, bezoeken, inkomsten, aanvragen, seo_woorden, seo_checklist, seo_reviews.
+
+**Nieuwe tabellen:**
+
+| Tabel | Inhoud |
+|---|---|
+| leads | CRM |
+| lead_notities | notities per lead |
+| instellingen | prijzen, ga4_id, google_verificatie, bedrijf, doel |
+| cms_paginas | eigen titel, beschrijving, focus-zoekwoord en links per pagina |
+| cms_alts | ALT-teksten |
+| blog | artikels |
+| landings | landingspagina's |
+| redirects | redirects |
+| reviews | alleen met toestemming van de klant |
+| publicaties | geschiedenis van publicaties |
+| seo_scans | scoregeschiedenis |
+| google_cache | cache van Google-data en de laatste audit |
+| koppelingen | API-sleutels, AES-256-GCM-versleuteld |
+
+**Kolom toegevoegd:** `inkomsten.lead_id`.
+
+**Migratie:** bestaande `aanvragen` worden eenmalig overgezet naar `leads` (via `oud_aanvraag_id`, dus nooit dubbel). Nieuwe aanvragen van de oude site komen nu rechtstreeks in `leads`. Een geboekt gesprek maakt ook een lead aan (soort "gesprek").
+
+### Beveiliging
+
+- Login met `ADMIN_PASSWORD` en een HMAC-sessiecookie (HttpOnly, Secure, SameSite=Lax).
+- Rate limit op inloggen (8 per 15 min), leads (5 per uur), boekingen en publiceren.
+- CSRF: de Origin-header moet gelijk zijn aan de host bij alle beheer-mutaties.
+- Strikte CSP zonder inline scripts of stijlen; noindex en X-Frame-Options DENY.
+- Server-side validatie van alle invoer.
+- Spamfilters: honeypot `fax`, tijdval (formulier verstuurd in minder dan 3 s wordt genegeerd) en linkspam-filter.
+- Geheime koppelingen worden nooit naar de browser gestuurd, alleen `••••` en de laatste 4 tekens. De sleutel is afgeleid van `SESSION_SECRET`. **Verandert SESSION_SECRET, dan moeten de koppelingen opnieuw ingesteld worden.**
+- GDPR: GA4 laadt pas na toestemming via de cookiebanner. Die banner verschijnt alleen als er een GA4-ID is ingesteld. De eigen bezoekersteller gebruikt geen cookies: alleen een hash die elke dag wisselt.
+
+## Voltooid en getest (lokaal, met een Postgres 16-testdatabase)
+
+### Website
+
+- 70 pagina's: 9 diensten, 10 lokale/thematische pagina's, prijzen met calculator, projecten, werkwijze, contact, offerte, audit, gesprek, blog, privacy en cookies, in 3 talen. Allemaal met hreflang, JSON-LD, sitemap, robots en breadcrumbs.
+- Interne audit: **score 97/100**. Gecorrigeerd:
+  - te korte en dubbele contacttitels;
+  - te lange Franse titels;
+  - kopstructuur op de overzichtspagina's (de kaarten gebruiken daar nu h2).
+- Geen JS-fouten en geen horizontale overflow op 1280 px en 390 px breed.
+- Het offerteformulier schrijft een echte lead weg, met de juiste dienst, het budget en de pagina.
+
+### Beheer
+
+- Getest op 1366 px en 390 px: geen JS-fouten, geen overflow.
+- Werkend getest:
+  - login, ook met een fout wachtwoord;
+  - lead-status, offertebedrag en opvolgdatum;
+  - notities en betalingen;
+  - een lead handmatig toevoegen;
+  - SEO-titel en -beschrijving met snippet-preview en checklist per pagina;
+  - een blogartikel aanmaken (slug wordt automatisch gemaakt; publiceren vraagt minstens 150 woorden);
+  - het tabblad Redirects (redirect-lussen worden geweigerd);
+  - prijzen, reviews (alleen met toestemming) en ALT-teksten;
+  - koppelingen: validatie en versleutelde opslag;
+  - Publiceren zonder deploy hook geeft een duidelijke melding;
+  - validatie van het KBO-nummer.
+- Een build met CMS-inhoud past titel, beschrijving, verificatiecode, GA4-ID, blog en redirect toe.
+
+### Beveiligingstests
+
+| Test | Resultaat |
+|---|---|
+| Beheer zonder login | 401 |
+| Vervalste cookie | 401 |
+| Beheer-mutatie vanaf een andere origin | 403 |
+| Login-rate-limit | 429 na 8 pogingen |
+| Geheime sleutels in API-antwoorden | geen |
+
+### Lighthouse (mobiel, lokaal)
+
+| Pagina | Perf | A11y | BP | SEO |
+|---|---|---|---|---|
+| / | 99 | 96 | 100 | 100 |
+| /prijzen/ | 100 | 96 | 100 | 100 |
+| /diensten/website-laten-maken/ | 100 | 100 | 100 | 100 |
+| /website-laten-maken-antwerpen/ | 100 | 100 | 100 | 100 |
+| /en/services/ai-chatbots/ | 100 | 100 | 100 | 92 |
+| /offerte/ | 100 | 100 | 100 | 100 |
+
+Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More info" (nu beschrijvend). LCP ~1,5 s, CLS 0.
+
+### Recente fixes
+- Login-rate-limit telt alleen **foute** pogingen (8 per 15 min per IP).
+- site.js gebruikt `DD.api` (de API-URL uit de build) in plaats van een hardgecodeerd adres.
+- Kopstructuur van de overzichtspagina's (h2-kaarten).
+
+## Documentatie (klaar)
+- `INSTALLATIE.md`: Render, env vars, koppelingen, GSC/GA4/serviceaccount, Resend, eigen domein, 301's, overschakelen, beheerhandleiding, beveiliging, lokaal testen.
+- `weblity-beheer/.env.example`, `weblity-beheer/README.md`.
+- `digitaldirect-site/render-digitaldirect.yaml` (referentie; de root-render.yaml is van een andere app en blijft ongewijzigd).
+
+## Nog te doen
+1. Commit en push naar `claude/trusting-allen-2mhmul`.
+2. Render: nieuwe gratis static site "digitaldirect" aanmaken; in het beheer `PUBLIC_ORIGINS` uitbreiden en `SITE_URL` zetten.
+3. Live controleren: deploys, admin-login, migraties op Neon, testlead (daarna verwijderen), audit en PageSpeed op de live site.
+4. Pas na akkoord van de eigenaar: oude weblity-site laten doorverwijzen.
+
+## Wat de eigenaar zelf moet doen of aanleveren
+
+- **Bedrijfsgegevens:** juridische naam, adres, KBO en btw. Invullen via Beheer → Instellingen; ze zijn nodig voor de privacyverklaring.
+- **Prijzen:** de standaardprijzen zijn indicatieve voorstellen. Controleren via Inhoud → Prijzen.
+- **Deploy Hook:** van de nieuwe Render-site kopiëren naar Instellingen → Koppelingen.
+- **Google (gratis):** serviceaccount aanmaken, Search Console-property instellen, GA4 property-ID en meet-ID instellen.
+- **Resend (gratis):** sleutel aanmaken en instellen.
+- **Toestemming** van Prestige Taxi en Layali om ze in de portfolio te tonen.
+- **Domein:** digitaldirect.be leek vrij (NXDOMAIN); .com is bezet. Kopen is een betaalde dienst, dus alleen met toestemming en door de eigenaar zelf.
+- Het `ADMIN_PASSWORD` staat in Render → weblity-beheer → Environment.
+
+## Bekende beperkingen
+
+- Bezoeken van headless browsers en bots worden bewust niet geteld.
+- Search Console-data loopt ±2 dagen achter. De URL Inspection API laat 2.000 controles per dag toe; het resultaat wordt 24 uur gecachet.
+- Het Google-rapport "Bruikbaarheid op mobiel" bestaat niet meer. Mobiel gebruik wordt gemeten via Lighthouse-audits (viewport, lettergrootte, tikdoelen).
+- De gratis Render-service slaapt na 15 minuten zonder verkeer. Het eerste verzoek duurt dan ±50 s; de site toont intussen een "server wordt gewekt"-melding.

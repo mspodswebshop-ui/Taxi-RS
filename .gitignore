@@ -1,0 +1,5 @@
+node_modules
+.env
+# gegenereerde DigitalDirect-site (wordt op Render gebouwd)
+digitaldirect/
+digitaldirect-site/cms.json
