@@ -172,6 +172,13 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - **Mobiel menu** (≤ 980 px): schuift van rechts in, met backdrop, uitklapbare categorieën (Websites & webshops / AI & automatisering / Data, dashboards & SEO), Home, Prijzen, Portfolio, Over ons (→ werkwijze#over), Blog, Contact, NL/EN/FR en de knop "Gratis offerte". Sluit bij een paginakeuze, met Escape of de backdrop; focus blijft in het menu; scroll is geblokkeerd. Het desktopmenu is ongewijzigd.
 - Tests: Playwright (iPhone 13, iPad Mini, desktop 1366) op 7 pagina's in 3 talen, alles OK; alle interne links op 77 bestanden OK; geen oude bedragen of placeholders; calculator 14 gevallen OK; Lighthouse mobiel 100/100/100/100 op /, /prijzen/, /fr/, /en/services/website-development/.
 
+## Update 15-12-2026 (2): portfolio, blog, domein
+- Portfolio: 8 projecten (nieuw: Taxi Antwerpen Direct, Taxi Antwerp, Enamour Decoration, Zetlive) in NL/EN/FR; home toont er 4.
+- Blog: 3 gepubliceerde NL-artikels in Neon (wat-kost-een-website, google-bedrijfsprofiel-aanmaken, waarom-levert-mijn-website-geen-klanten-op). Prijzen in de tekst via {placeholders}, die automatisch meeveranderen met Inhoud → Prijzen. Geen verzonnen cijfers.
+- Domein digitaldirect.be gekocht bij Hostinger; in registrar-verificatie. PUBLIC_ORIGINS van het beheer bevat al https://digitaldirect.be en https://www.digitaldirect.be.
+- Na verificatie: SITE_URL op de static site en het beheer naar https://digitaldirect.be zetten en opnieuw deployen.
+- Admin-wachtwoord gewijzigd op vraag van de eigenaar (Render-env ADMIN_PASSWORD).
+
 ## Nog te doen
 1. Eigenaar: V2 bekijken en een echte test-aanvraag via /offerte/ sturen (de sandbox kan onrender.com niet bereiken).
 2. Eigenaar: deploy hook kopiëren naar Beheer → Koppelingen (zonder hook werkt "Publiceren" niet).
@@ -186,8 +193,8 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - **Deploy Hook:** van de nieuwe Render-site kopiëren naar Instellingen → Koppelingen.
 - **Google (gratis):** serviceaccount aanmaken, Search Console-property instellen, GA4 property-ID en meet-ID instellen.
 - **Resend (gratis):** sleutel aanmaken en instellen.
-- **Toestemming** van Prestige Taxi en Layali om ze in de portfolio te tonen.
-- **Domein:** digitaldirect.be leek vrij (NXDOMAIN); .com is bezet. Kopen is een betaalde dienst, dus alleen met toestemming en door de eigenaar zelf.
+- **Toestemming** van alle klanten in de portfolio (Prestige Taxi, Layali, Taxi Antwerpen Direct, Taxi Antwerp, Enamour) om ze in de portfolio te tonen.
+- **Domein:** digitaldirect.be is gekocht (Hostinger). De registrant-verificatie moet in orde komen; daarna SITE_URL aanpassen.
 - Het `ADMIN_PASSWORD` staat in Render → weblity-beheer → Environment.
 
 ## Bekende beperkingen
