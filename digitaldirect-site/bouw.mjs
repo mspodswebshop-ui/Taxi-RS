@@ -427,7 +427,7 @@ for (const taal of TALEN) {
 </section>
 <section class="sectie wrap">
   ${sectieKop(T.nav.projecten, H.projectenH2)}
-  <div class="projecten">${PROJECTEN.filter(p => ['prestige-taxi', 'paylity'].includes(p.id)).map(p => projectKaart(p, taal)).join('\n')}</div>
+  <div class="projecten">${['prestige-taxi', 'enamour', 'taxi-antwerpen-direct', 'paylity'].map(id => PROJECTEN.find(p => p.id === id)).map(p => projectKaart(p, taal)).join('\n')}</div>
   <p class="midden"><a class="pijl-link" href="${P('projecten')}">${T.nav.projecten} ${ic('pijl')}</a></p>
 </section>
 ${ctaBlok(taal, H.slotH2, H.slotTekst)}`;
