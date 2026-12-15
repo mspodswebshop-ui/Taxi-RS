@@ -152,11 +152,20 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - `weblity-beheer/.env.example`, `weblity-beheer/README.md`.
 - `digitaldirect-site/render-digitaldirect.yaml` (referentie; de root-render.yaml is van een andere app en blijft ongewijzigd).
 
+## Live (15-12-2026)
+- Commit 8da01b2 gepusht naar `claude/trusting-allen-2mhmul`.
+- Nieuwe Render static site **digitaldirect** (srv-dcg8gb4ipgvc73eo8oj0, gratis): https://digitaldirect.onrender.com. Build: "CMS: opgehaald (poging 1)", "Klaar: 70 pagina's".
+- Beheer (weblity-beheer): `PUBLIC_ORIGINS` = nieuwe + oude site, `SITE_URL` = nieuwe site. Draait; beheer op https://weblity-beheer.onrender.com/admin/.
+- Neon: 21 tabellen; bestaande aanvraag naar leads gemigreerd; boekingen bewaard.
+- Oude site https://weblity.onrender.com ongewijzigd.
+- Lokale testprocessen gestopt.
+
 ## Nog te doen
-1. Commit en push naar `claude/trusting-allen-2mhmul`.
-2. Render: nieuwe gratis static site "digitaldirect" aanmaken; in het beheer `PUBLIC_ORIGINS` uitbreiden en `SITE_URL` zetten.
-3. Live controleren: deploys, admin-login, migraties op Neon, testlead (daarna verwijderen), audit en PageSpeed op de live site.
-4. Pas na akkoord van de eigenaar: oude weblity-site laten doorverwijzen.
+1. Eigenaar: V2 bekijken en een echte test-aanvraag via /offerte/ sturen (de sandbox kan onrender.com niet bereiken).
+2. Eigenaar: deploy hook kopiëren naar Beheer → Koppelingen (zonder hook werkt "Publiceren" niet).
+3. Eigenaar: Google (GSC/GA4/serviceaccount) en Resend koppelen, bedrijfsgegevens invullen, prijzen nakijken.
+4. Daarna in het beheer: SEO-audit en PageSpeed tegen de live site.
+5. Pas na akkoord: oude weblity-site laten doorverwijzen.
 
 ## Wat de eigenaar zelf moet doen of aanleveren
 
