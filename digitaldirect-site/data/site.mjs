@@ -3,7 +3,7 @@
 export const SITE = {
   naam: 'DigitalDirect',
   // Het publieke adres. Zet SITE_URL op Render (bv. https://digitaldirect.be) zodra je eigen domein actief is.
-  url: (process.env.SITE_URL || 'https://digitaldirect.onrender.com').replace(/\/+$/, ''),
+  url: (process.env.SITE_URL || 'https://digitaldirect.be').replace(/\/+$/, ''),
   // De API (beheer). Formulieren, boekingen en statistieken gaan hierheen.
   api: (process.env.API_URL || 'https://weblity-beheer.onrender.com').replace(/\/+$/, ''),
   telefoon: '+32469226035',

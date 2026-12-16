@@ -18,7 +18,7 @@ services:
       - key: API_URL
         value: https://weblity-beheer.onrender.com
       - key: SITE_URL
-        value: https://digitaldirect.onrender.com
+        value: https://digitaldirect.be
       - key: NODE_VERSION
         value: "20"
     headers:
@@ -61,6 +61,6 @@ services:
       - key: VAPID_PRIVATE_KEY
         sync: false
       - key: SITE_URL
-        value: https://digitaldirect.onrender.com
+        value: https://digitaldirect.be
       - key: PUBLIC_ORIGINS
-        value: https://digitaldirect.onrender.com,https://weblity.onrender.com
+        value: https://digitaldirect.be,https://www.digitaldirect.be,https://digitaldirect.onrender.com,https://weblity.onrender.com

@@ -22,7 +22,7 @@ const {
   SESSION_SECRET = '',
   VAPID_PUBLIC_KEY = '',
   VAPID_PRIVATE_KEY = '',
-  PUBLIC_ORIGINS = 'https://digitaldirect.onrender.com,https://weblity.onrender.com',
+  PUBLIC_ORIGINS = 'https://digitaldirect.be,https://www.digitaldirect.be,https://digitaldirect.onrender.com,https://weblity.onrender.com',
   SITE_URL = '',
   RENDER_EXTERNAL_URL = '',
   NODE_ENV = 'development',
@@ -559,7 +559,7 @@ app.post('/api/beheer/testmelding', async (req, res) => {
 });
 
 // ---------- SEO en Google ----------
-const SITE_URL_V2 = (SITE_URL || toegestaan[0] || 'https://digitaldirect.onrender.com').replace(/\/+$/, '');
+const SITE_URL_V2 = (SITE_URL || toegestaan[0] || 'https://digitaldirect.be').replace(/\/+$/, '');
 const ZOEKMACHINES = ['Google', 'Bing', 'DuckDuckGo'];
 const CHECKLIST = ['search-console', 'sitemap', 'bing', 'profiel', 'profiel-geverifieerd', 'profiel-foto', 'reviews-5', 'reviews-20', 'domein', 'socials'];
 

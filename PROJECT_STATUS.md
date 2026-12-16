@@ -176,7 +176,7 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - Portfolio: 8 projecten (nieuw: Taxi Antwerpen Direct, Taxi Antwerp, Enamour Decoration, Zetlive) in NL/EN/FR; home toont er 4.
 - Blog: 3 gepubliceerde NL-artikels in Neon (wat-kost-een-website, google-bedrijfsprofiel-aanmaken, waarom-levert-mijn-website-geen-klanten-op). Prijzen in de tekst via {placeholders}, die automatisch meeveranderen met Inhoud → Prijzen. Geen verzonnen cijfers.
 - Domein digitaldirect.be gekocht bij Hostinger; in registrar-verificatie. PUBLIC_ORIGINS van het beheer bevat al https://digitaldirect.be en https://www.digitaldirect.be.
-- Na verificatie: SITE_URL op de static site en het beheer naar https://digitaldirect.be zetten en opnieuw deployen.
+- 16-12-2026: domein actief (https OK, www → digitaldirect.be). SITE_URL op de static site en het beheer staat op https://digitaldirect.be; canonical, sitemap en hreflang wijzen naar het domein; bezoekers op onrender.com worden doorgestuurd. Google-verificatiebestand googlea695576bef8708a2.html staat in de root.
 - Admin-wachtwoord gewijzigd op vraag van de eigenaar (Render-env ADMIN_PASSWORD).
 
 ## Nog te doen
@@ -194,7 +194,7 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - **Google (gratis):** serviceaccount aanmaken, Search Console-property instellen, GA4 property-ID en meet-ID instellen.
 - **Resend (gratis):** sleutel aanmaken en instellen.
 - **Toestemming** van alle klanten in de portfolio (Prestige Taxi, Layali, Taxi Antwerpen Direct, Taxi Antwerp, Enamour) om ze in de portfolio te tonen.
-- **Domein:** digitaldirect.be is gekocht (Hostinger). De registrant-verificatie moet in orde komen; daarna SITE_URL aanpassen.
+- **Domein:** digitaldirect.be is actief. Search Console verifiëren en de sitemap https://digitaldirect.be/sitemap.xml indienen.
 - Het `ADMIN_PASSWORD` staat in Render → weblity-beheer → Environment.
 
 ## Bekende beperkingen
