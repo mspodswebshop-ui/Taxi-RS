@@ -600,7 +600,7 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
   // ---------------- Blog
   {
     const R = T.blog_;
-    const posts = BLOG.filter(b => b.taal === taal).sort((a, b) => String(b.gepubliceerd_op).localeCompare(String(a.gepubliceerd_op)));
+    const posts = BLOG.filter(b => b.taal === taal).map(b => ({ ...b, titel: prijsIn(taal, b.titel), beschrijving: prijsIn(taal, b.beschrijving || ""), seo_titel: b.seo_titel ? prijsIn(taal, b.seo_titel) : b.seo_titel })).sort((a, b) => String(b.gepubliceerd_op).localeCompare(String(a.gepubliceerd_op)));
     const datum = d => new Intl.DateTimeFormat(INTL[taal], { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(d));
     const body = `<section class="pagina-kop wrap"><h1 data-reveal>${R.h1}</h1><p class="lead" data-reveal>${R.intro}</p></section>
 <section class="sectie wrap">${posts.length ? `<div class="raster raster-3">${posts.map(b => `<a class="kaart blog-kaart" href="${padVan(taal, 'blog/' + b.slug + '/')}" data-reveal>
