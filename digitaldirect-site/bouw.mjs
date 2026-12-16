@@ -15,7 +15,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, TALEN, LOCALE, INTL, PREFIX, PAGINAS, ICOON, PROJECTEN } from './data/site.mjs';
 import { DIENSTEN } from './data/diensten.mjs';
-import { LOKAAL } from './data/lokaal.mjs';
+import { LOKAAL as LOKAAL_BASIS } from './data/lokaal.mjs';
+import { EXTRA as LOKAAL_EXTRA } from './data/lokaal-extra.mjs';
+const LOKAAL = [...LOKAAL_BASIS, ...LOKAAL_EXTRA];
 import { UI } from './data/ui.mjs';
 import { PRIJZEN_STANDAARD } from './data/prijzen.mjs';
 
@@ -64,6 +66,8 @@ const euro = (taal, n) => new Intl.NumberFormat(INTL[taal], { style: 'currency',
 const prijsIn = (taal, tekst) => String(tekst).replace(/\{([a-z_]+)\}/g, (m, k) => (k in PRIJS ? euro(taal, PRIJS[k]) : m));
 const url = pad => SITE.url + pad;
 const padVan = (taal, rel) => '/' + PREFIX[taal] + rel;            // rel zoals 'diensten/' of ''
+const lokTaal = l => l.taal || 'nl';
+const lokPad = l => padVan(lokTaal(l), l.slug + '/');
 const dienstPad = (d, taal) => padVan(taal, d.slug[taal] + '/');
 const waLink = taal => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(UI[taal].wa)}`;
 const altVoor = (taal, src, standaard) => ALTS[`${taal}|/${src}`] || standaard;
@@ -228,7 +232,8 @@ function kruimels(taal, items) {
 
 function footer(taal) {
   const T = UI[taal], F = T.footer;
-  const regio = taal === 'nl' ? `<div><h2>${F.regio}</h2><ul>${LOKAAL.map(l => `<li><a href="/${l.slug}/">${esc(l.h1.replace(/:.*$/, ''))}</a></li>`).join('')}</ul></div>` : '';
+  const regioLijst = LOKAAL.filter(l => lokTaal(l) === taal && (l.stad || l.hub));
+  const regio = regioLijst.length ? `<div><h2>${F.regio}</h2><ul>${regioLijst.map(l => `<li><a href="${lokPad(l)}">${esc(l.kort || l.h1.replace(/:.*$/, ''))}</a></li>`).join('')}</ul></div>` : '';
   const b = BEDRIJF;
   const gegevens = [b.naam || SITE.naam, b.adres, b.kbo ? (taal === 'en' ? 'Company no. ' : taal === 'fr' ? 'N° d’entreprise ' : 'Ondernemingsnr. ') + b.kbo : '', b.email].filter(Boolean).map(esc).join(' · ');
   return `</main>
@@ -464,7 +469,7 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
     const andere = DIENSTEN.filter(x => x.id !== d.id).slice(0, 9);
     const verwant = { website: ['seo', 'onderhoud', 'webshop'], webshop: ['seo', 'automatisering', 'onderhoud'], chatbot: ['ai', 'automatisering', 'website'], ai: ['chatbot', 'automatisering', 'data'], automatisering: ['ai', 'dashboards', 'data'], data: ['dashboards', 'automatisering', 'ai'], dashboards: ['data', 'automatisering', 'seo'], seo: ['website', 'onderhoud', 'data'], onderhoud: ['website', 'seo', 'webshop'] }[d.id]
       .map(id => andere.find(x => x.id === id));
-    const lokaleLinks = taal === 'nl' ? LOKAAL.filter(l => l.diensten.includes(d.id)).slice(0, 4) : [];
+    const lokaleLinks = LOKAAL.filter(l => lokTaal(l) === taal && l.diensten.includes(d.id)).slice(0, 4);
     const body = `<section class="pagina-kop wrap dienst-kop">
   <div><p class="kicker" data-reveal>${ic(d.icoon)} ${esc(S.naam)}</p><h1 data-reveal>${esc(S.h1)}</h1><p class="lead" data-reveal>${esc(S.intro)}</p>
   <div class="hero-knoppen" data-reveal><a class="knop knop-groot" href="${P('offerte')}?dienst=${d.id}" data-event="cta_offerte">${T.ctaLang} ${ic('pijl')}</a><a class="knop knop-ghost" href="#prijzen">${T.dienst.prijzenH2}</a></div></div>
@@ -479,7 +484,7 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
 ${faqBlok(taal, S.faq, T.dienst.faqH2)}
 <section class="sectie wrap">${sectieKop('', T.dienst.gerelateerd)}
   <div class="raster raster-3">${verwant.map(x => dienstKaart(x, taal)).join('\n')}</div>
-  ${lokaleLinks.length ? `<p class="regio-links">${lokaleLinks.map(l => `<a href="/${l.slug}/">${ic('pin')}${esc(l.zoekwoord.charAt(0).toUpperCase() + l.zoekwoord.slice(1))}</a>`).join('')}</p>` : ''}
+  ${lokaleLinks.length ? `<p class="regio-links">${lokaleLinks.map(l => `<a href="${lokPad(l)}">${ic('pin')}${esc(l.zoekwoord.charAt(0).toUpperCase() + l.zoekwoord.slice(1))}</a>`).join('')}</p>` : ''}
 </section>
 ${ctaBlok(taal, T.dienst.offerteH2, T.dienst.offerteTekst, d.id)}`;
     const service = {
@@ -628,7 +633,7 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
   for (const l of LANDINGS.filter(x => x.taal === taal)) {
     const pad = padVan(taal, l.slug + '/');
     // Een landingspagina mag nooit een bestaande pagina overschrijven.
-    if (fs.existsSync(path.join(OUT, pad, 'index.html')) || (taal === 'nl' && LOKAAL.some(x => x.slug === l.slug))) { console.warn('Landingspagina overgeslagen (pad bestaat al):', pad); continue; }
+    if (fs.existsSync(path.join(OUT, pad, 'index.html')) || LOKAAL.some(x => lokPad(x) === pad)) { console.warn('Landingspagina overgeslagen (pad bestaat al):', pad); continue; }
     const d = DIENSTEN.find(x => x.id === l.dienst);
     const body = `<section class="pagina-kop wrap"><h1 data-reveal>${esc(l.h1 || l.titel)}</h1>${l.intro ? `<p class="lead" data-reveal>${esc(l.intro)}</p>` : ''}
   <div class="hero-knoppen" data-reveal><a class="knop knop-groot" href="${P('offerte')}${d ? '?dienst=' + d.id : ''}" data-event="cta_offerte">${T.ctaLang} ${ic('pijl')}</a></div></section>
@@ -649,24 +654,29 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst, d?.id)}`;
   }
 }
 
-// ---------------- Lokale landingspagina's (NL)
+// ---------------- Lokale, sector- en thematische landingspagina's (NL en FR)
 for (const l of LOKAAL) {
-  const taal = 'nl', T = UI.nl, pad = `/${l.slug}/`;
+  const taal = lokTaal(l), T = UI[taal], pad = lokPad(l), P = k => padVan(taal, PAGINAS[k][taal]);
   const diensten = l.diensten.map(id => DIENSTEN.find(d => d.id === id));
   const buren = l.buren.map(s => LOKAAL.find(x => x.slug === s)).filter(Boolean);
-  const body = `<section class="pagina-kop wrap"><p class="kicker" data-reveal>${ic('pin')} ${l.stad ? esc(l.stad) : 'België'}</p><h1 data-reveal>${esc(l.h1)}</h1><p class="lead" data-reveal>${esc(l.intro)}</p>
-  <div class="hero-knoppen" data-reveal><a class="knop knop-groot" href="/offerte/?dienst=${diensten[0].id}" data-event="cta_offerte">${T.ctaLang} ${ic('pijl')}</a><a class="knop knop-ghost" href="/gratis-gesprek/">${T.gesprek}</a></div></section>
-<section class="sectie wrap smal prose">${l.secties.map(s => `<h2>${esc(s.h2)}</h2>${(s.p || []).map(p => `<p>${esc(prijsIn('nl', p))}</p>`).join('')}${s.lijst ? `<ul>${s.lijst.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`).join('\n')}</section>
-<section class="sectie wrap">${sectieKop('', T.lokaal.dienstenH2)}<div class="raster raster-3">${diensten.map(d => dienstKaart(d, 'nl')).join('\n')}</div></section>
-${faqBlok('nl', l.faq, T.lokaal.faqH2)}
-<section class="sectie wrap smal"><h2 class="h3">${T.lokaal.burenH2}</h2><p class="regio-links">${buren.map(b => `<a href="/${b.slug}/">${ic('pin')}${esc(b.h1.replace(/:.*$/, ''))}</a>`).join('')}</p></section>
-${ctaBlok('nl', T.home_.slotH2, T.home_.slotTekst, diensten[0].id)}`;
+  const naamVan = x => x.kort || x.h1.replace(/:.*$/, '');
+  const groepen = l.hub ? [[T.lokaal.stedenH2, x => x.stad], [T.lokaal.sectorenH2, x => x.sector], [T.lokaal.themaH2, x => !x.stad && !x.sector]]
+    .map(([h, f]) => [h, LOKAAL.filter(x => x !== l && lokTaal(x) === taal && f(x))]).filter(([, a]) => a.length) : [];
+  const hub = groepen.length ? `<section class="sectie wrap smal">${groepen.map(([h, a]) => `<h2 class="h3">${esc(h)}</h2><p class="regio-links">${a.map(b => `<a href="${lokPad(b)}">${ic('pin')}${esc(naamVan(b))}</a>`).join('')}</p>`).join('')}</section>` : '';
+  const body = `<section class="pagina-kop wrap"><p class="kicker" data-reveal>${ic('pin')} ${esc(l.stad || l.kicker || (taal === 'fr' ? 'Belgique' : 'België'))}</p><h1 data-reveal>${esc(l.h1)}</h1><p class="lead" data-reveal>${esc(prijsIn(taal, l.intro))}</p>
+  <div class="hero-knoppen" data-reveal><a class="knop knop-groot" href="${P('offerte')}?dienst=${diensten[0].id}" data-event="cta_offerte">${T.ctaLang} ${ic('pijl')}</a><a class="knop knop-ghost" href="${P('gesprek')}">${T.gesprek}</a></div></section>
+<section class="sectie wrap smal prose">${l.secties.map(s => `<h2>${esc(s.h2)}</h2>${(s.p || []).map(p => `<p>${esc(prijsIn(taal, p))}</p>`).join('')}${s.lijst ? `<ul>${s.lijst.map(x => `<li>${esc(prijsIn(taal, x))}</li>`).join('')}</ul>` : ''}`).join('\n')}</section>
+${hub}
+<section class="sectie wrap">${sectieKop('', T.lokaal.dienstenH2)}<div class="raster raster-3">${diensten.map(d => dienstKaart(d, taal)).join('\n')}</div></section>
+${faqBlok(taal, l.faq, T.lokaal.faqH2)}
+${buren.length ? `<section class="sectie wrap smal"><h2 class="h3">${T.lokaal.burenH2}</h2><p class="regio-links">${buren.map(b => `<a href="${lokPad(b)}">${ic('pin')}${esc(naamVan(b))}</a>`).join('')}</p></section>` : ''}
+${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst, diensten[0].id)}`;
   const ld = [{
-    '@context': 'https://schema.org', '@type': 'Service', name: l.h1.replace(/:.*$/, ''), serviceType: l.zoekwoord, url: url(pad), description: l.beschrijving,
+    '@context': 'https://schema.org', '@type': 'Service', name: l.h1.replace(/:.*$/, ''), serviceType: l.zoekwoord, url: url(pad), description: prijsIn(taal, l.beschrijving),
     provider: { '@type': 'ProfessionalService', '@id': SITE.url + '/#org', name: SITE.naam, url: SITE.url + '/' },
     areaServed: l.stad ? { '@type': 'City', name: l.stad } : { '@type': 'Country', name: 'Belgium' },
-  }, faqLd('nl', l.faq)];
-  pagina({ taal, pad, titel: l.titel, beschrijving: l.beschrijving, alt: { nl: pad }, kruimel: [{ naam: l.h1.replace(/:.*$/, ''), pad }], body, jsonld: ld, type: 'lokaal', focus: l.zoekwoord });
+  }, faqLd(taal, l.faq)];
+  pagina({ taal, pad, titel: l.titel, beschrijving: l.beschrijving, alt: { [taal]: pad }, kruimel: [{ naam: naamVan(l), pad }], body, jsonld: ld, type: 'lokaal', focus: l.zoekwoord });
 }
 
 // ---------------- 404, admin, redirects
