@@ -353,7 +353,7 @@
   // ================================================================= INSTELLINGEN
   const UITLEG = {
     GOOGLE_SERVICE_ACCOUNT_JSON: 'Google Cloud Console → nieuw project → API’s inschakelen (Search Console API, Google Analytics Data API) → IAM → Serviceaccounts → Sleutel maken (JSON). Plak de volledige inhoud van het bestand. Gratis.',
-    GSC_SITE_URL: 'Precies zoals in Search Console, bv. "sc-domain:digitaldirect.be" (domeinproperty) of "https://digitaldirect.onrender.com/". Voeg het e-mailadres van de serviceaccount toe als gebruiker (Instellingen → Gebruikers en rechten).',
+    GSC_SITE_URL: 'Precies zoals in Search Console, bv. "sc-domain:digitaldirect.be" (domeinproperty) of "https://digitaldirect.be/". Voeg het e-mailadres van de serviceaccount toe als gebruiker (Instellingen → Gebruikers en rechten).',
     GA4_PROPERTY_ID: 'Analytics → Beheer → Property-instellingen → Property-ID (alleen cijfers). Voeg de serviceaccount toe als "Kijker" bij Property-toegangsbeheer.',
     PAGESPEED_API_KEY: 'Optioneel en gratis: Google Cloud Console → API’s → PageSpeed Insights API inschakelen → Inloggegevens → API-sleutel.',
     RESEND_API_KEY: 'resend.com → gratis account (3.000 mails/maand) → API Keys → Create. Zonder eigen domein kun je als afzender "onboarding@resend.dev" gebruiken (alleen naar je eigen adres).',

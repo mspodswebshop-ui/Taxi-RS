@@ -91,7 +91,7 @@ Na het instellen klik je op **Test Google-koppeling** en **Stuur testmail**.
 
 1. Ga naar <https://search.google.com/search-console> en kies **Property toevoegen**.
    - Heb je een eigen domein? Kies **Domein** en verifieer via een DNS-record bij je registrar.
-   - Anders kies je **URL-voorvoegsel** met `https://digitaldirect.onrender.com/` en de verificatiemethode **HTML-tag**.
+   - Anders kies je **URL-voorvoegsel** met `https://digitaldirect.be/` en de verificatiemethode **HTML-tag**.
 2. Kopieer de hele `<meta name="google-site-verification" …>`-tag.
 3. Plak die in **/admin → Instellingen → Google-instellingen → Search Console-verificatiecode**.
 4. Klik **Inhoud → Publiceren**, wacht 2 minuten en klik in Search Console op **Verifiëren**.
@@ -117,7 +117,7 @@ Na het instellen klik je op **Test Google-koppeling** en **Stuur testmail**.
    - **Search Console** → Instellingen → Gebruikers en rechten → Gebruiker toevoegen → rol **Beperkt**.
    - **GA4** → Beheer → Property-toegangsbeheer → **+** → rol **Kijker**.
 7. Vul in het beheer nog twee koppelingen in:
-   - **Search Console-property**: precies zoals in Search Console, bv. `sc-domain:digitaldirect.be` of `https://digitaldirect.onrender.com/`.
+   - **Search Console-property**: precies zoals in Search Console, bv. `sc-domain:digitaldirect.be` of `https://digitaldirect.be/`.
    - **GA4 property-ID**: het nummer onder Beheer → Property-instellingen (dus niet de G-code).
 8. Klik **Test Google-koppeling**.
 
