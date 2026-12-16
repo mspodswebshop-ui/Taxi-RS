@@ -289,7 +289,7 @@ const sectieKop = (kicker, h2, tekst = '') => `<div class="sectie-kop" data-reve
 const dienstKaart = (d, taal, h = 'h3') => `<a class="kaart dienst-kaart" href="${dienstPad(d, taal)}" data-reveal data-tilt>
   <span class="kaart-ic">${ic(d.icoon)}</span>
   <${h}>${esc(d[taal].naam)}</${h}>
-  <p>${esc(d[taal].beschrijving.split('. ')[0].replace(/\.$/, ''))}.</p>
+  <p>${esc(prijsIn(taal, d[taal].beschrijving).split('. ')[0].replace(/\.$/, ''))}.</p>
   <span class="kaart-prijs">${UI[taal].vanaf} ${euro(taal, PRIJS[d.pakketten[0].prijs])}${d.pakketten[0].perMaand ? UI[taal].perMaand : ''}</span>
   <span class="kaart-pijl">${ic('pijl')}</span>
 </a>`;
@@ -383,7 +383,7 @@ for (const taal of TALEN) {
     const org = {
       '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': SITE.url + '/#org', name: SITE.naam, url: SITE.url + '/',
       logo: url('/icon-512.png'), image: url('/og-image.png'), telephone: SITE.telefoon, priceRange: '€€',
-      description: H.beschrijving, areaServed: [{ '@type': 'Country', name: 'Belgium' }], knowsLanguage: ['nl', 'fr', 'en'],
+      description: prijsIn(taal, H.beschrijving), areaServed: [{ '@type': 'Country', name: 'Belgium' }], knowsLanguage: ['nl', 'fr', 'en'],
       ...(BEDRIJF.adres ? { address: { '@type': 'PostalAddress', streetAddress: BEDRIJF.adres, addressCountry: 'BE' } } : { address: { '@type': 'PostalAddress', addressCountry: 'BE' } }),
       ...(BEDRIJF.kbo ? { vatID: 'BE' + String(BEDRIJF.kbo).replace(/\D/g, '') } : {}),
       hasOfferCatalog: { '@type': 'OfferCatalog', name: T.nav.diensten, itemListElement: DIENSTEN.map(d => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: d[taal].naam, url: url(dienstPad(d, taal)) } })) },
@@ -483,7 +483,7 @@ ${faqBlok(taal, S.faq, T.dienst.faqH2)}
 </section>
 ${ctaBlok(taal, T.dienst.offerteH2, T.dienst.offerteTekst, d.id)}`;
     const service = {
-      '@context': 'https://schema.org', '@type': 'Service', name: S.naam, serviceType: S.kort, description: S.beschrijving, url: url(pad),
+      '@context': 'https://schema.org', '@type': 'Service', name: S.naam, serviceType: S.kort, description: prijsIn(taal, S.beschrijving), url: url(pad),
       provider: { '@type': 'ProfessionalService', '@id': SITE.url + '/#org', name: SITE.naam, url: SITE.url + '/' },
       areaServed: { '@type': 'Country', name: 'Belgium' },
       offers: d.pakketten.map(p => ({ '@type': 'Offer', name: S.pakketNamen[p.kenmerken], priceCurrency: 'EUR', price: PRIJS[p.prijs], priceSpecification: { '@type': 'UnitPriceSpecification', price: PRIJS[p.prijs], priceCurrency: 'EUR', valueAddedTaxIncluded: false, ...(p.perMaand ? { unitText: 'MONTH' } : {}) } })),
