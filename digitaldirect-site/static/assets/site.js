@@ -258,8 +258,7 @@
         extras.filter(x => !inbegrepen.includes(x)).forEach(x => { eenmalig += map[x] || 0; });
       }
       const ond = f.onderhoud.value; if (ond) maand += P['onderhoud_' + ond];
-      const laag = eenmalig, hoog = rond(eenmalig * 1.2);
-      const bedrag = `${fmt(laag)} – ${fmt(hoog)}`;
+      const bedrag = fmt(eenmalig);
       $('[data-uit="eenmalig"]', calc).textContent = bedrag;
       $('[data-maand]', calc).hidden = !maand;
       $('[data-uit="maand"]', calc).textContent = fmt(maand);
