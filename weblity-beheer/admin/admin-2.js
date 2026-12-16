@@ -413,7 +413,7 @@
         ${j.gsc ? `<br>Search Console: ${j.gsc === 'ok' ? '✓ werkt' : esc(j.gsc)}` : ''}${j.ga4 ? `<br>GA4: ${j.ga4 === 'ok' ? '✓ werkt' : esc(j.ga4)}` : ''}</div>`;
     } catch (err) { uit.innerHTML = `<div class="melding waarsch">${esc(err.message)}</div>`; }
   });
-  ACTIES['test-mail'] = el => bezig(el, async () => { await api('/api/beheer/koppelingen/test-mail', { method: 'POST' }); toast('Testmail verstuurd — kijk in je inbox'); });
+  ACTIES['test-mail'] = el => bezig(el, async () => { const r = await api('/api/beheer/koppelingen/test-mail', { method: 'POST' }); toast(r.klantmails ? 'Testmail + voorbeeld van de klantbevestiging verstuurd — kijk in je inbox' : 'Testmail + voorbeeld verstuurd. Let op: klanten krijgen pas een bevestiging als je eigen domein in Resend geverifieerd is en als afzender staat.'); });
 
   // Pushmeldingen
   const naarBytes = b64 => { const p = '='.repeat((4 - b64.length % 4) % 4); const r = atob((b64 + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };

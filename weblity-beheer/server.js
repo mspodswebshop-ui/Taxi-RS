@@ -15,6 +15,8 @@ import * as webpush from 'web-push';
 import { maakDb, maakTabellen } from './lib/db.js';
 import { registreerV2, boekingAlsLead } from './lib/v2.js';
 import { laadConfig } from './lib/config.js';
+import { stuurMail, stuurKlantMail } from './lib/mail.js';
+import { boekingBevestiging } from './lib/mailsjabloon.js';
 
 const {
   DATABASE_URL,
@@ -359,6 +361,15 @@ app.post('/api/boekingen', async (req, res) => {
     boekingAlsLead(db, { id: rows[0].id, naam, telefoon, email, bericht, taal, dienst }).catch(err => console.error('Lead voor boeking niet bewaard:', err.message));
     // De melding bevat bewust geen telefoonnummer of e-mailadres.
     stuurMelding('Nieuwe boeking', `${naam} · ${dienst} · ${taal.toUpperCase()}\n${datumTekst(datum)} om ${tijd}`).catch(err => console.error('Melding mislukt:', err.message));
+    // Mail naar jezelf, en een bevestiging met agenda-uitnodiging naar de klant (als die een e-mailadres gaf).
+    stuurMail({
+      onderwerp: `Nieuwe boeking: ${naam} – ${datumTekst(datum)} om ${tijd}`, antwoordAan: email || undefined,
+      tekst: [`Nieuwe boeking #${rows[0].id} (${taal.toUpperCase()})`, '', `Wanneer: ${datumTekst(datum)} om ${tijd}`, `Onderwerp: ${dienst}`, `Naam: ${naam}`, `Telefoon: ${telefoon}`, email ? `E-mail: ${email}` : 'E-mail: (niet opgegeven)', '', bericht || '(geen bericht)'].join('\n'),
+    }).catch(err => console.error('E-mail mislukt:', err.message));
+    if (email) {
+      const mail = boekingBevestiging({ id: rows[0].id, naam, datum, tijd, dienst, telefoon, taal });
+      stuurKlantMail({ aan: email, ...mail }).catch(err => console.error('Bevestigingsmail mislukt:', err.message));
+    }
     res.status(201).json({ ok: true, id: rows[0].id, datum, tijd });
   } catch (err) {
     if (err.code === '23505') return res.status(409).json(m('netGeboekt'));

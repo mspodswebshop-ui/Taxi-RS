@@ -4,7 +4,8 @@ import express from 'express';
 import { DIENSTEN } from '../../digitaldirect-site/data/diensten.mjs';
 import { PRIJZEN_STANDAARD, PRIJS_LABELS } from '../../digitaldirect-site/data/prijzen.mjs';
 import * as google from './google.js';
-import { stuurMail, mailStatus } from './mail.js';
+import { stuurMail, mailStatus, stuurKlantMail, klantMailMogelijk } from './mail.js';
+import { boekingBevestiging } from './mailsjabloon.js';
 import { cfg, zetKoppeling, wisKoppeling, koppelingOverzicht } from './config.js';
 import { audit, aanbevelingen } from './audit.js';
 
@@ -530,7 +531,12 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
     try {
       const ok = await stuurMail({ onderwerp: 'Testmail van DigitalDirect beheer', tekst: 'Als je dit leest, werken de e-mailmeldingen voor nieuwe aanvragen.' });
       if (!ok) return res.status(400).json({ fout: 'Stel eerst de Resend-sleutel, afzender en ontvanger in.' });
-      res.json({ ok: true });
+      // Voorbeeld van de bevestigingsmail die klanten krijgen na een boeking, naar je eigen adres.
+      const morgen = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+      const voorbeeld = boekingBevestiging({ id: 'voorbeeld', naam: 'Voorbeeld Klant', datum: morgen, tijd: '14:00', dienst: 'Web Development', telefoon: '+32 470 00 00 00', taal: 'nl' });
+      const eigen = cfg('MAIL_TO').split(',').map(x => x.trim()).filter(Boolean)[0];
+      await stuurKlantMail({ aan: eigen, ...voorbeeld, onderwerp: '[Voorbeeld] ' + voorbeeld.onderwerp, voorbeeld: true }).catch(err => console.error('Voorbeeldmail mislukt:', err.message));
+      res.json({ ok: true, klantmails: klantMailMogelijk() });
     } catch (err) { res.status(502).json({ fout: err.message }); }
   });
 
