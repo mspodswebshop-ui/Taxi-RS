@@ -94,6 +94,9 @@ export async function maakTabellen(db) {
     paginas INTEGER NOT NULL, kapotte_links INTEGER NOT NULL DEFAULT 0, zonder_beschrijving INTEGER NOT NULL DEFAULT 0, zonder_alt INTEGER NOT NULL DEFAULT 0)`);
   await q(`CREATE TABLE IF NOT EXISTS google_cache (sleutel TEXT PRIMARY KEY, data JSONB NOT NULL, tijd TIMESTAMPTZ NOT NULL DEFAULT now())`);
 
+  // ---------- GEO-meting: wordt DigitalDirect genoemd door AI-zoekmachines? (handmatige steekproef)
+  await q(`CREATE TABLE IF NOT EXISTS geo_metingen (id BIGSERIAL PRIMARY KEY, aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now(), datum DATE NOT NULL,
+    platform TEXT NOT NULL, vraag TEXT NOT NULL, genoemd BOOLEAN NOT NULL, bron TEXT NOT NULL DEFAULT '', notitie TEXT NOT NULL DEFAULT '')`);
   // ---------- Zoekwoordenplan (ideeën uit het contentplan, gekoppeld aan pagina's) ----------
   await q(`CREATE TABLE IF NOT EXISTS zoekwoord_plan (id BIGSERIAL PRIMARY KEY, aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now(),
     woord TEXT NOT NULL, taal TEXT NOT NULL DEFAULT 'nl', cluster TEXT NOT NULL DEFAULT '', doel TEXT NOT NULL DEFAULT '',

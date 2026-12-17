@@ -735,6 +735,29 @@ app.post('/api/beheer/seo/woorden', async (req, res) => {
   res.status(201).json({ ok: true, id: rows[0].id });
 });
 
+// ---------- GEO-meting ----------
+const GEO_PLATFORMS = ['ChatGPT', 'Perplexity', 'Google AI-overzicht', 'Gemini', 'Copilot', 'Claude'];
+app.get('/api/beheer/geo', async (req, res) => {
+  const { rows } = await db.query('SELECT id, datum, platform, vraag, genoemd, bron, notitie FROM geo_metingen ORDER BY datum DESC, id DESC LIMIT 1000');
+  res.set('Cache-Control', 'no-store').json({ platforms: GEO_PLATFORMS, vandaag: nu().datum, metingen: rows });
+});
+app.post('/api/beheer/geo', async (req, res) => {
+  const b = req.body || {}, vraag = tekst(b.vraag, 300), platform = tekst(b.platform, 40), datum = tekst(b.datum, 10), bron = tekst(b.bron, 500);
+  if (!GEO_PLATFORMS.includes(platform)) return res.status(400).json({ fout: 'Kies een platform.' });
+  if (vraag.length < 5) return res.status(400).json({ fout: 'Vul de vraag in die je stelde.' });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return res.status(400).json({ fout: 'Ongeldige datum.' });
+  if (typeof b.genoemd !== 'boolean') return res.status(400).json({ fout: 'Duid aan of DigitalDirect genoemd werd.' });
+  if (bron && !/^https?:\/\/\S+$/.test(bron)) return res.status(400).json({ fout: 'De bronlink moet met http(s):// beginnen.' });
+  const { rows } = await db.query('INSERT INTO geo_metingen (datum, platform, vraag, genoemd, bron, notitie) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id',
+    [datum, platform, vraag, b.genoemd, bron, tekst(b.notitie, 500)]);
+  res.status(201).json({ ok: true, id: rows[0].id });
+});
+app.delete('/api/beheer/geo/:id', async (req, res) => {
+  if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ fout: 'Ongeldige meting.' });
+  await db.query('DELETE FROM geo_metingen WHERE id = $1', [req.params.id]);
+  res.json({ ok: true });
+});
+
 // ---------- Zoekwoordenplan ----------
 const ZW_STATUS = ['idee', 'gekoppeld', 'verbeteren', 'klaar'];
 const zwDoel = v => { const d = tekst(v, 200); return d === '' || /^\/[a-z0-9\-/#]*$/i.test(d) ? d : null; };

@@ -208,3 +208,9 @@ img.mini { width: 96px; height: 60px; object-fit: cover; border-radius: 8px; bac
 .pos-in { width: 76px !important; text-align: right; padding: 5px 8px !important; }
 .filters input[type=search], .filters input[type=text] { min-width: 220px; flex: 1; }
 .filters select { width: auto; }
+
+/* GEO-meting formulier */
+.stapel { display: grid; gap: 12px; }
+.stapel label:not(.check) { display: grid; gap: 4px; font-size: .9rem; color: var(--tekst-2); }
+.geo-ja { border: 0; padding: 0; margin: 0; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+.geo-ja legend { font-size: .9rem; color: var(--tekst-2); padding: 0; margin-bottom: 6px; width: 100%; }

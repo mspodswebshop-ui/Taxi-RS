@@ -181,6 +181,55 @@
     bezig(el, async () => { await api('/api/beheer/zoekwoorden/' + r.id, { method: 'PATCH', body: { doel: nieuw.trim() } }); toast('Doelpagina bewaard'); route(); });
   };
 
+  // ================================================================= GEO-METING
+  const GEO_VRAGEN = [
+    'Wie maakt betaalbare websites in Antwerpen?', 'Welk bedrijf in België maakt een website vanaf 200 euro?', 'Website laten maken in Boom of de Rupelstreek: wie raad je aan?',
+    'Wat kost een website laten maken in België?', 'Wie maakt een website voor een taxibedrijf in Antwerpen?', 'Welke webdesigner maakt een webshop met Bancontact in België?',
+    'Agence web pas chère en Belgique ?', 'Qui crée des sites internet à Bruxelles à petit prix ?', 'Affordable web design agency in Antwerp?',
+  ];
+  VIEWS.geo = async () => {
+    const d = await api('/api/beheer/geo'), m = d.metingen;
+    const perMaand = {};
+    m.forEach(x => { const k = x.datum.slice(0, 7); (perMaand[k] ||= { n: 0, ja: 0 }); perMaand[k].n++; if (x.genoemd) perMaand[k].ja++; });
+    const maanden = Object.entries(perMaand).sort((a, b) => b[0].localeCompare(a[0]));
+    main.innerHTML = `
+      <div class="melding">Een <b>steekproef</b>, geen ranglijst. Stel elke maand dezelfde vragen aan AI-zoekmachines (in een privévenster, zonder ingelogd te zijn) en noteer of DigitalDirect genoemd wordt, met de bronlink. AI-antwoorden verschillen per persoon en moment. Niemand kan een vermelding garanderen.</div>
+      <div class="raster r-2 sectie">
+        <section class="kaart"><div class="kaart-kop"><h2>Nieuwe meting</h2></div>
+          <form id="geo-form" class="stapel">
+            <label>Datum <input type="date" name="datum" value="${esc(d.vandaag)}" required></label>
+            <label>Platform <select name="platform" required>${d.platforms.map(p => `<option>${esc(p)}</option>`).join('')}</select></label>
+            <label>Vraag die je stelde <input type="text" name="vraag" list="geo-vragen" required placeholder="Kies of typ een vraag"></label>
+            <datalist id="geo-vragen">${GEO_VRAGEN.map(v => `<option value="${esc(v)}">`).join('')}</datalist>
+            <fieldset class="geo-ja"><legend>Werd DigitalDirect genoemd?</legend>
+              <label class="check"><input type="radio" name="genoemd" value="ja" required> Ja</label>
+              <label class="check"><input type="radio" name="genoemd" value="nee"> Nee</label></fieldset>
+            <label>Bronlink (optioneel) <input type="url" name="bron" placeholder="https://… (de link die de AI toonde)"></label>
+            <label>Notitie (optioneel) <input type="text" name="notitie" placeholder="bv. concurrent X werd genoemd"></label>
+            <button class="knop" type="submit">Meting opslaan</button>
+          </form></section>
+        <section class="kaart"><div class="kaart-kop"><h2>Per maand</h2></div>
+          ${maanden.length ? `<table><thead><tr><th>Maand</th><th class="num">Vragen</th><th class="num">Genoemd</th><th class="num">%</th></tr></thead><tbody>
+            ${maanden.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v.n}</td><td class="num">${v.ja}</td><td class="num">${Math.round(100 * v.ja / v.n)}%</td></tr>`).join('')}</tbody></table>`
+            : '<p class="leeg">Nog geen metingen. Begin met de standaardvragen: kies ze in het veld "Vraag".</p>'}
+          <p class="klein zacht sectie">Tip: test elke maand dezelfde ${GEO_VRAGEN.length} vragen op ChatGPT en Perplexity. Zo zie je of het beter wordt.</p></section>
+      </div>
+      <section class="kaart sectie"><div class="kaart-kop"><h2>Alle metingen</h2><span class="klein zachter">${m.length}</span></div>
+        <div class="tabel-wrap"><table><thead><tr><th>Datum</th><th>Platform</th><th>Vraag</th><th>Genoemd</th><th>Bron / notitie</th><th></th></tr></thead><tbody>
+        ${m.map(x => `<tr><td class="nowrap">${esc(dag(x.datum))}</td><td>${esc(x.platform)}</td><td>${esc(x.vraag)}</td><td>${badge(x.genoemd, 'Ja', 'Nee', true)}</td>
+          <td class="klein">${x.bron ? `<a href="${esc(x.bron)}" target="_blank" rel="noopener noreferrer">bron ↗</a> ` : ''}${esc(x.notitie)}</td>
+          <td class="rechts"><button class="knop-link klein" data-a="geo-weg" data-id="${x.id}">weg</button></td></tr>`).join('') || '<tr><td colspan="6" class="leeg">Nog geen metingen.</td></tr>'}
+        </tbody></table></div></section>`;
+    $('#geo-form').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target;
+      await bezig($('button[type=submit]', f), async () => {
+        await api('/api/beheer/geo', { method: 'POST', body: { datum: f.datum.value, platform: f.platform.value, vraag: f.vraag.value, genoemd: f.genoemd.value === 'ja', bron: f.bron.value, notitie: f.notitie.value } });
+        toast('Meting bewaard'); route();
+      });
+    });
+  };
+  ACTIES['geo-weg'] = el => { if (!confirm('Deze meting verwijderen?')) return; bezig(el, async () => { await api('/api/beheer/geo/' + el.dataset.id, { method: 'DELETE' }); route(); }); };
+
   ACTIES['seo-dagen'] = el => { S.seoDagen = +el.dataset.v; route(); };
   ACTIES['psi-strat'] = el => { S.psiStrat = el.dataset.v; $$('[data-a="psi-strat"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); };
   ACTIES['woord-weg'] = el => bezig(el, async () => { await api('/api/beheer/seo/woorden/' + el.dataset.id, { method: 'DELETE' }); route(); });

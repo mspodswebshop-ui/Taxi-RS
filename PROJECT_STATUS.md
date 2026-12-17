@@ -211,3 +211,7 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - Links naar blogartikels die nog niet gepubliceerd zijn, worden bij de bouw gewone tekst. Er komen dus nooit dode links.
 - Formulieren weigeren bekende tikfouten in e-maildomeinen (zoals @icloud.be) en domeinen met een *null MX*, en stellen een correct adres voor.
 - Klanten krijgen een bevestigingsmail bij een offerte, audit of contactbericht (lib/mailsjabloon.js → aanvraagBevestiging).
+- GEO:
+  - Elke dienstpagina (NL/EN/FR) heeft een blok "In het kort" met de prijs, voor wie, het basispakket en het verloop. Het blok wordt automatisch gemaakt uit de prijzen en pakketten.
+  - Nieuw beheerscherm "GEO-meting": een maandelijkse steekproef die bijhoudt of AI-zoekmachines DigitalDirect noemen.
+  - Nieuw beheerscherm "Zoekwoorden": de 300 zoekwoordideeën uit het contentplan, elk met een doelpagina.
