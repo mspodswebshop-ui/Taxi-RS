@@ -77,7 +77,12 @@ function markdown(md) {
   const inline = s => esc(s)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, (m, t, u) => `<a href="${u}"${u.startsWith('http') ? ' rel="noopener"' : ''}>${t}</a>`);
+    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, (m, t, u) => {
+      // Link naar een blogartikel dat (nog) niet gepubliceerd is: gewone tekst, nooit een dode link.
+      const b = u.match(/^\/(?:(en|fr)\/)?blog\/([a-z0-9-]+)\/?$/);
+      if (b && !BLOG.some(x => x.slug === b[2] && x.taal === (b[1] || 'nl'))) return t;
+      return `<a href="${u}"${u.startsWith('http') ? ' rel="noopener"' : ''}>${t}</a>`;
+    });
   const out = []; let lijst = null;
   for (const blok of String(md || '').replace(/\r/g, '').split(/\n{2,}/)) {
     const regels = blok.split('\n');

@@ -203,3 +203,11 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - Search Console-data loopt ±2 dagen achter. De URL Inspection API laat 2.000 controles per dag toe; het resultaat wordt 24 uur gecachet.
 - Het Google-rapport "Bruikbaarheid op mobiel" bestaat niet meer. Mobiel gebruik wordt gemeten via Lighthouse-audits (viewport, lettergrootte, tikdoelen).
 - De gratis Render-service slaapt na 15 minuten zonder verkeer. Het eerste verzoek duurt dan ±50 s; de site toont intussen een "server wordt gewekt"-melding.
+
+## SEO- en GEO-contentplan (17-12-2026)
+- 5 blogs gepubliceerd (3 NL, 2 FR) en 10 blogconcepten (ids 9 tot 18) uit het contentplan klaargezet in Beheer → Blog, status *concept*.
+  - Planning: 2 per week, telkens na goedkeuring door de eigenaar.
+  - Plan-onderwerpen 01 en 06 zijn overgeslagen, omdat er al een artikel of pagina over bestaat. In de plaats kwamen onderwerpen 11 en 12.
+- Links naar blogartikels die nog niet gepubliceerd zijn, worden bij de bouw gewone tekst. Er komen dus nooit dode links.
+- Formulieren weigeren bekende tikfouten in e-maildomeinen (zoals @icloud.be) en domeinen met een *null MX*, en stellen een correct adres voor.
+- Klanten krijgen een bevestigingsmail bij een offerte, audit of contactbericht (lib/mailsjabloon.js → aanvraagBevestiging).
