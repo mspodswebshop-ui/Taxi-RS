@@ -325,6 +325,236 @@ export const EXTRA = [
     buren: ['website-laten-maken-kortrijk', 'website-laten-maken-zelfstandige', 'website-laten-maken-belgie'],
   },
 
+  {
+    slug: 'website-voor-garage', stad: null, sector: true, kort: 'Website voor een garage', zoekwoord: 'website garage',
+    diensten: ['website', 'seo', 'onderhoud'],
+    titel: 'Website voor je garage of autoherstelling | DigitalDirect',
+    beschrijving: 'Website voor je garage laten maken? Met diensten, prijsindicaties, online een afspraak voor onderhoud of keuring, en lokaal vindbaar. Vanaf {website_start}.',
+    h1: 'Website voor je garage',
+    intro: 'Wie zijn auto naar de garage brengt, kiest meestal een zaak in de buurt die betrouwbaar overkomt. Je website moet dus vooral vertrouwen geven en het makkelijk maken om een afspraak te maken voor onderhoud, banden of herstelling.',
+    secties: [
+      { h2: 'Wat klanten op een garagewebsite zoeken', lijst: [
+        'Welke diensten je doet: onderhoud, banden, airco, diagnose, carrosserie, voorbereiding keuring.',
+        'Met welke merken je werkt, of dat je alle merken onderhoudt.',
+        'Een prijsindicatie of de manier waarop je prijs berekent.',
+        'Een eenvoudige manier om een afspraak aan te vragen, met kenteken en type wagen.',
+        'Openingsuren, adres, en of er een vervangwagen of wachtruimte is.',
+      ] },
+      { h2: 'Vertrouwen opbouwen', p: [
+        'Mensen zijn vaak onzeker over wat een herstelling kost. Leg duidelijk uit hoe je werkt: krijgt de klant eerst een prijs voor je begint? Toon echte foto’s van je werkplaats en je team, en vraag tevreden klanten om een Google-review.',
+      ] },
+      { h2: 'Lokaal gevonden worden', p: [
+        'Garages worden bijna altijd lokaal gezocht, bijvoorbeeld “garage + gemeente” of “banden wisselen in de buurt”. Een volledig Google Bedrijfsprofiel en een website met duidelijke dienstpagina’s helpen om daar op te duiken.',
+      ] },
+    ],
+    faq: [
+      { v: 'Kunnen klanten online een afspraak aanvragen?', a: 'Ja, met een afspraakformulier waarin de klant kenteken, type wagen en gewenste dienst invult. Je krijgt elke aanvraag per e-mail.' },
+      { v: 'Moet ik prijzen op mijn website zetten?', a: 'Dat is niet verplicht, maar een prijsindicatie voor vaste diensten zoals onderhoud of bandenwissel geeft vertrouwen.' },
+      { v: 'Wat kost een website voor een garage?', a: 'Vanaf {website_start} voor een one-page site en {website_business} voor een site met aparte pagina’s per dienst, exclusief btw.' },
+    ],
+    buren: ['website-voor-autohandel', 'website-voor-aannemer', 'website-laten-maken-belgie'],
+  },
+  {
+    slug: 'website-voor-autohandel', stad: null, sector: true, kort: 'Website voor een autohandel', zoekwoord: 'website autohandel',
+    diensten: ['website', 'automatisering', 'seo'],
+    titel: 'Website voor je autohandel of tweedehandswagens | DigitalDirect',
+    beschrijving: 'Website voor je autohandel laten maken? Toon je voorraad met foto’s en specificaties, laat klanten een proefrit aanvragen en word lokaal gevonden. Vanaf {website_business}.',
+    h1: 'Website voor je autohandel',
+    intro: 'Kopers van een (tweedehands)wagen vergelijken eerst uitgebreid online. Een eigen website met een overzichtelijk aanbod, eerlijke informatie en een snelle manier om contact op te nemen, helpt je om op te vallen naast de grote verkoopplatformen.',
+    secties: [
+      { h2: 'Je aanbod overzichtelijk tonen', lijst: [
+        'Per wagen: meerdere foto’s, bouwjaar, kilometerstand, brandstof, versnellingsbak en prijs.',
+        'Filters op merk, prijs of brandstof, zodat kopers snel vinden wat ze zoeken.',
+        'Een knop om een proefrit aan te vragen of een vraag te stellen over die wagen.',
+        'Duidelijke info over garantie, inruil en financiering, als je die aanbiedt.',
+      ] },
+      { h2: 'Minder dubbel werk', p: [
+        'Staan je wagens ook op verkoopplatformen, dan wil je ze niet twee keer invoeren. Afhankelijk van het platform kan je aanbod soms automatisch worden overgenomen via een koppeling. We bekijken vooraf eerlijk wat mogelijk is.',
+      ] },
+      { h2: 'Vertrouwen is alles', p: [
+        'Wie een wagen koopt, wil weten bij wie hij terechtkomt. Toon je zaak, je team en echte reviews, en wees duidelijk over wat inbegrepen is bij de verkoop.',
+      ] },
+    ],
+    faq: [
+      { v: 'Kan ik zelf wagens toevoegen en verwijderen?', a: 'Ja, via een eenvoudig beheer voeg je wagens toe met foto’s en zet je ze op verkocht.' },
+      { v: 'Kan mijn aanbod gekoppeld worden aan verkoopplatformen?', a: 'Dat hangt af van het platform en of het een koppeling aanbiedt. We bekijken dat vooraf en zeggen eerlijk of het kan.' },
+      { v: 'Wat kost een website voor een autohandel?', a: 'Een site met aparte pagina’s start vanaf {website_business}; met een volledig voorraadbeheer werken we met een offerte op maat. Prijzen zijn exclusief btw.' },
+    ],
+    buren: ['website-voor-garage', 'webshop-laten-maken-belgie', 'website-laten-maken-belgie'],
+  },
+  {
+    slug: 'website-voor-schoonmaakbedrijf', stad: null, sector: true, kort: 'Website voor een schoonmaakbedrijf', zoekwoord: 'website schoonmaakbedrijf',
+    diensten: ['website', 'seo', 'automatisering'],
+    titel: 'Website voor je schoonmaakbedrijf | DigitalDirect',
+    beschrijving: 'Website voor je schoonmaakbedrijf laten maken? Met diensten, werkgebied, prijsaanvraag en vermelding van dienstencheques als je die aanvaardt. Vanaf {website_start}.',
+    h1: 'Website voor je schoonmaakbedrijf',
+    intro: 'Of je nu huizen, kantoren of ramen poetst: klanten willen snel weten wat je doet, waar je werkt en wat het ongeveer kost. Een duidelijke website met een eenvoudige prijsaanvraag levert dan nieuwe vaste klanten op.',
+    secties: [
+      { h2: 'Wat er op je website moet staan', lijst: [
+        'Je diensten: particuliere schoonmaak, kantoren, ramen, eindejaars- of verhuisschoonmaak.',
+        'Je werkgebied, met de gemeenten waar je komt.',
+        'Of je met dienstencheques werkt, als dat zo is.',
+        'Een formulier voor een prijsaanvraag: type pand, oppervlakte, frequentie.',
+        'Hoe je werkt: vaste schoonmakers, eigen producten, verzekering.',
+      ] },
+      { h2: 'Vaste klanten en b2b', p: [
+        'Voor kantoren en bedrijven telt vooral betrouwbaarheid. Een aparte pagina voor zakelijke klanten, met uitleg over frequentie, sleutelbeheer en contactpersoon, maakt het verschil.',
+      ] },
+      { h2: 'Minder administratie', p: [
+        'Krijg je veel aanvragen, dan kan een eenvoudige automatisering helpen: aanvragen komen gestructureerd binnen, klanten krijgen automatisch een bevestiging, en je houdt alles bij op één plek.',
+      ] },
+    ],
+    faq: [
+      { v: 'Kunnen klanten online een prijs aanvragen?', a: 'Ja, via een formulier waarin ze type pand, oppervlakte en gewenste frequentie invullen.' },
+      { v: 'Kan ik vermelden dat ik dienstencheques aanvaard?', a: 'Ja, als je erkend bent, zetten we dat duidelijk op je website.' },
+      { v: 'Wat kost het?', a: 'Vanaf {website_start} voor een one-page site en {website_business} voor een site met aparte pagina’s, exclusief btw.' },
+    ],
+    buren: ['website-voor-aannemer', 'website-laten-maken-zelfstandige', 'website-laten-maken-belgie'],
+  },
+  {
+    slug: 'website-voor-fotograaf', stad: null, sector: true, kort: 'Website voor een fotograaf', zoekwoord: 'website fotograaf',
+    diensten: ['website', 'seo', 'onderhoud'],
+    titel: 'Website voor fotografen: portfolio dat boekingen oplevert | DigitalDirect',
+    beschrijving: 'Website voor je fotografiebedrijf? Een snel portfolio met je beste werk, duidelijke pakketten en een boekingsaanvraag. Vanaf {website_start}.',
+    h1: 'Website voor fotografen',
+    intro: 'Als fotograaf verkoop je met beelden. Je website moet je werk op zijn mooist tonen, zonder traag te worden, en bezoekers vlot naar een boekingsaanvraag leiden.',
+    secties: [
+      { h2: 'Een portfolio dat snel blijft', p: [
+        'Grote foto’s maken een website snel traag. We zetten je beelden om naar moderne formaten en laden ze pas wanneer ze in beeld komen. Zo blijft je portfolio scherp én snel, ook op gsm.',
+      ] },
+      { h2: 'Wat er op je website moet staan', lijst: [
+        'Je beste werk, per type shoot: huwelijk, portret, bedrijf, product, evenement.',
+        'Je pakketten met wat inbegrepen is, of een prijsindicatie.',
+        'Wie je bent en hoe een shoot verloopt.',
+        'Een boekingsaanvraag met datum, type shoot en locatie.',
+        'Reviews van echte klanten, met hun toestemming.',
+      ] },
+      { h2: 'Gevonden worden', p: [
+        'Mensen zoeken vaak op “huwelijksfotograaf + regio” of “bedrijfsfotograaf + stad”. Een aparte pagina per type shoot, met goede beschrijvingen en alt-teksten bij je foto’s, helpt Google begrijpen wat je doet.',
+      ] },
+    ],
+    faq: [
+      { v: 'Worden mijn foto’s niet te klein of onscherp?', a: 'Nee. We tonen ze in hoge kwaliteit, maar in een modern formaat dat sneller laadt.' },
+      { v: 'Kunnen klanten een datum aanvragen?', a: 'Ja, via een boekingsaanvraag met datum, type shoot en locatie.' },
+      { v: 'Wat kost een fotografenwebsite?', a: 'Vanaf {website_start} voor een one-page portfolio en {website_business} voor een site met pagina’s per type shoot, exclusief btw.' },
+    ],
+    buren: ['website-voor-evenementenbedrijf', 'website-laten-maken-zelfstandige', 'goedkope-website-laten-maken'],
+  },
+  {
+    slug: 'website-voor-evenementenbedrijf', stad: null, sector: true, kort: 'Website voor een evenementenbedrijf', zoekwoord: 'website evenementenbedrijf',
+    diensten: ['website', 'seo', 'automatisering'],
+    titel: 'Website voor je evenementenbedrijf of verhuurservice | DigitalDirect',
+    beschrijving: 'Website voor je evenementen-, verhuur- of cateringbedrijf? Met je aanbod, foto’s van echte events, beschikbaarheid en een offerteaanvraag. Vanaf {website_start}.',
+    h1: 'Website voor je evenementenbedrijf',
+    intro: 'Organiseer je evenementen, verhuur je materiaal of zorg je voor catering of decoratie? Klanten plannen hun feest of event vaak maanden op voorhand en vergelijken online. Je website moet tonen wat je kan en het makkelijk maken om een offerte te vragen.',
+    secties: [
+      { h2: 'Wat klanten willen zien', lijst: [
+        'Je aanbod per type event: huwelijk, verjaardag, bedrijfsevent, communie.',
+        'Foto’s en video’s van echte evenementen die je verzorgde, met toestemming.',
+        'Pakketten of een prijsindicatie, en wat inbegrepen is.',
+        'Een offerteaanvraag met datum, aantal gasten en locatie.',
+      ] },
+      { h2: 'Verhuur en beschikbaarheid', p: [
+        'Verhuur je materiaal, zoals tenten, decoratie of geluid, dan helpt een overzicht van je aanbod met foto’s en afmetingen. Een eenvoudige aanvraag per datum voorkomt dubbele boekingen.',
+      ] },
+      { h2: 'Meertalig?', p: [
+        'Werk je ook voor Franstalige klanten, bijvoorbeeld in Brussel, dan maakt een Franse versie van je website je zichtbaar voor een veel grotere groep.',
+      ] },
+    ],
+    faq: [
+      { v: 'Kunnen klanten een offerte aanvragen voor een bepaalde datum?', a: 'Ja, met een formulier voor datum, aantal gasten, locatie en gewenste diensten.' },
+      { v: 'Mag ik foto’s van events op mijn website zetten?', a: 'Ja, als je de toestemming hebt van je klant en van herkenbare personen.' },
+      { v: 'Wat kost het?', a: 'Vanaf {website_start} voor een one-page site en {website_business} voor een site met pagina’s per type event, exclusief btw.' },
+    ],
+    buren: ['website-voor-fotograaf', 'website-voor-restaurant', 'website-laten-maken-belgie'],
+  },
+  {
+    slug: 'website-voor-sportschool', stad: null, sector: true, kort: 'Website voor een sportschool', zoekwoord: 'website sportschool',
+    diensten: ['website', 'seo', 'automatisering'],
+    titel: 'Website voor je sportschool, fitness of personal training | DigitalDirect',
+    beschrijving: 'Website voor je sportschool, fitness of als personal trainer? Met lessenrooster, abonnementen, proefles aanvragen en lokale vindbaarheid. Vanaf {website_start}.',
+    h1: 'Website voor je sportschool of als personal trainer',
+    intro: 'Nieuwe leden kiezen een sportschool vaak in hun buurt, op basis van het aanbod, de sfeer en de prijs. Je website moet die drie dingen meteen duidelijk maken, en het zo makkelijk mogelijk maken om een proefles te boeken.',
+    secties: [
+      { h2: 'Wat er op je website moet staan', lijst: [
+        'Je aanbod: fitness, groepslessen, vechtsport, yoga, personal training.',
+        'Een duidelijk lessenrooster dat je zelf kan aanpassen.',
+        'Abonnementen en prijzen.',
+        'Een knop om een gratis proefles of kennismaking aan te vragen.',
+        'Foto’s van je zaal, je trainers en de sfeer.',
+      ] },
+      { h2: 'Minder administratie', p: [
+        'Gebruik je al een systeem voor leden of reservaties, dan kunnen we daar vaak naar linken of mee koppelen. Een automatische bevestiging na een proefles-aanvraag zorgt dat niemand tussen de mazen valt.',
+      ] },
+      { h2: 'Lokaal gevonden worden', p: [
+        'Mensen zoeken op “fitness + gemeente” of “yoga in de buurt”. Een sterk Google Bedrijfsprofiel met echte reviews en een snelle website helpen je daar zichtbaar te zijn.',
+      ] },
+    ],
+    faq: [
+      { v: 'Kan ik zelf het lessenrooster aanpassen?', a: 'Ja, als je kiest voor een beheersysteem. Of we doen het voor je via onderhoud vanaf {onderhoud_basis} per maand.' },
+      { v: 'Kan ik mijn bestaande ledensysteem gebruiken?', a: 'Vaak wel, via een link of een koppeling. We bekijken vooraf wat jouw systeem toelaat.' },
+      { v: 'Wat kost het?', a: 'Vanaf {website_start} voor een one-page site en {website_business} voor een site met aparte pagina’s, exclusief btw.' },
+    ],
+    buren: ['website-voor-schoonheidssalon', 'website-laten-maken-zelfstandige', 'website-laten-maken-belgie'],
+  },
+  {
+    slug: 'website-voor-vastgoedmakelaar', stad: null, sector: true, kort: 'Website voor een vastgoedmakelaar', zoekwoord: 'website vastgoedmakelaar',
+    diensten: ['website', 'seo', 'automatisering'],
+    titel: 'Website voor vastgoedmakelaars en immokantoren | DigitalDirect',
+    beschrijving: 'Website voor je immokantoor? Met je panden, zoekfilters, schattingsaanvraag, de verplichte beroepsvermeldingen en lokale vindbaarheid. Offerte op maat.',
+    h1: 'Website voor vastgoedmakelaars',
+    intro: 'Een immokantoor leeft van twee soorten klanten: kopers en huurders die een pand zoeken, en eigenaars die willen verkopen of verhuren. Je website moet beide groepen helpen, en vooral eigenaars overtuigen om jou te kiezen.',
+    secties: [
+      { h2: 'Wat er op je website moet staan', lijst: [
+        'Je aanbod met foto’s, plannen, EPC-score en belangrijkste kenmerken.',
+        'Zoekfilters op gemeente, prijs, type en aantal slaapkamers.',
+        'Een aanvraag voor een gratis schatting, voor eigenaars.',
+        'Wie je bent, je werkgebied en je werkwijze.',
+        'De verplichte vermeldingen voor vastgoedmakelaars, zoals je BIV-erkenningsnummer.',
+      ] },
+      { h2: 'Koppeling met je vastgoedsoftware', p: [
+        'Veel immokantoren werken met vastgoedsoftware waarin ze hun panden beheren. Vaak kan die het aanbod automatisch op je website tonen. Dat bekijken we vooraf met jou en je softwareleverancier, zodat je niets dubbel hoeft in te voeren.',
+      ] },
+      { h2: 'Eigenaars overtuigen', p: [
+        'Voor een eigenaar telt vertrouwen en lokale kennis. Een duidelijke pagina over je werkgebied, je aanpak bij verkoop en echte reviews van verkopers helpen om meer schattingsaanvragen te krijgen.',
+      ] },
+    ],
+    faq: [
+      { v: 'Kan mijn aanbod automatisch van mijn vastgoedsoftware komen?', a: 'Vaak wel, als je software een koppeling of export aanbiedt. We bekijken dat vooraf.' },
+      { v: 'Welke vermeldingen zijn verplicht voor een makelaar?', a: 'Onder meer je BIV-erkenningsnummer en de beroepsregels. Laat de exacte lijst bevestigen door je beroepsorganisatie.' },
+      { v: 'Wat kost een website voor een immokantoor?', a: 'Door de koppeling met je panden werken we met een offerte op maat. Een eenvoudige site zonder koppeling start vanaf {website_business}, exclusief btw.' },
+    ],
+    buren: ['website-laten-maken-antwerpen', 'website-voor-aannemer', 'website-laten-maken-belgie'],
+  },
+  {
+    slug: 'website-voor-transportbedrijf', stad: null, sector: true, kort: 'Website voor een transportbedrijf', zoekwoord: 'website transportbedrijf',
+    diensten: ['website', 'automatisering', 'seo'],
+    titel: 'Website voor je transport-, koerier- of verhuisbedrijf | DigitalDirect',
+    beschrijving: 'Website voor je transportbedrijf, koerierdienst of verhuisfirma? Met diensten, werkgebied, prijsaanvraag en meertalige pagina’s. Vanaf {website_start}.',
+    h1: 'Website voor je transportbedrijf',
+    intro: 'Of je nu pakjes, goederen of verhuizingen vervoert: klanten willen snel weten of je hun rit aankan, wanneer en voor welke prijs. Een duidelijke website met een eenvoudige prijsaanvraag zet bezoekers om in opdrachten.',
+    secties: [
+      { h2: 'Wat er op je website moet staan', lijst: [
+        'Je diensten: koerier, goederenvervoer, verhuizingen, internationaal transport.',
+        'Je wagenpark en wat je kan vervoeren (volume, gewicht, speciale goederen).',
+        'Je werkgebied, in België en eventueel daarbuiten.',
+        'Een prijsaanvraag met vertrek, bestemming, datum en wat er vervoerd moet worden.',
+      ] },
+      { h2: 'Zakelijke klanten', p: [
+        'Voor bedrijven die regelmatig transport nodig hebben, helpt een aparte pagina met vaste afspraken, betrouwbaarheid en contactpersoon. Werk je internationaal, dan is een Franse of Engelse versie vaak de moeite.',
+      ] },
+      { h2: 'Aanvragen sneller verwerken', p: [
+        'Met een eenvoudige automatisering komen aanvragen gestructureerd binnen, krijgt de klant meteen een bevestiging, en mis je geen opdracht meer in je mailbox.',
+      ] },
+    ],
+    faq: [
+      { v: 'Kunnen klanten online een prijs aanvragen?', a: 'Ja, met een formulier voor vertrek, bestemming, datum en lading.' },
+      { v: 'Kan mijn website meertalig?', a: 'Ja, in het Nederlands, Frans en Engels, met aparte pagina’s per taal.' },
+      { v: 'Wat kost het?', a: 'Vanaf {website_start} voor een one-page site en {website_business} voor een site met aparte pagina’s, exclusief btw.' },
+    ],
+    buren: ['website-voor-taxibedrijf', 'website-voor-aannemer', 'website-laten-maken-belgie'],
+  },
+
   // ---------- Thema’s
   {
     slug: 'goedkope-website-laten-maken', stad: null, kort: 'Goedkope website laten maken', zoekwoord: 'goedkope website laten maken',

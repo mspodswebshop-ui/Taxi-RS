@@ -33,7 +33,7 @@ DigitalDirect, voorheen "Weblity", wordt een professioneel agency-platform met d
 
 ### Nieuwe site
 
-- `node digitaldirect-site/bouw.mjs` genereert statische HTML: 90 pagina's plus CMS-blog en landingspagina's.
+- `node digitaldirect-site/bouw.mjs` genereert statische HTML: 98 pagina's plus CMS-blog en landingspagina's.
 - Bij de build haalt de generator gepubliceerde inhoud op via `GET {CMS_URL}/api/publiek/cms`. Hij probeert dat 12 keer met 15 s ertussen. Lukt het niet, dan stopt de build met exit 1 en blijft de vorige versie online.
 - De knop **Publiceren** in het beheer roept de Render Deploy Hook aan, die in het beheer is ingesteld.
 - **Redirects** zijn meta-refresh-pagina's met canonical en noindex. Een echte 301 kan alleen via de Redirect/Rewrite-regels in het Render-dashboard.
@@ -94,7 +94,7 @@ DigitalDirect, voorheen "Weblity", wordt een professioneel agency-platform met d
 
 ### Website
 
-- 90 pagina's: 9 diensten, 30 lokale/sector/thematische pagina's (13 steden, 5 sectoren, 5 FR-pagina's, NL- en FR-overzicht in data/lokaal.mjs en lokaal-extra.mjs), prijzen met calculator, projecten, werkwijze, contact, offerte, audit, gesprek, blog, privacy en cookies, in 3 talen. Allemaal met hreflang, JSON-LD, sitemap, robots en breadcrumbs.
+- 98 pagina's: 9 diensten, 38 lokale/sector/thematische pagina's (13 steden, 13 sectoren, 5 FR-pagina's, NL- en FR-overzicht in data/lokaal.mjs en lokaal-extra.mjs), prijzen met calculator, projecten, werkwijze, contact, offerte, audit, gesprek, blog, privacy en cookies, in 3 talen. Allemaal met hreflang, JSON-LD, sitemap, robots en breadcrumbs.
 - Interne audit: **score 97/100**. Gecorrigeerd:
   - te korte en dubbele contacttitels;
   - te lange Franse titels;

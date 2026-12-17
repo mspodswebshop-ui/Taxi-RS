@@ -73,14 +73,14 @@ const GROEPEN = [
     ['website onderhoud', OND], ['website updates', OND], ['website beheer', OND], ['website beveiliging', OND], ['website migratie', OND, 3], ['website monitoring', OND, 3], ['website back-up', OND, 3],
   ]],
   ['Sectoren & informatief', 'nl', '', 2, [
-    'website voor garage', 'website voor autohandel', ['website voor taxibedrijf', '/website-voor-taxibedrijf/', 1], ['website voor restaurant', '/website-voor-restaurant/'],
+    ['website voor garage', '/website-voor-garage/'], ['website voor autohandel', '/website-voor-autohandel/'], ['website voor taxibedrijf', '/website-voor-taxibedrijf/', 1], ['website voor restaurant', '/website-voor-restaurant/'],
     ['website voor kapper', '/website-voor-kapper/'], ['website voor bouwbedrijf', '/website-voor-aannemer/'], ['website voor elektricien', '/website-voor-aannemer/'],
-    ['website voor loodgieter', '/website-voor-aannemer/'], 'website voor schoonmaakbedrijf', ['website voor fotograaf', '', 3], ['website voor evenementenbedrijf', '', 3],
-    ['website voor sportschool', '', 3], ['website voor vastgoedmakelaar', '', 3], ['website voor kledingwinkel', SHOP, 3], ['website voor transportbedrijf', '', 3],
+    ['website voor loodgieter', '/website-voor-aannemer/'], ['website voor schoonmaakbedrijf', '/website-voor-schoonmaakbedrijf/'], ['website voor fotograaf', '/website-voor-fotograaf/', 3], ['website voor evenementenbedrijf', '/website-voor-evenementenbedrijf/', 3],
+    ['website voor sportschool', '/website-voor-sportschool/', 3], ['website voor vastgoedmakelaar', '/website-voor-vastgoedmakelaar/', 3], ['website voor kledingwinkel', SHOP, 3], ['website voor transportbedrijf', '/website-voor-transportbedrijf/', 3],
     ['wat kost een website', '/blog/wat-kost-een-website/', 1], ['wat kost een webshop', '/blog/wat-kost-een-eenvoudige-webshop/', 1], ['hoe werkt SEO', SEO, 3],
     ['wat is GEO', SEO, 3], ['hoe werkt een chatbot', BOT, 3], ['wat is bedrijfsautomatisering', AUTO, 3], ['wat is business intelligence', DATA, 3],
     ['hoe werkt een dashboard', DASH, 3], ['waarom website onderhoud', OND, 3], ['hoe kies ik webdesign', '/blog/website-op-maat-of-template/', 3],
-    ['hoe werkt een domeinnaam', '', 3], ['hoe werkt een offerte', '/offerte/', 3], ['website of webshop', '/blog/website-of-webshop/'],
+    ['hoe werkt een domeinnaam', '/blog/hoe-werkt-een-domeinnaam/', 3], ['hoe werkt een offerte', '/offerte/', 3], ['website of webshop', '/blog/website-of-webshop/'],
     ['hoe verbeter ik website snelheid', '/gratis-website-audit/', 3], ['waarom meertalige website', '/website-laten-maken-belgie/', 3],
   ]],
   ['Engels', 'en', '/en/services/website-development/', 3, [
