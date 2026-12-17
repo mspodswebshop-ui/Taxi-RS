@@ -8,6 +8,7 @@ import { stuurMail, mailStatus, stuurKlantMail, klantMailMogelijk } from './mail
 import { boekingBevestiging, aanvraagBevestiging } from './mailsjabloon.js';
 import { cfg, zetKoppeling, wisKoppeling, koppelingOverzicht } from './config.js';
 import { audit, aanbevelingen } from './audit.js';
+import { emailProbleem } from './emailcheck.js';
 
 export const LEAD_STATUSSEN = ['nieuw', 'gecontacteerd', 'offerte', 'aanvaard', 'afgerond', 'verloren'];
 const LEAD_SOORTEN = ['offerte', 'audit', 'contact', 'gesprek', 'handmatig'];
@@ -22,6 +23,8 @@ const M = {
   teVeel: { nl: 'Te veel aanvragen vanaf je verbinding. Probeer het later opnieuw of stuur een WhatsApp.', en: 'Too many requests from your connection. Please try again later or send a WhatsApp message.', fr: 'Trop de demandes depuis votre connexion. Réessayez plus tard ou envoyez un WhatsApp.' },
   naam: { nl: 'Vul je naam in.', en: 'Please enter your name.', fr: 'Veuillez indiquer votre nom.' },
   email: { nl: 'Vul een geldig e-mailadres in.', en: 'Please enter a valid email address.', fr: 'Veuillez indiquer une adresse e-mail valide.' },
+  emailDomein: { nl: 'Dit e-mailadres kan geen e-mail ontvangen. Controleer het even', en: 'This email address cannot receive email. Please check it', fr: 'Cette adresse ne peut pas recevoir d’e-mails. Veuillez la vérifier' },
+  bedoel: { nl: 'Bedoel je', en: 'Did you mean', fr: 'Vouliez-vous dire' },
   telefoon: { nl: 'Dat telefoonnummer lijkt niet te kloppen.', en: 'That phone number does not look right.', fr: 'Ce numéro de téléphone ne semble pas correct.' },
   dienst: { nl: 'Kies een dienst.', en: 'Please choose a service.', fr: 'Veuillez choisir un service.' },
   budget: { nl: 'Kies een budget.', en: 'Please choose a budget.', fr: 'Veuillez choisir un budget.' },
@@ -58,6 +61,8 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
     const dienst = tekst(b.dienst, 30), budgetI = Number(b.budget), tijdlijnI = b.tijdlijn === '' || b.tijdlijn == null ? -1 : Number(b.tijdlijn);
     if (naam.length < 2) return fout('naam', 'naam');
     if (!geldigeEmail(email)) return fout('email', 'email');
+    const probleem = await emailProbleem(email);
+    if (probleem) return res.status(400).json({ fout: M.emailDomein[taal] + (probleem.suggestie ? ` (${M.bedoel[taal]} ${probleem.suggestie}?)` : '.'), veld: 'email' });
     if (telefoon && ((telefoon.match(/\d/g) || []).length < 8 || !/^[+\d][\d\s./()-]+$/.test(telefoon))) return fout('telefoon', 'telefoon');
     if (soort === 'offerte') {
       if (!DIENST_IDS.includes(dienst)) return fout('dienst', 'dienst');

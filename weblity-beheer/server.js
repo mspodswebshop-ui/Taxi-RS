@@ -17,6 +17,7 @@ import { registreerV2, boekingAlsLead } from './lib/v2.js';
 import { laadConfig } from './lib/config.js';
 import { stuurMail, stuurKlantMail } from './lib/mail.js';
 import { boekingBevestiging } from './lib/mailsjabloon.js';
+import { emailProbleem } from './lib/emailcheck.js';
 
 const {
   DATABASE_URL,
@@ -352,6 +353,10 @@ app.post('/api/boekingen', async (req, res) => {
   if (naam.length < 2) return res.status(400).json(m('naam'));
   if ((telefoon.match(/\d/g) || []).length < 8 || !/^[+\d][\d\s./()-]+$/.test(telefoon)) return res.status(400).json(m('telefoon'));
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json(m('emailRaar'));
+  if (email) {
+    const p = await emailProbleem(email);
+    if (p) return res.status(400).json({ fout: ({ nl: 'Dit e-mailadres kan geen e-mail ontvangen', en: 'This email address cannot receive email', fr: 'Cette adresse ne peut pas recevoir d’e-mails' })[taal] + (p.suggestie ? ` (${({ nl: 'bedoel je', en: 'did you mean', fr: 'vouliez-vous dire' })[taal]} ${p.suggestie}?)` : '.') });
+  }
 
   try {
     const { rows } = await db.query(
