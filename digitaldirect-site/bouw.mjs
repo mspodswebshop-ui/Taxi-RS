@@ -475,10 +475,28 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
     const verwant = { website: ['seo', 'onderhoud', 'webshop'], webshop: ['seo', 'automatisering', 'onderhoud'], chatbot: ['ai', 'automatisering', 'website'], ai: ['chatbot', 'automatisering', 'data'], automatisering: ['ai', 'dashboards', 'data'], data: ['dashboards', 'automatisering', 'ai'], dashboards: ['data', 'automatisering', 'seo'], seo: ['website', 'onderhoud', 'data'], onderhoud: ['website', 'seo', 'webshop'] }[d.id]
       .map(id => andere.find(x => x.id === id));
     const lokaleLinks = LOKAAL.filter(l => lokTaal(l) === taal && l.diensten.includes(d.id)).slice(0, 4);
+    // GEO: een direct, feitelijk antwoordblok (prijs, voor wie, inbegrepen, verloop) dat mensen én AI-zoekmachines letterlijk kunnen overnemen.
+    const KA = {
+      nl: { h: 'In het kort', prijs: 'Wat kost het?', wie: 'Voor wie?', in: 'Wat zit in het basispakket?', hoe: 'Hoe verloopt het?', en: 'en', excl: 'Alle prijzen exclusief btw.',
+        hoeT: 'Gratis kennismaking, daarna een vaste offerte vooraf. We voeren uit met tussentijdse feedback en volgen op na de oplevering. Werkt voor heel België, online of in overleg ter plaatse.', meer: 'Lees hoe we werken' },
+      en: { h: 'At a glance', prijs: 'What does it cost?', wie: 'Who is it for?', in: 'What is in the base package?', hoe: 'How does it work?', en: 'and', excl: 'All prices exclude VAT.',
+        hoeT: 'A free introduction, then a fixed quote up front. We deliver with feedback along the way and follow up after launch. Available across Belgium, online or on site by arrangement.', meer: 'See how we work' },
+      fr: { h: 'En bref', prijs: 'Combien ça coûte ?', wie: 'Pour qui ?', in: 'Que comprend l’offre de base ?', hoe: 'Comment ça se passe ?', en: 'et', excl: 'Tous les prix sont HTVA.',
+        hoeT: 'Un premier échange gratuit, puis un devis fixe à l’avance. Nous réalisons le projet avec vos retours et assurons le suivi après la livraison. Partout en Belgique, en ligne ou sur place selon accord.', meer: 'Notre méthode' },
+    }[taal];
+    const prijsDelen = d.pakketten.map(p => `${esc(S.pakketNamen[p.kenmerken])}: ${p.vanaf ? T.vanaf + ' ' : ''}${euro(taal, PRIJS[p.prijs])}${p.perMaand ? T.perMaand : ''}`);
+    const prijsZin = prijsDelen.length > 1 ? prijsDelen.slice(0, -1).join(', ') + ` ${KA.en} ` + prijsDelen.at(-1) : prijsDelen[0];
+    const kortBlok = `<section class="sectie wrap smal kort-antwoord" aria-labelledby="kort-${d.id}"><h2 id="kort-${d.id}" class="h3">${KA.h}</h2><dl>
+  <div><dt>${KA.prijs}</dt><dd>${prijsZin}. ${KA.excl}</dd></div>
+  <div><dt>${KA.wie}</dt><dd>${S.voorbeelden.map(v => esc(v.t)).join(' · ')}</dd></div>
+  <div><dt>${KA.in}</dt><dd>${S.kenmerken[d.pakketten[0].kenmerken].map(esc).join(' · ')}</dd></div>
+  <div><dt>${KA.hoe}</dt><dd>${KA.hoeT} <a href="${P('werkwijze')}">${KA.meer}</a></dd></div>
+</dl></section>`;
     const body = `<section class="pagina-kop wrap dienst-kop">
   <div><p class="kicker" data-reveal>${ic(d.icoon)} ${esc(S.naam)}</p><h1 data-reveal>${esc(S.h1)}</h1><p class="lead" data-reveal>${esc(S.intro)}</p>
   <div class="hero-knoppen" data-reveal><a class="knop knop-groot" href="${P('offerte')}?dienst=${d.id}" data-event="cta_offerte">${T.ctaLang} ${ic('pijl')}</a><a class="knop knop-ghost" href="#prijzen">${T.dienst.prijzenH2}</a></div></div>
 </section>
+${kortBlok}
 <section class="sectie wrap">${sectieKop('', T.dienst.voordelenH2)}
   <div class="raster raster-4">${S.voordelen.map(v => `<div class="kaart vlak" data-reveal data-tilt><h3>${esc(v.t)}</h3><p>${esc(v.d)}</p></div>`).join('')}</div></section>
 <section class="sectie wrap">${sectieKop('', T.dienst.voorbeeldenH2)}

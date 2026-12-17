@@ -414,3 +414,12 @@ input[type="range"] { width: 100%; accent-color: var(--blauw); height: 28px; }
 .js [data-reveal].zichtbaar { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js [data-reveal] { opacity: 1; transform: none; } }
 @media (max-width: 560px) { .knop { white-space: normal; text-align: center; line-height: 1.25; padding-block: 10px; } .prijstabel th, .prijstabel td { display: block; padding: 12px 18px; } .prijstabel th { padding-bottom: 0; border: 0; } }
+
+/* GEO: kort antwoordblok op dienstpagina's */
+.kort-antwoord { border: 1px solid var(--lijn); border-radius: var(--radius); background: rgba(14, 23, 48, .45); padding: 22px 24px; }
+.kort-antwoord h2 { margin: 0 0 12px; }
+.kort-antwoord dl { margin: 0; display: grid; gap: 14px; }
+.kort-antwoord dl > div { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 18px; }
+.kort-antwoord dt { font-weight: 600; }
+.kort-antwoord dd { margin: 0; color: var(--zacht); }
+@media (max-width: 640px) { .kort-antwoord dl > div { grid-template-columns: 1fr; } .kort-antwoord { padding: 18px; } }
