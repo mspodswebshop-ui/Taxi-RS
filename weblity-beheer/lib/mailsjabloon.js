@@ -177,3 +177,107 @@ export function boekingBevestiging({ id, naam, datum, tijd, dienst, telefoon, ta
     bijlagen: [{ filename: 'gesprek-digitaldirect.ics', content: Buffer.from(maakIcs({ id, datum, tijd, telefoon, t })).toString('base64'), content_type: 'text/calendar; charset=utf-8; method=PUBLISH' }],
   };
 }
+
+// ---------------------------------------------------------------------------
+// Bevestiging voor wie een offerte, gratis audit of contactbericht stuurt.
+const A = {
+  nl: {
+    intl: 'nl-BE', projecten: '/projecten/', ontvangen: 'Aanvraag ontvangen',
+    kop: { offerte: 'We hebben je offerteaanvraag ontvangen', audit: 'We hebben je audit-aanvraag ontvangen', contact: 'We hebben je bericht ontvangen' },
+    onderwerp: { offerte: 'Je offerteaanvraag bij DigitalDirect', audit: 'Je gratis website-audit bij DigitalDirect', contact: 'Je bericht aan DigitalDirect' },
+    voorkop: 'Bedankt! We antwoorden binnen één werkdag.',
+    hallo: n => `Hallo ${n},`,
+    intro: { offerte: 'Bedankt voor je offerteaanvraag! We bekijken je project en sturen je binnen één werkdag een antwoord, zonder verplichtingen.',
+      audit: 'Bedankt voor je aanvraag! We bekijken je website en sturen je binnen één werkdag onze bevindingen, gratis en zonder verplichtingen.',
+      contact: 'Bedankt voor je bericht! We antwoorden binnen één werkdag.' },
+    nr: 'Referentie', dienst: 'Dienst', site: 'Website',
+    stappenKop: 'Wat gebeurt er nu?',
+    stappen: { offerte: ['We lezen je aanvraag en stellen eventueel een paar korte vragen.', 'Je krijgt een duidelijke offerte met een vaste prijs.', 'Pas als jij akkoord gaat, beginnen we.'],
+      audit: ['We controleren snelheid, mobiel gebruik en vindbaarheid in Google.', 'Je krijgt een overzicht met concrete verbeterpunten.', 'Je beslist zelf wat je ermee doet.'],
+      contact: ['We lezen je bericht.', 'Je krijgt binnen één werkdag antwoord per e-mail of telefoon.'] },
+    knop: 'Bekijk ons werk', dringend: 'Dringend? Bel of stuur een WhatsApp naar', antwoord: 'Je kan ook gewoon op deze e-mail antwoorden.',
+    groet: 'Tot snel,', voet: 'Je ontvangt deze e-mail omdat je een formulier invulde op digitaldirect.be.',
+  },
+  en: {
+    intl: 'en-BE', projecten: '/en/projects/', ontvangen: 'Request received',
+    kop: { offerte: 'We received your quote request', audit: 'We received your audit request', contact: 'We received your message' },
+    onderwerp: { offerte: 'Your quote request at DigitalDirect', audit: 'Your free website audit at DigitalDirect', contact: 'Your message to DigitalDirect' },
+    voorkop: 'Thank you! We reply within one business day.',
+    hallo: n => `Hi ${n},`,
+    intro: { offerte: 'Thank you for your quote request! We will review your project and reply within one business day, with no obligation.',
+      audit: 'Thank you for your request! We will review your website and send our findings within one business day, free and with no obligation.',
+      contact: 'Thank you for your message! We reply within one business day.' },
+    nr: 'Reference', dienst: 'Service', site: 'Website',
+    stappenKop: 'What happens next?',
+    stappen: { offerte: ['We read your request and may ask a few short questions.', 'You receive a clear quote with a fixed price.', 'We only start once you agree.'],
+      audit: ['We check speed, mobile usability and visibility in Google.', 'You receive an overview with concrete improvements.', 'You decide what to do with it.'],
+      contact: ['We read your message.', 'You get a reply by email or phone within one business day.'] },
+    knop: 'See our work', dringend: 'Urgent? Call or WhatsApp', antwoord: 'You can also simply reply to this email.',
+    groet: 'Talk soon,', voet: 'You receive this email because you filled in a form on digitaldirect.be.',
+  },
+  fr: {
+    intl: 'fr-BE', projecten: '/fr/projets/', ontvangen: 'Demande reçue',
+    kop: { offerte: 'Nous avons bien reçu votre demande de devis', audit: 'Nous avons bien reçu votre demande d’audit', contact: 'Nous avons bien reçu votre message' },
+    onderwerp: { offerte: 'Votre demande de devis chez DigitalDirect', audit: 'Votre audit gratuit chez DigitalDirect', contact: 'Votre message à DigitalDirect' },
+    voorkop: 'Merci ! Nous répondons dans un jour ouvrable.',
+    hallo: n => `Bonjour ${n},`,
+    intro: { offerte: 'Merci pour votre demande de devis ! Nous étudions votre projet et vous répondons dans un jour ouvrable, sans engagement.',
+      audit: 'Merci pour votre demande ! Nous analysons votre site et vous envoyons nos conclusions dans un jour ouvrable, gratuitement et sans engagement.',
+      contact: 'Merci pour votre message ! Nous répondons dans un jour ouvrable.' },
+    nr: 'Référence', dienst: 'Service', site: 'Site web',
+    stappenKop: 'Et maintenant ?',
+    stappen: { offerte: ['Nous lisons votre demande et posons éventuellement quelques questions.', 'Vous recevez un devis clair à prix fixe.', 'Nous ne commençons qu’avec votre accord.'],
+      audit: ['Nous vérifions la vitesse, l’usage mobile et la visibilité sur Google.', 'Vous recevez un aperçu avec des améliorations concrètes.', 'Vous décidez de la suite.'],
+      contact: ['Nous lisons votre message.', 'Vous recevez une réponse par e-mail ou téléphone dans un jour ouvrable.'] },
+    knop: 'Voir nos réalisations', dringend: 'Urgent ? Appelez ou envoyez un WhatsApp au', antwoord: 'Vous pouvez aussi simplement répondre à cet e-mail.',
+    groet: 'À bientôt,', voet: 'Vous recevez cet e-mail car vous avez rempli un formulaire sur digitaldirect.be.',
+  },
+};
+
+export function aanvraagBevestiging({ id, naam, soort, dienstNaam, website, taal }) {
+  const t = A[taal] || A.nl, lang = A[taal] ? taal : 'nl';
+  const s = ['offerte', 'audit', 'contact'].includes(soort) ? soort : 'contact';
+  const voornaam = String(naam).trim().split(/\s+/)[0] || naam;
+  const link = SITE + t.projecten;
+  const onderwerp = t.onderwerp[s];
+  const rijen = [[t.nr, '#' + id], dienstNaam ? [t.dienst, dienstNaam] : null, website ? [t.site, website] : null].filter(Boolean);
+  const rij = (label, waarde) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e3ebf6;color:#5b6b82;font-size:14px;width:110px;vertical-align:top">${esc(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e3ebf6;color:#0a2540;font-size:16px;font-weight:600;word-break:break-word">${esc(waarde)}</td></tr>`;
+
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(onderwerp)}</title></head>
+<body style="margin:0;padding:0;background:#eef3f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(t.voorkop)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f9"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
+  <tr><td style="background:#0a2540;padding:28px 32px">
+    <div style="font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.3px">Digital<span style="color:#3b82f6">Direct</span></div>
+  </td></tr>
+  <tr><td style="background:#0a2540;padding:0 32px 32px">
+    <div style="display:inline-block;background:#1d5fe0;color:#ffffff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px">&#10003; ${esc(t.ontvangen)}</div>
+    <h1 style="margin:16px 0 0;font-size:26px;line-height:1.25;color:#ffffff;font-weight:700">${esc(t.kop[s])}</h1>
+  </td></tr>
+  <tr><td style="padding:32px">
+    <p style="margin:0 0 12px;font-size:17px;color:#0a2540;font-weight:600">${esc(t.hallo(voornaam))}</p>
+    <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#334155">${esc(t.intro[s])}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e3ebf6;margin-bottom:24px">${rijen.map(([a, b]) => rij(a, b)).join('')}</table>
+    <div style="background:#f3f7fd;border-radius:12px;padding:20px 22px;margin-bottom:28px">
+      <p style="margin:0 0 10px;font-size:15px;font-weight:700;color:#0a2540">${esc(t.stappenKop)}</p>
+      ${t.stappen[s].map((x, i) => `<p style="margin:0 0 8px;font-size:15px;line-height:1.5;color:#334155"><span style="color:#1d5fe0;font-weight:700">${i + 1}.</span>&nbsp; ${esc(x)}</p>`).join('')}
+    </div>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 28px"><tr><td style="background:#1d5fe0;border-radius:10px">
+      <a href="${link}" style="display:inline-block;padding:14px 26px;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none">${esc(t.knop)} &rarr;</a>
+    </td></tr></table>
+    <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#5b6b82">${esc(t.dringend)} <a href="tel:${TEL}" style="color:#1d5fe0;text-decoration:none;font-weight:600;white-space:nowrap">${TEL_TEKST}</a>. ${esc(t.antwoord)}</p>
+    <p style="margin:24px 0 0;font-size:16px;color:#0a2540">${esc(t.groet)}<br><strong>DigitalDirect</strong></p>
+  </td></tr>
+  <tr><td style="background:#f3f7fd;padding:20px 32px;text-align:center">
+    <p style="margin:0 0 6px;font-size:13px;color:#5b6b82"><a href="${SITE}" style="color:#1d5fe0;text-decoration:none;font-weight:600">digitaldirect.be</a> &nbsp;·&nbsp; <a href="tel:${TEL}" style="color:#5b6b82;text-decoration:none">${TEL_TEKST}</a></p>
+    <p style="margin:0;font-size:12px;color:#8a97a8">${esc(t.voet)}</p>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+
+  const tekst = [t.hallo(voornaam), '', t.intro[s], '', ...rijen.map(([a, b]) => `${a}: ${b}`), '', t.stappenKop, ...t.stappen[s].map((x, i) => `${i + 1}. ${x}`), '',
+    `${t.knop}: ${link}`, '', `${t.dringend} ${TEL_TEKST}. ${t.antwoord}`, '', t.groet, 'DigitalDirect', SITE].join('\n');
+  return { onderwerp, html, tekst };
+}

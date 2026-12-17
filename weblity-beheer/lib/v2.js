@@ -5,7 +5,7 @@ import { DIENSTEN } from '../../digitaldirect-site/data/diensten.mjs';
 import { PRIJZEN_STANDAARD, PRIJS_LABELS } from '../../digitaldirect-site/data/prijzen.mjs';
 import * as google from './google.js';
 import { stuurMail, mailStatus, stuurKlantMail, klantMailMogelijk } from './mail.js';
-import { boekingBevestiging } from './mailsjabloon.js';
+import { boekingBevestiging, aanvraagBevestiging } from './mailsjabloon.js';
 import { cfg, zetKoppeling, wisKoppeling, koppelingOverzicht } from './config.js';
 import { audit, aanbevelingen } from './audit.js';
 
@@ -90,6 +90,10 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
         bericht, '', `Open in het beheer: ${(process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '')}/admin/#leads/${id}`,
       ].filter(x => x !== null).join('\n'),
     }).catch(err => console.error('E-mail mislukt:', err.message));
+    // Bevestiging naar de klant zelf, in de taal van het formulier.
+    const dienstNaamT = soort === 'offerte' && dienst ? (DIENSTEN.find(d => d.id === dienst)?.[taal]?.naam || DIENST_NAAM[dienst] || dienst) : '';
+    stuurKlantMail({ aan: email, ...aanvraagBevestiging({ id, naam, soort, dienstNaam: dienstNaamT, website: soort === 'audit' ? website : '', taal }) })
+      .catch(err => console.error('Bevestigingsmail mislukt:', err.message));
     res.status(201).json({ ok: true });
   });
 
