@@ -113,6 +113,74 @@
     $$('.pos-in').forEach(inp => inp.addEventListener('change', () => bezig(null, async () => { await api('/api/beheer/seo/woorden/' + inp.dataset.id, { method: 'PUT', body: { positie: inp.value } }); toast('Positie bewaard'); })));
     $$('[data-check]').forEach(c => c.addEventListener('change', () => bezig(null, () => api('/api/beheer/seo/checklist/' + c.dataset.check, { method: 'PUT', body: { klaar: c.checked } }))));
   };
+  // ================================================================= ZOEKWOORDENPLAN
+  const ZW_LABEL = { idee: 'Idee (nog geen pagina)', gekoppeld: 'Gekoppeld aan pagina', verbeteren: 'Pagina verbeteren', klaar: 'Klaar' };
+  S.zw = S.zw || { q: '', taal: '', cluster: '', status: '', prio: '' };
+  VIEWS.zoekwoorden = async () => {
+    const d = await api('/api/beheer/zoekwoorden');
+    S.zwData = d;
+    const w = d.woorden, clusters = [...new Set(w.map(x => x.cluster).filter(Boolean))];
+    const opt = (waarden, huidig, alle) => `<option value="">${alle}</option>` + waarden.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(huidig) ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    const tel = f => w.filter(f).length;
+    main.innerHTML = `
+      <div class="melding">Dit zijn <b>ideeën</b> uit je SEO-contentplan, elk gekoppeld aan de best passende pagina. Zoekvolume, concurrentie en posities zijn <b>niet gecontroleerd</b>. Echte cijfers komen alleen uit Google Search Console. Klik op <b>Volgen</b> om een zoekwoord in het SEO-dashboard op te volgen (max. 50).</div>
+      <div class="raster r-4 sectie">
+        <div class="kpi"><div class="label">Zoekwoorden</div><div class="waarde">${getal(w.length)}</div></div>
+        <div class="kpi"><div class="label">Met doelpagina</div><div class="waarde">${getal(tel(x => x.doel))}</div></div>
+        <div class="kpi"><div class="label">Blog nog in concept</div><div class="waarde">${getal(tel(x => x.blog === 'concept'))}</div></div>
+        <div class="kpi"><div class="label">Zonder pagina (idee)</div><div class="waarde">${getal(tel(x => !x.doel))}</div></div>
+      </div>
+      <section class="kaart sectie"><div class="kaart-kop"><h2>Alle zoekwoorden</h2><span class="klein zachter" id="zw-teller"></span></div>
+        <form id="zw-filter" class="filters">
+          <input type="search" name="q" placeholder="Zoek een zoekwoord of pagina…" aria-label="Zoeken" value="${esc(S.zw.q)}">
+          <select name="taal" aria-label="Taal">${opt(Object.entries(TALEN), S.zw.taal, 'Alle talen')}</select>
+          <select name="cluster" aria-label="Groep">${opt(clusters.map(c => [c, c]), S.zw.cluster, 'Alle groepen')}</select>
+          <select name="status" aria-label="Status">${opt(Object.entries(ZW_LABEL), S.zw.status, 'Alle statussen')}</select>
+          <select name="prio" aria-label="Prioriteit">${opt([[1, 'Prioriteit 1 (hoog)'], [2, 'Prioriteit 2'], [3, 'Prioriteit 3 (laag)']], S.zw.prio, 'Alle prioriteiten')}</select>
+        </form>
+        <div class="tabel-wrap sectie"><table><thead><tr><th>Zoekwoord</th><th>Taal</th><th>Groep</th><th>Doelpagina</th><th>Prio</th><th>Status</th><th></th></tr></thead><tbody id="zw-rijen"></tbody></table></div>
+      </section>
+      <section class="kaart sectie"><div class="kaart-kop"><h2>Zoekwoord toevoegen</h2></div>
+        <form id="zw-nieuw" class="filters">
+          <input name="woord" type="text" placeholder="bv. website laten maken Duffel" aria-label="Zoekwoord" required>
+          <select name="taal" aria-label="Taal">${Object.entries(TALEN).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+          <input name="doel" type="text" placeholder="/website-laten-maken-lier/ (optioneel)" aria-label="Doelpagina">
+          <button class="knop knop-klein" type="submit">Toevoegen</button>
+        </form></section>`;
+    const toon = () => {
+      const f = S.zw, q = f.q.trim().toLowerCase();
+      const lijst = w.filter(x => (!q || x.woord.toLowerCase().includes(q) || x.doel.includes(q)) && (!f.taal || x.taal === f.taal) && (!f.cluster || x.cluster === f.cluster)
+        && (!f.status || x.status === f.status) && (!f.prio || String(x.prioriteit) === String(f.prio)));
+      $('#zw-teller').textContent = `${lijst.length} van ${w.length}`;
+      $('#zw-rijen').innerHTML = lijst.map(x => `<tr>
+          <td>${esc(x.woord)}${x.notitie ? `<div class="klein zachter">${esc(x.notitie)}</div>` : ''}</td>
+          <td>${TALEN[x.taal] || esc(x.taal)}</td><td class="klein zacht">${esc(x.cluster)}</td>
+          <td class="klein">${x.doel ? `<a href="${esc(d.siteUrl + x.doel)}" target="_blank" rel="noopener">${esc(x.doel)}</a>${x.blog === 'concept' ? ' <span class="badge let"><span class="stip"></span>blog in concept</span>' : ''}` : '<span class="zachter">nog geen pagina</span>'}
+            <button class="knop-link klein" data-a="zw-doel" data-id="${x.id}">wijzig</button></td>
+          <td><select class="zw-in" data-id="${x.id}" data-veld="prioriteit" aria-label="Prioriteit">${[1, 2, 3].map(p => `<option${p === x.prioriteit ? ' selected' : ''}>${p}</option>`).join('')}</select></td>
+          <td><select class="zw-in" data-id="${x.id}" data-veld="status" aria-label="Status">${d.statussen.map(s => `<option value="${s}"${s === x.status ? ' selected' : ''}>${esc(ZW_LABEL[s] || s)}</option>`).join('')}</select></td>
+          <td class="rechts nowrap">${x.gevolgd ? '<span class="zachter klein">gevolgd</span>' : `<button class="knop-link klein" data-a="zw-volg" data-woord="${esc(x.woord)}">Volgen</button>`} · <button class="knop-link klein" data-a="zw-weg" data-id="${x.id}">weg</button></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="leeg">Geen zoekwoorden met deze filters.</td></tr>';
+      $$('.zw-in').forEach(el => el.addEventListener('change', () => bezig(null, async () => {
+        await api('/api/beheer/zoekwoorden/' + el.dataset.id, { method: 'PATCH', body: { [el.dataset.veld]: el.value } });
+        const r = w.find(x => String(x.id) === el.dataset.id); if (r) r[el.dataset.veld] = el.dataset.veld === 'prioriteit' ? +el.value : el.value;
+        toast('Bewaard');
+      })));
+    };
+    $('#zw-filter').addEventListener('submit', e => e.preventDefault());
+    $('#zw-filter').addEventListener('input', e => { const el = e.target; if (el.name in S.zw) { S.zw[el.name] = el.value; toon(); } });
+    $('#zw-nieuw').addEventListener('submit', async e => { e.preventDefault(); const f = e.target; await bezig($('button', f), async () => { await api('/api/beheer/zoekwoorden', { method: 'POST', body: { woord: f.woord.value, taal: f.taal.value, doel: f.doel.value } }); toast('Toegevoegd'); route(); }); });
+    toon();
+  };
+  ACTIES['zw-volg'] = el => bezig(el, async () => { await api('/api/beheer/seo/woorden', { method: 'POST', body: { woord: el.dataset.woord } }); toast('Wordt nu gevolgd in het SEO-dashboard'); el.outerHTML = '<span class="zachter klein">gevolgd</span>'; });
+  ACTIES['zw-weg'] = el => { if (!confirm('Dit zoekwoord uit het plan verwijderen?')) return; bezig(el, async () => { await api('/api/beheer/zoekwoorden/' + el.dataset.id, { method: 'DELETE' }); route(); }); };
+  ACTIES['zw-doel'] = el => {
+    const r = S.zwData.woorden.find(x => String(x.id) === el.dataset.id);
+    const nieuw = prompt('Doelpagina voor "' + r.woord + '" (begint met /, leeg = geen pagina):', r.doel);
+    if (nieuw === null) return;
+    bezig(el, async () => { await api('/api/beheer/zoekwoorden/' + r.id, { method: 'PATCH', body: { doel: nieuw.trim() } }); toast('Doelpagina bewaard'); route(); });
+  };
+
   ACTIES['seo-dagen'] = el => { S.seoDagen = +el.dataset.v; route(); };
   ACTIES['psi-strat'] = el => { S.psiStrat = el.dataset.v; $$('[data-a="psi-strat"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); };
   ACTIES['woord-weg'] = el => bezig(el, async () => { await api('/api/beheer/seo/woorden/' + el.dataset.id, { method: 'DELETE' }); route(); });

@@ -735,6 +735,52 @@ app.post('/api/beheer/seo/woorden', async (req, res) => {
   res.status(201).json({ ok: true, id: rows[0].id });
 });
 
+// ---------- Zoekwoordenplan ----------
+const ZW_STATUS = ['idee', 'gekoppeld', 'verbeteren', 'klaar'];
+const zwDoel = v => { const d = tekst(v, 200); return d === '' || /^\/[a-z0-9\-/#]*$/i.test(d) ? d : null; };
+app.get('/api/beheer/zoekwoorden', async (req, res) => {
+  const [plan, blog, gevolgd] = await Promise.all([
+    db.query('SELECT id, woord, taal, cluster, doel, prioriteit, status, notitie, bron, bijgewerkt FROM zoekwoord_plan ORDER BY prioriteit, cluster, woord'),
+    db.query('SELECT taal, slug, status FROM blog'),
+    db.query('SELECT woord FROM seo_woorden'),
+  ]);
+  // Doel is een blogartikel: toon of dat al online staat of nog in concept.
+  const blogStatus = new Map(blog.rows.map(b => [(b.taal === 'nl' ? '' : '/' + b.taal) + '/blog/' + b.slug + '/', b.status]));
+  const volg = new Set(gevolgd.rows.map(r => r.woord));
+  res.set('Cache-Control', 'no-store').json({
+    statussen: ZW_STATUS, siteUrl: process.env.SITE_URL || 'https://digitaldirect.be',
+    woorden: plan.rows.map(r => ({ ...r, blog: blogStatus.get(r.doel) || null, gevolgd: volg.has(r.woord.toLowerCase()) })),
+  });
+});
+app.post('/api/beheer/zoekwoorden', async (req, res) => {
+  const b = req.body || {}, woord = tekst(b.woord, 100), taal = ['nl', 'en', 'fr'].includes(b.taal) ? b.taal : 'nl', doel = zwDoel(b.doel);
+  if (woord.length < 2) return res.status(400).json({ fout: 'Vul een zoekwoord in.' });
+  if (doel === null) return res.status(400).json({ fout: 'De doelpagina moet beginnen met / (bv. /prijzen/).' });
+  try {
+    const { rows } = await db.query(`INSERT INTO zoekwoord_plan (woord, taal, cluster, doel, prioriteit, status, bron) VALUES ($1,$2,$3,$4,2,$5,'Zelf toegevoegd') RETURNING id`,
+      [woord, taal, tekst(b.cluster, 60), doel, doel ? 'gekoppeld' : 'idee']);
+    res.status(201).json({ ok: true, id: rows[0].id });
+  } catch (err) { if (err.code === '23505') return res.status(409).json({ fout: 'Dat zoekwoord staat al in het plan.' }); throw err; }
+});
+app.patch('/api/beheer/zoekwoorden/:id', async (req, res) => {
+  if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ fout: 'Ongeldig zoekwoord.' });
+  const b = req.body || {}, zet = [], w = [];
+  if ('status' in b) { if (!ZW_STATUS.includes(b.status)) return res.status(400).json({ fout: 'Ongeldige status.' }); w.push(b.status); zet.push(`status = $${w.length}`); }
+  if ('prioriteit' in b) { const p = Number(b.prioriteit); if (![1, 2, 3].includes(p)) return res.status(400).json({ fout: 'Prioriteit is 1, 2 of 3.' }); w.push(p); zet.push(`prioriteit = $${w.length}`); }
+  if ('doel' in b) { const d = zwDoel(b.doel); if (d === null) return res.status(400).json({ fout: 'De doelpagina moet beginnen met / (bv. /prijzen/).' }); w.push(d); zet.push(`doel = $${w.length}`); }
+  if ('notitie' in b) { w.push(tekst(b.notitie, 500)); zet.push(`notitie = $${w.length}`); }
+  if (!zet.length) return res.status(400).json({ fout: 'Niets te wijzigen.' });
+  w.push(req.params.id);
+  const { rowCount } = await db.query(`UPDATE zoekwoord_plan SET ${zet.join(', ')}, bijgewerkt = now() WHERE id = $${w.length}`, w);
+  if (!rowCount) return res.status(404).json({ fout: 'Dat zoekwoord bestaat niet meer.' });
+  res.json({ ok: true });
+});
+app.delete('/api/beheer/zoekwoorden/:id', async (req, res) => {
+  if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ fout: 'Ongeldig zoekwoord.' });
+  await db.query('DELETE FROM zoekwoord_plan WHERE id = $1', [req.params.id]);
+  res.json({ ok: true });
+});
+
 app.put('/api/beheer/seo/woorden/:id', async (req, res) => {
   if (!/^\d+$/.test(req.params.id)) return res.status(400).json({ fout: 'Ongeldig zoekwoord.' });
   const ruw = req.body?.positie;

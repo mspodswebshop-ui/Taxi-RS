@@ -93,4 +93,19 @@ export async function maakTabellen(db) {
   await q(`CREATE TABLE IF NOT EXISTS seo_scans (id BIGSERIAL PRIMARY KEY, tijd TIMESTAMPTZ NOT NULL DEFAULT now(), score INTEGER NOT NULL,
     paginas INTEGER NOT NULL, kapotte_links INTEGER NOT NULL DEFAULT 0, zonder_beschrijving INTEGER NOT NULL DEFAULT 0, zonder_alt INTEGER NOT NULL DEFAULT 0)`);
   await q(`CREATE TABLE IF NOT EXISTS google_cache (sleutel TEXT PRIMARY KEY, data JSONB NOT NULL, tijd TIMESTAMPTZ NOT NULL DEFAULT now())`);
+
+  // ---------- Zoekwoordenplan (ideeën uit het contentplan, gekoppeld aan pagina's) ----------
+  await q(`CREATE TABLE IF NOT EXISTS zoekwoord_plan (id BIGSERIAL PRIMARY KEY, aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now(),
+    woord TEXT NOT NULL, taal TEXT NOT NULL DEFAULT 'nl', cluster TEXT NOT NULL DEFAULT '', doel TEXT NOT NULL DEFAULT '',
+    prioriteit SMALLINT NOT NULL DEFAULT 2 CHECK (prioriteit BETWEEN 1 AND 3), status TEXT NOT NULL DEFAULT 'idee',
+    notitie TEXT NOT NULL DEFAULT '', bron TEXT NOT NULL DEFAULT '', bijgewerkt TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE (taal, woord))`);
+  // Alleen de allereerste keer vullen: wat je later verwijdert, komt niet terug.
+  const { rows: [{ n }] } = await db.query('SELECT count(*)::int AS n FROM zoekwoord_plan');
+  if (!n) {
+    const { ZOEKWOORDPLAN } = await import('./zoekwoordplan.js');
+    for (const z of ZOEKWOORDPLAN) {
+      await db.query(`INSERT INTO zoekwoord_plan (woord, taal, cluster, doel, prioriteit, status, bron) VALUES ($1,$2,$3,$4,$5,$6,'Contentplan 17-12-2026') ON CONFLICT DO NOTHING`,
+        [z.woord, z.taal, z.cluster, z.doel, z.prioriteit, z.doel ? 'gekoppeld' : 'idee']);
+    }
+  }
 }
