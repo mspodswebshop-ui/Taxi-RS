@@ -140,7 +140,7 @@
   ACTIES.periode = el => { S.periode = +el.dataset.v; route(); };
 
   const STATUS = { nieuw: 'Nieuw', gecontacteerd: 'Gecontacteerd', offerte: 'Offerte verstuurd', aanvaard: 'Aanvaard', afgerond: 'Afgerond', verloren: 'Verloren' };
-  const SOORT = { offerte: 'Offerte', audit: 'Gratis audit', contact: 'Contact', gesprek: 'Gesprek', handmatig: 'Handmatig' };
+  const SOORT = { offerte: 'Offerte', audit: 'Gratis audit', contact: 'Contact', gesprek: 'Gesprek', handmatig: 'Handmatig', reviewkaart: 'Reviewkaart' };
   function pipelineSamenvatting(rijen) {
     const m = Object.fromEntries(rijen.map(r => [r.status, r]));
     return `<table><tbody>${Object.entries(STATUS).map(([k, l]) => `<tr><td>${l}</td><td class="num">${m[k]?.n || 0}</td><td class="num zacht">${m[k]?.waarde ? euro(m[k].waarde) : ''}</td></tr>`).join('')}</tbody></table><p class="klein zachter">Bedrag = som van de offertebedragen die je invulde.</p>`;

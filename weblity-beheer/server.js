@@ -25,7 +25,7 @@ const {
   SESSION_SECRET = '',
   VAPID_PUBLIC_KEY = '',
   VAPID_PRIVATE_KEY = '',
-  PUBLIC_ORIGINS = 'https://digitaldirect.be,https://www.digitaldirect.be,https://digitaldirect.onrender.com,https://weblity.onrender.com',
+  PUBLIC_ORIGINS = 'https://digitaldirect.be,https://www.digitaldirect.be,https://digitaldirect.onrender.com,https://weblity.onrender.com,https://reviewkaart.onrender.com',
   SITE_URL = '',
   RENDER_EXTERNAL_URL = '',
   NODE_ENV = 'development',

@@ -30,6 +30,8 @@ const M = {
   budget: { nl: 'Kies een budget.', en: 'Please choose a budget.', fr: 'Veuillez choisir un budget.' },
   website: { nl: 'Vul het adres van je website in.', en: 'Please enter your website address.', fr: 'Veuillez indiquer l’adresse de votre site.' },
   bericht: { nl: 'Beschrijf je vraag in minstens 20 tekens.', en: 'Please describe your request in at least 20 characters.', fr: 'Veuillez décrire votre demande en au moins 20 caractères.' },
+  bedrijf: { nl: 'Vul de naam van je bedrijf in.', en: 'Please enter your business name.', fr: 'Veuillez indiquer le nom de votre entreprise.' },
+  aantal: { nl: 'Kies hoeveel kaarten je wil (1 tot 100).', en: 'Choose how many cards you want (1 to 100).', fr: 'Choisissez le nombre de cartes (1 à 100).' },
   akkoord: { nl: 'Geef toestemming om je gegevens te gebruiken voor dit antwoord.', en: 'Please agree to the use of your details for this reply.', fr: 'Veuillez accepter l’utilisation de vos données pour cette réponse.' },
 };
 
@@ -55,9 +57,11 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
     // Spam: honingpot ingevuld of formulier in minder dan 3 seconden verstuurd → doen alsof het lukt.
     if (tekst(b.fax, 100) || Number(b.ms) < 3000) return res.status(201).json({ ok: true });
     if (!leadRem(req.ip)) return res.status(429).json({ fout: M.teVeel[taal] });
-    const soort = ['offerte', 'audit', 'contact'].includes(b.soort) ? b.soort : 'contact';
+    const soort = ['offerte', 'audit', 'contact', 'reviewkaart'].includes(b.soort) ? b.soort : 'contact';
     const naam = tekst(b.naam, 80), email = tekst(b.email, 120).toLowerCase(), telefoon = tekst(b.telefoon, 30);
-    const bedrijf = tekst(b.bedrijf, 120), website = tekst(b.website, 200), bericht = tekst(b.bericht, 4000);
+    const bedrijf = tekst(b.bedrijf, 120), website = tekst(b.website, 200);
+    const aantal = Number(b.aantal);
+    let bericht = tekst(b.bericht, 4000);
     const dienst = tekst(b.dienst, 30), budgetI = Number(b.budget), tijdlijnI = b.tijdlijn === '' || b.tijdlijn == null ? -1 : Number(b.tijdlijn);
     if (naam.length < 2) return fout('naam', 'naam');
     if (!geldigeEmail(email)) return fout('email', 'email');
@@ -69,7 +73,12 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
       if (!(Number.isInteger(budgetI) && budgetI >= 0 && budgetI < BUDGETTEN.length)) return fout('budget', 'budget');
     }
     if (soort === 'audit' && !/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(website)) return fout('website', 'website');
-    if (soort !== 'audit' && bericht.length < 20) return fout('bericht', 'bericht');
+    if (soort === 'reviewkaart') {
+      if (bedrijf.length < 2) return fout('bedrijf', 'bedrijf');
+      if (!(Number.isInteger(aantal) && aantal >= 1 && aantal <= 100)) return fout('aantal', 'aantal');
+      bericht = `Aantal kaarten: ${aantal}${bericht ? '\n\n' + bericht : ''}`;
+    }
+    if (soort !== 'audit' && soort !== 'reviewkaart' && bericht.length < 20) return fout('bericht', 'bericht');
     if (b.akkoord !== true) return fout('akkoord', 'akkoord');
     if (/<a\s|\[url=|https?:\/\/\S+.*https?:\/\/\S+.*https?:\/\//is.test(bericht)) return res.status(201).json({ ok: true }); // linkspam
 
@@ -81,14 +90,14 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
       [soort, naam, email, telefoon, bedrijf, website, soort === 'offerte' ? dienst : '', soort === 'offerte' ? BUDGETTEN[budgetI] : '',
         TIJDLIJNEN[tijdlijnI] || '', bericht, taal, tekst(b.pagina, 200), tekst(h.bron, 80), tekst(h.medium, 40), tekst(h.campagne, 80), tekst(h.landing, 200), raming]);
     const id = rows[0].id;
-    const soortNaam = { offerte: 'Offerteaanvraag', audit: 'Gratis audit', contact: 'Contactbericht' }[soort];
+    const soortNaam = { offerte: 'Offerteaanvraag', audit: 'Gratis audit', contact: 'Contactbericht', reviewkaart: 'Bestelling reviewkaart' }[soort];
     // Pushmelding zonder persoonsgegevens; de e-mail gaat alleen naar jezelf.
     stuurMelding(`Nieuwe ${soortNaam.toLowerCase()}`, `${naam}${bedrijf ? ' · ' + bedrijf : ''} · ${taal.toUpperCase()}${dienst ? '\n' + (DIENST_NAAM[dienst] || dienst) : ''}`).catch(() => {});
     stuurMail({
       onderwerp: `${soortNaam}: ${naam}${bedrijf ? ' (' + bedrijf + ')' : ''}`,
       antwoordAan: email,
       tekst: [
-        `${soortNaam} #${id} via de website (${taal.toUpperCase()})`, '',
+        `${soortNaam} #${id} via ${soort === 'reviewkaart' ? 'de reviewkaart-site' : 'de website'} (${taal.toUpperCase()})`, '',
         `Naam: ${naam}`, `E-mail: ${email}`, telefoon ? `Telefoon: ${telefoon}` : null, bedrijf ? `Bedrijf: ${bedrijf}` : null, website ? `Website: ${website}` : null,
         dienst ? `Dienst: ${DIENST_NAAM[dienst] || dienst}` : null, soort === 'offerte' ? `Budget: ${BUDGETTEN[budgetI]}` : null, TIJDLIJNEN[tijdlijnI] ? `Timing: ${TIJDLIJNEN[tijdlijnI]}` : null,
         raming ? `Raming calculator: € ${raming}` : null, h.bron ? `Bron: ${tekst(h.bron, 80)}${h.medium ? ' / ' + tekst(h.medium, 40) : ''}` : null, '',
@@ -97,9 +106,17 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
     }).catch(err => console.error('E-mail mislukt:', err.message));
     // Bevestiging naar de klant zelf, in de taal van het formulier.
     const dienstNaamT = soort === 'offerte' && dienst ? (DIENSTEN.find(d => d.id === dienst)?.[taal]?.naam || DIENST_NAAM[dienst] || dienst) : '';
-    stuurKlantMail({ aan: email, ...aanvraagBevestiging({ id, naam, soort, dienstNaam: dienstNaamT, website: soort === 'audit' ? website : '', taal }) })
+    stuurKlantMail({ aan: email, ...aanvraagBevestiging({ id, naam, soort, dienstNaam: dienstNaamT, website: soort === 'audit' || soort === 'reviewkaart' ? website : '', taal }) })
       .catch(err => console.error('Bevestigingsmail mislukt:', err.message));
     res.status(201).json({ ok: true });
+  });
+
+  // ======================================================== OPENBAAR: prijs van de reviewkaart (aparte site)
+  app.use('/api/publiek/reviewkaart', openbaar);
+  app.get('/api/publiek/reviewkaart', async (req, res) => {
+    const eigen = (await instelling('prijzen', {})) || {};
+    const p = Number(eigen.reviewkaart ?? PRIJZEN_STANDAARD.reviewkaart);
+    res.set('Cache-Control', 'public, max-age=300').json({ prijs: Number.isFinite(p) && p > 0 ? Math.round(p) : 0 });
   });
 
   // ======================================================== OPENBAAR: CMS voor de bouw van de site

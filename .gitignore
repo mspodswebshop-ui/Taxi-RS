@@ -3,3 +3,5 @@ node_modules
 # gegenereerde DigitalDirect-site (wordt op Render gebouwd)
 digitaldirect/
 digitaldirect-site/cms.json
+# gegenereerde reviewkaart-site (wordt op Render gebouwd)
+reviewkaart/
