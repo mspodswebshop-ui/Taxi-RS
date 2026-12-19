@@ -253,7 +253,8 @@ app.use((req, res, next) => {
 });
 
 // De website mag de openbare stukken aanroepen, andere sites niet.
-const toegestaan = PUBLIC_ORIGINS.split(',').map(s => s.trim()).filter(Boolean);
+// De reviewkaart-site (aparte Render-site) mag altijd bestellen en de prijs ophalen, ook als PUBLIC_ORIGINS op Render vastligt.
+const toegestaan = [...new Set([...PUBLIC_ORIGINS.split(',').map(s => s.trim()).filter(Boolean), 'https://reviewkaart.onrender.com'])];
 function openbaar(req, res, next) {
   const origin = req.headers.origin;
   const lokaal = !PRODUCTIE && origin && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
