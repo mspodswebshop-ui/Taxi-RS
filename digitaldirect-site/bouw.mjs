@@ -266,6 +266,7 @@ function footer(taal) {
     <span><a href="${padVan(taal, PAGINAS.privacy[taal])}">Privacy</a> · <a href="${padVan(taal, PAGINAS.cookies[taal])}">Cookies</a> · <button type="button" class="linkknop" data-consent-open>${F.cookieKeuze}</button></span>
   </div>
 </footer>
+<a class="bel-zwevend" href="tel:${SITE.telefoon}" aria-label="${T.belLabel}" data-event="bellen">${ic('tel')}</a>
 <a class="wa-zwevend" href="${waLink(taal)}" rel="noopener" aria-label="${T.waLabel}" data-event="whatsapp">${ic('wa')}</a>
 <div class="consent" data-consent hidden role="dialog" aria-labelledby="consent-t" aria-live="polite">
   <p class="consent-t" id="consent-t">${T.consent.titel}</p>
@@ -493,7 +494,7 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
   <div><dt>${KA.hoe}</dt><dd>${KA.hoeT} <a href="${P('werkwijze')}">${KA.meer}</a></dd></div>
 </dl></section>`;
     const body = `<section class="pagina-kop wrap dienst-kop">
-  <div><p class="kicker" data-reveal>${ic(d.icoon)} ${esc(S.naam)}</p><h1 data-reveal>${esc(S.h1)}</h1><p class="lead" data-reveal>${esc(S.intro)}</p>
+  <div><p class="kicker" data-reveal>${ic(d.icoon)} ${esc(S.naam)}</p><h1 data-reveal>${esc(S.kort)} ${({ nl: 'in België', en: 'in Belgium', fr: 'en Belgique' })[taal]}</h1><p class="kop-slogan" data-reveal>${esc(S.h1)}</p><p class="lead" data-reveal>${esc(S.intro)}</p>
   <div class="hero-knoppen" data-reveal><a class="knop knop-groot" href="${P('offerte')}?dienst=${d.id}" data-event="cta_offerte">${T.ctaLang} ${ic('pijl')}</a><a class="knop knop-ghost" href="#prijzen">${T.dienst.prijzenH2}</a></div></div>
 </section>
 ${kortBlok}

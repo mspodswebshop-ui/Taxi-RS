@@ -207,7 +207,7 @@ html.mm-slot, html.mm-slot body { overflow: hidden; }
 }
 
 /* ---------- Secties & kaarten ---------- */
-.sectie { padding: clamp(56px, 8vw, 110px) 0 0; }
+.sectie { padding-top: clamp(56px, 8vw, 110px); }
 .sectie-kop { max-width: 760px; margin-bottom: 36px; }
 .pagina-kop { padding: clamp(44px, 7vw, 90px) 20px 0; }
 .pagina-kop.wrap { padding-inline: 20px; }
@@ -402,6 +402,13 @@ input[type="range"] { width: 100%; accent-color: var(--blauw); height: 28px; }
 .wa-zwevend { position: fixed; right: 18px; bottom: 18px; z-index: 40; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: #fff; background: #1fae5b; box-shadow: 0 12px 30px -8px rgba(31,174,91,.7); transition: transform .2s; }
 .wa-zwevend:hover { color: #fff; transform: scale(1.06); }
 .wa-zwevend .ic { width: 28px; height: 28px; }
+.bel-zwevend { display: none; }
+@media (max-width: 760px) {
+  .bel-zwevend { position: fixed; right: 18px; bottom: 86px; z-index: 40; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: #fff; background: var(--blauw); box-shadow: 0 12px 30px -8px rgba(47,123,255,.8); }
+  .bel-zwevend:hover { color: #fff; }
+  .bel-zwevend .ic { width: 26px; height: 26px; }
+}
+.kop-slogan { margin: -.2em 0 .6em; font-size: clamp(1.15rem, 2.6vw, 1.5rem); font-weight: 600; color: var(--tekst); opacity: .9; }
 
 .consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 60; max-width: 520px; padding: 22px; border-radius: 20px; background: rgba(10, 17, 34, .98); border: 1px solid var(--lijn-2); box-shadow: var(--schaduw); }
 .consent[hidden] { display: none; }

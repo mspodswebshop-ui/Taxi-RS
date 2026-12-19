@@ -215,3 +215,13 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
   - Elke dienstpagina (NL/EN/FR) heeft een blok "In het kort" met de prijs, voor wie, het basispakket en het verloop. Het blok wordt automatisch gemaakt uit de prijzen en pakketten.
   - Nieuw beheerscherm "GEO-meting": een maandelijkse steekproef die bijhoudt of AI-zoekmachines DigitalDirect noemen.
   - Nieuw beheerscherm "Zoekwoorden": de 300 zoekwoordideeën uit het contentplan, elk met een doelpagina.
+
+## Lokale-SEO-check (19-12-2026)
+- Google-index: robots.txt laat alles toe behalve /admin/, sitemap met 111 URL's, geen noindex op publieke pagina's. Of Google ze echt heeft opgenomen, zie je alleen in Search Console (eigenaar).
+- Schema: ProfessionalService, Service, Offer, FAQPage, BreadcrumbList en City/Country staan op home, dienst- en lokale pagina's.
+- H1 = dienst + plaats: lokale pagina's hadden dit al ("Website laten maken in Antwerpen"). Dienstpagina's nu ook ("Website laten maken in België" / "in Belgium" / "en Belgique"); de oude slogan staat eronder als subkop.
+- 1 dienst = 1 pagina: 9 diensten × 3 talen.
+- Lokale inhoud: 38 stads-, sector- en themapagina's.
+- Tap to call: blauwe belknop (tel:) zwevend boven de WhatsApp-knop op schermen tot 760px; klik wordt gemeten als "bellen".
+- Fix: `.sectie` overschreef de zijmarge van `.wrap`, waardoor op gsm tekst tegen de schermrand stond (o.a. prijscalculator). Nu alleen padding-top.
+- Google-bedrijfsprofiel: aangemaakt, verificatie nog bezig. Na verificatie de profiellink toevoegen aan `sameAs` in de schema.
