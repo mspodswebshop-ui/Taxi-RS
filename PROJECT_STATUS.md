@@ -225,3 +225,11 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - Tap to call: blauwe belknop (tel:) zwevend boven de WhatsApp-knop op schermen tot 760px; klik wordt gemeten als "bellen".
 - Fix: `.sectie` overschreef de zijmarge van `.wrap`, waardoor op gsm tekst tegen de schermrand stond (o.a. prijscalculator). Nu alleen padding-top.
 - Google-bedrijfsprofiel: aangemaakt, verificatie nog bezig. Na verificatie de profiellink toevoegen aan `sameAs` in de schema.
+
+## Reviewkaart-site (19-12-2026)
+- Aparte site voor de Google-reviewkaart (NFC + QR): https://reviewkaart.onrender.com (Render static site `reviewkaart`, srv-dcjduos0916s73aepbt0, bouw `node reviewkaart-site/bouw.mjs`, publiceert `reviewkaart/`).
+- One-page: uitleg, voordelen, voor wie, prijs, bestelformulier, FAQ. Schema: Product (met Offer zodra er een prijs is), FAQPage, Organization. Geen reviews of klantnamen (er zijn er nog geen).
+- Bestellingen: POST naar het beheer `/api/leads` met soort `reviewkaart` (naam, zaak, e-mail, aantal 1–100, link Google-profiel, opmerking). Komt in /admin → Leads met badge "Reviewkaart"; eigenaar krijgt een mail, klant een bevestiging.
+- Prijs: /admin → Prijzen → "Google-reviewkaart" (0 = prijs op aanvraag). De pagina haalt de prijs live op via `/api/publiek/reviewkaart`; Schema-prijs pas na een nieuwe bouw.
+- Betalen: nog niet online (geen Stripe/Mollie). Eigenaar stuurt zelf prijs en betaalgegevens.
+- CORS: reviewkaart.onrender.com staat vast in server.js toegelaten, naast PUBLIC_ORIGINS.
