@@ -14,6 +14,7 @@ import express from 'express';
 import * as webpush from 'web-push';
 import { maakDb, maakTabellen } from './lib/db.js';
 import { registreerV2, boekingAlsLead } from './lib/v2.js';
+import { registreerNfc } from './lib/nfc.js';
 import { laadConfig } from './lib/config.js';
 import { stuurMail, stuurKlantMail } from './lib/mail.js';
 import { boekingBevestiging } from './lib/mailsjabloon.js';
@@ -837,6 +838,7 @@ app.post('/api/beheer/seo/reviews', async (req, res) => {
 });
 
 registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stuurMelding, SITE_URL: SITE_URL_V2 });
+registreerNfc(app, { db, tekst, rem, openbaar, stuurMelding });
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 app.get('/', (req, res) => res.redirect(302, '/admin/'));

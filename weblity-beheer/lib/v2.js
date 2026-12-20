@@ -9,6 +9,7 @@ import { boekingBevestiging, aanvraagBevestiging } from './mailsjabloon.js';
 import { cfg, zetKoppeling, wisKoppeling, koppelingOverzicht } from './config.js';
 import { audit, aanbevelingen } from './audit.js';
 import { emailProbleem } from './emailcheck.js';
+import { nfcPubliek } from './nfc.js';
 
 export const LEAD_STATUSSEN = ['nieuw', 'gecontacteerd', 'offerte', 'aanvaard', 'afgerond', 'verloren'];
 const LEAD_SOORTEN = ['offerte', 'audit', 'contact', 'gesprek', 'handmatig'];
@@ -122,7 +123,7 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
   // ======================================================== OPENBAAR: CMS voor de bouw van de site
   app.get('/api/publiek/cms', async (req, res) => {
     const [inst, paginas, alts, blog, landings, redirects, reviews] = await Promise.all([
-      db.query("SELECT sleutel, waarde FROM instellingen WHERE sleutel IN ('prijzen','ga4_id','google_verificatie','bedrijf')"),
+      db.query("SELECT sleutel, waarde FROM instellingen WHERE sleutel IN ('prijzen','ga4_id','google_verificatie','bedrijf','nfc')"),
       db.query('SELECT pad, titel, beschrijving, focus, links FROM cms_paginas'),
       db.query('SELECT sleutel, alt FROM cms_alts'),
       db.query(`SELECT taal, slug, titel, seo_titel, beschrijving, inhoud, afbeelding, afbeelding_alt, focus, groep, gepubliceerd_op, bijgewerkt AS bijgewerkt_op
@@ -134,7 +135,7 @@ export function registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stu
     const leeg = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && !(Array.isArray(v) && !v.length)));
     res.set('Cache-Control', 'no-store').json({
       versie: 2,
-      instellingen: Object.fromEntries(inst.rows.map(r => [r.sleutel, r.waarde])),
+      instellingen: Object.fromEntries(inst.rows.map(r => [r.sleutel, r.sleutel === 'nfc' ? nfcPubliek(r.waarde) : r.waarde])),
       paginas: Object.fromEntries(paginas.rows.map(r => [r.pad, leeg({ titel: r.titel, beschrijving: r.beschrijving, focus: r.focus, links: r.links })])),
       alts: Object.fromEntries(alts.rows.map(r => [r.sleutel, r.alt])),
       blog: blog.rows, landings: landings.rows, redirects: redirects.rows, reviews: reviews.rows,

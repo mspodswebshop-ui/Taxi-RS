@@ -287,3 +287,84 @@ export function aanvraagBevestiging({ id, naam, soort, dienstNaam, website, taal
     `${t.knop}: ${link}`, '', `${t.dringend} ${TEL_TEKST}. ${t.antwoord}`, '', t.groet, 'DigitalDirect', SITE].join('\n');
   return { onderwerp, html, tekst };
 }
+
+// ---------- Bevestiging van een Google Review NFC-bestelling (NL/EN/FR) ----------
+const N = {
+  nl: {
+    onderwerp: id => `Je bestelling NFC-stickers is ontvangen (#${id})`, voorkop: 'We hebben je bestelling goed ontvangen.', ontvangen: 'Bestelling ontvangen',
+    kop: 'Bedankt voor je bestelling!', hallo: n => `Hallo ${n},`,
+    intro: 'We hebben je bestelling van Google Review NFC-stickers goed ontvangen. Je hoeft nu nog niets te betalen: we controleren eerst je gegevens en sturen je dan de betaalgegevens.',
+    nr: 'Bestelling', bedrijf: 'Bedrijf', aantal: 'Stickers', pakketten: 'Pakketten', bedrag: 'Totaal', verzend: 'waarvan verzending', adres: 'Levering', google: 'Google-profiel', geenGoogle: 'Zoeken we zelf op',
+    stappenKop: 'Zo gaat het verder',
+    stappen: ['We zoeken de juiste reviewlink van je Google Bedrijfsprofiel op en bevestigen je bestelling.', 'Je ontvangt de betaalgegevens. Na betaling programmeren we je stickers en testen we ze.', 'We versturen de stickers naar je leveringsadres.'],
+    levertijd: t => `Verwachte levertijd: ${t}.`,
+    onafh: 'DigitalDirect is een onafhankelijk bedrijf en niet verbonden aan Google. Vraag je klanten altijd om een eerlijke review, positief of negatief.',
+    dringend: 'Vragen? Bel of WhatsApp', antwoord: 'Je kan ook gewoon op deze mail antwoorden.', groet: 'Tot snel,',
+    voet: 'Je krijgt deze mail omdat je NFC-stickers bestelde op digitaldirect.be.', intl: 'nl-BE',
+  },
+  en: {
+    onderwerp: id => `Your NFC sticker order has been received (#${id})`, voorkop: 'We have received your order.', ontvangen: 'Order received',
+    kop: 'Thank you for your order!', hallo: n => `Hi ${n},`,
+    intro: 'We have received your order for Google Review NFC stickers. You don’t need to pay anything yet: we first check your details and then send you the payment details.',
+    nr: 'Order', bedrijf: 'Business', aantal: 'Stickers', pakketten: 'Packs', bedrag: 'Total', verzend: 'incl. shipping', adres: 'Delivery', google: 'Google profile', geenGoogle: 'We’ll look it up',
+    stappenKop: 'What happens next',
+    stappen: ['We look up the correct review link of your Google Business Profile and confirm your order.', 'You receive the payment details. After payment we program and test your stickers.', 'We ship the stickers to your delivery address.'],
+    levertijd: t => `Expected delivery time: ${t}.`,
+    onafh: 'DigitalDirect is an independent company and is not affiliated with Google. Always ask your customers for an honest review, positive or negative.',
+    dringend: 'Questions? Call or WhatsApp', antwoord: 'You can also simply reply to this email.', groet: 'Speak soon,',
+    voet: 'You receive this email because you ordered NFC stickers on digitaldirect.be.', intl: 'en-GB',
+  },
+  fr: {
+    onderwerp: id => `Votre commande d’autocollants NFC est bien reçue (#${id})`, voorkop: 'Nous avons bien reçu votre commande.', ontvangen: 'Commande reçue',
+    kop: 'Merci pour votre commande !', hallo: n => `Bonjour ${n},`,
+    intro: 'Nous avons bien reçu votre commande d’autocollants Google Review NFC. Vous n’avez rien à payer pour l’instant : nous vérifions d’abord vos données, puis nous vous envoyons les informations de paiement.',
+    nr: 'Commande', bedrijf: 'Entreprise', aantal: 'Autocollants', pakketten: 'Packs', bedrag: 'Total', verzend: 'dont livraison', adres: 'Livraison', google: 'Fiche Google', geenGoogle: 'Nous la cherchons',
+    stappenKop: 'La suite',
+    stappen: ['Nous cherchons le bon lien d’avis de votre fiche d’établissement Google et confirmons votre commande.', 'Vous recevez les informations de paiement. Après paiement, nous programmons et testons vos autocollants.', 'Nous envoyons les autocollants à votre adresse de livraison.'],
+    levertijd: t => `Délai de livraison prévu : ${t}.`,
+    onafh: 'DigitalDirect est une entreprise indépendante, sans lien avec Google. Demandez toujours à vos clients un avis honnête, positif ou négatif.',
+    dringend: 'Des questions ? Appelez ou envoyez un WhatsApp au', antwoord: 'Vous pouvez aussi répondre à cet e-mail.', groet: 'À bientôt,',
+    voet: 'Vous recevez cet e-mail car vous avez commandé des autocollants NFC sur digitaldirect.be.', intl: 'fr-BE',
+  },
+};
+
+export function nfcBevestiging({ id, naam, bedrijf, aantal, pakTekst, bedrag, verzend, adres, google, levertijd, taal }) {
+  const t = N[taal] || N.nl, lang = N[taal] ? taal : 'nl';
+  const euro = c => '€ ' + (c / 100).toLocaleString(t.intl, { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  const voornaam = String(naam).trim().split(/\s+/)[0] || naam;
+  const onderwerp = t.onderwerp(id);
+  const rijen = [[t.nr, '#' + id], [t.bedrijf, bedrijf], [t.aantal, String(aantal)], [t.pakketten, pakTekst],
+    [t.bedrag, euro(bedrag) + (verzend ? ` (${t.verzend} ${euro(verzend)})` : '')], [t.adres, adres.join(', ')], [t.google, google || t.geenGoogle]];
+  const rij = (label, waarde) => `<tr><td style="padding:10px 0;border-bottom:1px solid #e3ebf6;color:#5b6b82;font-size:14px;width:120px;vertical-align:top">${esc(label)}</td><td style="padding:10px 0;border-bottom:1px solid #e3ebf6;color:#0a2540;font-size:16px;font-weight:600;word-break:break-word">${esc(waarde)}</td></tr>`;
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(onderwerp)}</title></head>
+<body style="margin:0;padding:0;background:#eef3f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(t.voorkop)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f9"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden">
+  <tr><td style="background:#0a2540;padding:28px 32px"><div style="font-size:22px;font-weight:700;color:#ffffff;letter-spacing:-0.3px">Digital<span style="color:#3b82f6">Direct</span></div></td></tr>
+  <tr><td style="background:#0a2540;padding:0 32px 32px">
+    <div style="display:inline-block;background:#1d5fe0;color:#ffffff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px">&#10003; ${esc(t.ontvangen)}</div>
+    <h1 style="margin:16px 0 0;font-size:26px;line-height:1.25;color:#ffffff;font-weight:700">${esc(t.kop)}</h1>
+  </td></tr>
+  <tr><td style="padding:32px">
+    <p style="margin:0 0 12px;font-size:17px;color:#0a2540;font-weight:600">${esc(t.hallo(voornaam))}</p>
+    <p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#334155">${esc(t.intro)}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e3ebf6;margin-bottom:24px">${rijen.map(([a, b]) => rij(a, b)).join('')}</table>
+    <div style="background:#f3f7fd;border-radius:12px;padding:20px 22px;margin-bottom:24px">
+      <p style="margin:0 0 10px;font-size:15px;font-weight:700;color:#0a2540">${esc(t.stappenKop)}</p>
+      ${t.stappen.map((x, i) => `<p style="margin:0 0 8px;font-size:15px;line-height:1.5;color:#334155"><span style="color:#1d5fe0;font-weight:700">${i + 1}.</span>&nbsp; ${esc(x)}</p>`).join('')}
+      ${levertijd ? `<p style="margin:8px 0 0;font-size:15px;color:#334155">${esc(t.levertijd(levertijd))}</p>` : ''}
+    </div>
+    <p style="margin:0 0 16px;font-size:13px;line-height:1.6;color:#5b6b82">${esc(t.onafh)}</p>
+    <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#5b6b82">${esc(t.dringend)} <a href="tel:${TEL}" style="color:#1d5fe0;text-decoration:none;font-weight:600;white-space:nowrap">${TEL_TEKST}</a>. ${esc(t.antwoord)}</p>
+    <p style="margin:24px 0 0;font-size:16px;color:#0a2540">${esc(t.groet)}<br><strong>DigitalDirect</strong></p>
+  </td></tr>
+  <tr><td style="background:#f3f7fd;padding:20px 32px;text-align:center">
+    <p style="margin:0 0 6px;font-size:13px;color:#5b6b82"><a href="${SITE}" style="color:#1d5fe0;text-decoration:none;font-weight:600">digitaldirect.be</a> &nbsp;·&nbsp; <a href="tel:${TEL}" style="color:#5b6b82;text-decoration:none">${TEL_TEKST}</a></p>
+    <p style="margin:0;font-size:12px;color:#8a97a8">${esc(t.voet)}</p>
+  </td></tr>
+</table></td></tr></table></body></html>`;
+  const tekst = [t.hallo(voornaam), '', t.intro, '', ...rijen.map(([a, b]) => `${a}: ${b}`), '', t.stappenKop, ...t.stappen.map((x, i) => `${i + 1}. ${x}`),
+    levertijd ? t.levertijd(levertijd) : null, '', t.onafh, '', `${t.dringend} ${TEL_TEKST}. ${t.antwoord}`, '', t.groet, 'DigitalDirect', SITE].filter(x => x !== null).join('\n');
+  return { onderwerp, html, tekst };
+}

@@ -233,3 +233,20 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - Prijs: /admin → Prijzen → "Google-reviewkaart" (0 = prijs op aanvraag). De pagina haalt de prijs live op via `/api/publiek/reviewkaart`; Schema-prijs pas na een nieuwe bouw.
 - Betalen: nog niet online (geen Stripe/Mollie). Eigenaar stuurt zelf prijs en betaalgegevens.
 - CORS: reviewkaart.onrender.com staat vast in server.js toegelaten, naast PUBLIC_ORIGINS.
+
+## Google Review NFC (20-12-2026)
+
+- **Productpagina** `/google-nfc/` (ook `/en/google-nfc/` en `/fr/google-nfc/`). Bevat: hero, uitleg, animatie in 3 stappen, 4 pakketten (Starter €20, Business €50, Professional €80, Enterprise €150), een calculator die de goedkoopste combinatie uitrekent, 10 sectoren met plaatsingstips, bestelformulier, 10 FAQ's, cross-sell naar de websitepakketten en een disclaimer dat DigitalDirect onafhankelijk is van Google.
+- **SEO**: eigen title/meta (aanpasbaar in Inhoud → Pagina's), canonical, hreflang, OG, schema voor Product + AggregateOffer + 4 Offers, FAQPage en BreadcrumbList, opgenomen in de sitemap. De pagina staat in het hoofdmenu, het mobiele menu, de footer en heeft een blok op de homepage. Het menu wordt nu al onder 1120px een hamburgermenu (was 980px), omdat het er anders niet meer op paste.
+- **Bestellen**: `POST /api/nfc/bestelling`. De server controleert alles, rekent zelf de prijs uit (wat de browser stuurt wordt genegeerd) en heeft spambescherming: honingpot, minimale invultijd, 20 pogingen of 5 bestellingen per uur per IP-adres, controle van het e-maildomein en van de Google-link. Daarna volgt een melding en e-mail naar de eigenaar en een bevestigingsmail naar de klant (NL/EN/FR).
+- **Nog geen online betaling.** De klant betaalt na bevestiging. Pas een betaalprovider toevoegen als de officiële bedrijfsgegevens in orde zijn.
+- **Beheer → Google NFC**:
+  - bestellingen met status Nieuw → Bevestigd → Betaald → Geprogrammeerd → Verzonden → Afgerond (of Geannuleerd);
+  - Google-reviewlink, programmeerstatus, betaald- en verzenddatum, track & trace en notities per bestelling;
+  - omzet, inkoopkost, winst en een grafiek per maand (alleen betaalde bestellingen);
+  - voorraad: inkoop en correcties. Bij "geprogrammeerd" gaat de voorraad automatisch omlaag, bij annuleren weer omhoog;
+  - instellingen: inkoopprijs per sticker, verzendkost, levertijd, productfoto en ALT-tekst.
+- **Prijzen** van de pakketten staan in Inhoud → Prijzen (sleutels `nfc_1`, `nfc_3`, `nfc_5`, `nfc_10`).
+- **Nieuwe tabellen**: `nfc_bestellingen` en `nfc_voorraad`. Ze worden automatisch aangemaakt bij het opstarten.
+- **Formulieren algemeen**: een foutmelding verdwijnt nu al tijdens het typen. Vroeger verdween ze pas bij het verlaten van het veld; daardoor schoof de verzendknop weg en ging de klik verloren.
+- **Nog in te vullen door de eigenaar**: inkoopprijs per sticker, beginvoorraad en eventueel levertijd en productfoto. Er is nog geen echte productfoto: de pagina toont een illustratie.

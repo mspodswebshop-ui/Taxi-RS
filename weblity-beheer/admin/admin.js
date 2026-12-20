@@ -65,7 +65,7 @@
 
   // ---------------------------------------------------------------- navigatie
   const VIEWS = {};
-  const TITELS = { overzicht: 'Overzicht', leads: 'Leads & CRM', seo: 'SEO-dashboard', zoekwoorden: 'Zoekwoordenplan', geo: 'GEO-meting', inhoud: 'Inhoud & SEO-CMS', boekingen: 'Gesprekken', instellingen: 'Instellingen' };
+  const TITELS = { overzicht: 'Overzicht', leads: 'Leads & CRM', nfc: 'Google NFC', seo: 'SEO-dashboard', zoekwoorden: 'Zoekwoordenplan', geo: 'GEO-meting', inhoud: 'Inhoud & SEO-CMS', boekingen: 'Gesprekken', instellingen: 'Instellingen' };
   async function route() {
     const [naam, sub] = (location.hash.slice(1) || 'overzicht').split('/');
     const v = VIEWS[naam] ? naam : 'overzicht';

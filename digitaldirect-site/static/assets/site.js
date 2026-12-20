@@ -71,14 +71,14 @@
     if (e.shiftKey && document.activeElement === eerste) { e.preventDefault(); laatste.focus(); }
     else if (!e.shiftKey && document.activeElement === laatste) { e.preventDefault(); eerste.focus(); }
   });
-  matchMedia('(min-width: 981px)').addEventListener?.('change', e => { if (e.matches) zetMenu(false, { focusTerug: false }); });
+  matchMedia('(min-width: 1121px)').addEventListener?.('change', e => { if (e.matches) zetMenu(false, { focusTerug: false }); });
   addEventListener('pageshow', e => { if (e.persisted) zetMenu(false, { focusTerug: false }); });
   const groep = $('.nav-groep'), knop = $('.nav-knop');
   const zetMega = open => { groep?.classList.toggle('open', open); knop?.setAttribute('aria-expanded', String(open)); };
   knop?.addEventListener('click', e => { e.stopPropagation(); zetMega(!groep.classList.contains('open')); });
   document.addEventListener('click', e => { if (groep && !groep.contains(e.target)) zetMega(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { zetMega(false); if (mmOpen()) zetMenu(false); } });
-  if (matchMedia('(hover: hover) and (min-width: 981px)').matches && groep) {
+  if (matchMedia('(hover: hover) and (min-width: 1121px)').matches && groep) {
     let t; groep.addEventListener('mouseenter', () => { clearTimeout(t); zetMega(true); }); groep.addEventListener('mouseleave', () => { t = setTimeout(() => zetMega(false), 160); });
   }
   const opScroll = () => kop?.classList.toggle('gescrold', scrollY > 8);
@@ -160,9 +160,9 @@
     veld.setAttribute('aria-invalid', tekst ? 'true' : 'false');
     if (fout) fout.textContent = tekst || '';
   }
-  function controleer(f) {
+  function controleer(f, enkel) {
     let eerste = null;
-    for (const v of $$('input, select, textarea', f)) {
+    for (const v of enkel ? [enkel] : $$('input, select, textarea', f)) {
       if (!v.name || v.name === 'fax') continue;
       let t = '';
       const w = v.type === 'checkbox' ? v.checked : v.value.trim();
@@ -173,7 +173,7 @@
       zetFout(v, t);
       if (t && !eerste) eerste = v;
     }
-    eerste?.focus();
+    if (!enkel) eerste?.focus();
     return !eerste;
   }
   async function post(pad, data) {
@@ -184,7 +184,7 @@
     try {
       const r = await fetch(API + pad, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout?.(70_000) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.fout || M.fout);
+      if (!r.ok) { const e = new Error(j.fout || M.fout); e.veld = j.veld; throw e; }
       return j;
     } finally { clearTimeout(wekTimer); }
   }
@@ -200,7 +200,7 @@
   }
 
   $$('[data-form]').forEach(f => {
-    $$('input, select, textarea', f).forEach(v => v.addEventListener('blur', () => { if (v.getAttribute('aria-invalid') === 'true') controleer(f); }));
+    $$('input, select, textarea', f).forEach(v => ['input', 'change'].forEach(ev => v.addEventListener(ev, () => { if (v.getAttribute('aria-invalid') === 'true') controleer(f, v); })));
     f.addEventListener('submit', async e => {
       e.preventDefault();
       const status = $('.form-status', f), knopje = $('button[type="submit"]', f);
@@ -213,15 +213,51 @@
       if (raming && f.dataset.form === 'offerte') { try { data.raming = JSON.parse(raming).bedrag; } catch { /* */ } }
       knopje.disabled = true; status.textContent = M.bezig; data.__status = status;
       try {
-        await post('/api/leads', data);
-        status.className = 'form-status ok'; status.textContent = f.dataset.form === 'contact' ? M.okc : M.ok;
-        meld('generate_lead', { form: f.dataset.form, service: data.dienst || '' });
-        f.reset(); sessionStorage.removeItem?.('dd-raming');
+        await post(f.dataset.pad || '/api/leads', data);
+        status.className = 'form-status ok'; status.textContent = f.dataset.ok || (f.dataset.form === 'contact' ? M.okc : M.ok);
+        meld('generate_lead', { form: f.dataset.form, service: data.dienst || '', ...(data.aantal ? { quantity: Number(data.aantal) } : {}) });
+        f.reset(); sessionStorage.removeItem?.('dd-raming'); f.dispatchEvent(new Event('input'));
       } catch (err) {
         status.className = 'form-status fout'; status.textContent = err.message && err.message !== 'Failed to fetch' ? err.message : M.fout;
+        const v = err.veld && f.elements[err.veld]; if (v) { zetFout(v, err.message); v.focus(); }
       } finally { knopje.disabled = false; }
     });
   });
+
+  // ---------- Google NFC: goedkoopste combinatie van pakketten (de server rekent het bedrag altijd opnieuw uit) ----------
+  const nfc = $('[data-nfc-calc]');
+  if (nfc) {
+    const PR = JSON.parse(nfc.dataset.prijzen), verzend = Number(nfc.dataset.verzend) || 0, max = Number(nfc.dataset.max) || 250;
+    const lang = document.documentElement.lang, loc = lang === 'en' ? 'en-GB' : lang + '-BE';
+    const fmt = n => new Intl.NumberFormat(loc, { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+    const PK = [['nfc_1', 1], ['nfc_3', 3], ['nfc_5', 5], ['nfc_10', 10]].filter(([k]) => PR[k] > 0);
+    const woord = { nl: ['sticker', 'stickers'], en: ['sticker', 'stickers'], fr: ['autocollant', 'autocollants'] }[lang] || ['sticker', 'stickers'];
+    function prijs(n) {
+      const best = [0], keuze = [null];
+      for (let i = 1; i <= n; i++) { best[i] = Infinity; for (const [k, a] of PK) if (a <= i && best[i - a] + PR[k] < best[i]) { best[i] = best[i - a] + PR[k]; keuze[i] = [k, a]; } }
+      const combi = {}; for (let i = n; i > 0; i -= keuze[i][1]) combi[keuze[i][1]] = (combi[keuze[i][1]] || 0) + 1;
+      return { totaal: best[n], combi };
+    }
+    const geldig = v => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(max, Math.max(1, n)) : 1; };
+    const invoer = $('#nfc-aantal-calc', nfc), schuif = $('[data-schuif]', nfc);
+    function toon(n) {
+      const p = prijs(n);
+      $('[data-nfc-uit]', nfc).textContent = fmt(p.totaal + verzend / 100);
+      $('[data-nfc-combi]', nfc).textContent = Object.entries(p.combi).sort((a, b) => b[0] - a[0]).map(([a, x]) => `${x} × ${a} ${woord[a > 1 ? 1 : 0]}`).join(' + ');
+    }
+    const zet = (v, bron) => { const n = geldig(v); if (bron !== invoer) invoer.value = n; if (bron !== schuif) schuif.value = Math.min(n, Number(schuif.max)); toon(n); };
+    invoer.addEventListener('input', () => { if (invoer.value !== '') zet(invoer.value, invoer); });
+    invoer.addEventListener('change', () => zet(invoer.value));
+    schuif.addEventListener('input', () => zet(schuif.value, schuif));
+    $$('[data-stap]', nfc).forEach(b => b.addEventListener('click', () => zet(geldig(invoer.value) + Number(b.dataset.stap))));
+    zet(invoer.value);
+    // Bestelformulier: aantal overnemen en het totaal tonen.
+    const form = $('[data-form="nfc"]'), aantal = form && form.aantal, totaal = $('[data-nfc-totaal]');
+    const kies = n => { if (aantal) { aantal.value = geldig(n); form.dispatchEvent(new Event('input')); } };
+    $('[data-nfc-calc-knop]', nfc).addEventListener('click', () => kies(invoer.value));
+    $$('[data-nfc-kies]').forEach(a => a.addEventListener('click', () => kies(a.dataset.nfcKies)));
+    if (form && totaal) form.addEventListener('input', () => { totaal.textContent = fmt(prijs(geldig(aantal.value)).totaal + verzend / 100); });
+  }
 
   // ---------- Prijscalculator ----------
   const calc = $('[data-calc]');

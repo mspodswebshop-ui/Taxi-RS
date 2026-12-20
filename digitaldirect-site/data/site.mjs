@@ -22,6 +22,7 @@ export const PAGINAS = {
   home: { nl: '', en: '', fr: '' },
   diensten: { nl: 'diensten/', en: 'services/', fr: 'services/' },
   prijzen: { nl: 'prijzen/', en: 'pricing/', fr: 'tarifs/' },
+  nfc: { nl: 'google-nfc/', en: 'google-nfc/', fr: 'google-nfc/' },
   projecten: { nl: 'projecten/', en: 'projects/', fr: 'projets/' },
   werkwijze: { nl: 'werkwijze/', en: 'process/', fr: 'methode/' },
   contact: { nl: 'contact/', en: 'contact/', fr: 'contact/' },

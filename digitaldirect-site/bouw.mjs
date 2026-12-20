@@ -20,6 +20,8 @@ import { EXTRA as LOKAAL_EXTRA } from './data/lokaal-extra.mjs';
 const LOKAAL = [...LOKAAL_BASIS, ...LOKAAL_EXTRA];
 import { UI } from './data/ui.mjs';
 import { PRIJZEN_STANDAARD } from './data/prijzen.mjs';
+import { NFC_PAKKETTEN, NFC_MAX } from './data/nfc.mjs';
+import { NFC_TEKST } from './data/nfc-tekst.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(process.env.OUT_DIR || path.join(HIER, '..', 'digitaldirect'));
@@ -63,7 +65,7 @@ const BEDRIJF = INST.bedrijf || {};
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICOON[n]}</svg>`;
 const euro = (taal, n) => new Intl.NumberFormat(INTL[taal], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
-const prijsIn = (taal, tekst) => String(tekst).replace(/\{([a-z_]+)\}/g, (m, k) => (k in PRIJS ? euro(taal, PRIJS[k]) : m));
+const prijsIn = (taal, tekst) => String(tekst).replace(/\{([a-z0-9_]+)\}/g, (m, k) => (k in PRIJS ? euro(taal, PRIJS[k]) : m));
 const url = pad => SITE.url + pad;
 const padVan = (taal, rel) => '/' + PREFIX[taal] + rel;            // rel zoals 'diensten/' of ''
 const lokTaal = l => l.taal || 'nl';
@@ -180,6 +182,7 @@ function mobielMenu(taal, actief, taalLinks) {
         </ul>
       </li>
       ${link(padVan(taal, PAGINAS.prijzen[taal]), T.nav.prijzen, actief === 'prijzen')}
+      ${link(padVan(taal, PAGINAS.nfc[taal]), NFC_TEKST[taal].nav, actief === 'nfc')}
       ${link(padVan(taal, PAGINAS.projecten[taal]), M.portfolio, actief === 'projecten')}
       ${link(padVan(taal, PAGINAS.werkwijze[taal]) + '#over', M.over, actief === 'werkwijze')}
       ${link(padVan(taal, PAGINAS.blog[taal]), T.nav.blog, actief === 'blog')}
@@ -212,6 +215,7 @@ function header(taal, actief, alt) {
         </div>
       </div>
       ${navItem('prijzen', T.nav.prijzen)}
+      ${navItem('nfc', NFC_TEKST[taal].nav)}
       ${navItem('projecten', T.nav.projecten)}
       ${navItem('werkwijze', T.nav.werkwijze)}
       ${navItem('blog', T.nav.blog)}
@@ -253,6 +257,7 @@ function footer(taal) {
     ${regio}
     <div><h2>${F.bedrijf}</h2><ul>
       <li><a href="${padVan(taal, PAGINAS.prijzen[taal])}">${T.nav.prijzen}</a></li>
+      <li><a href="${padVan(taal, PAGINAS.nfc[taal])}">${NFC_TEKST[taal].product}</a></li>
       <li><a href="${padVan(taal, PAGINAS.projecten[taal])}">${T.nav.projecten}</a></li>
       <li><a href="${padVan(taal, PAGINAS.werkwijze[taal])}">${T.nav.werkwijze}</a></li>
       <li><a href="${padVan(taal, PAGINAS.blog[taal])}">${T.nav.blog}</a></li>
@@ -421,6 +426,10 @@ for (const taal of TALEN) {
   ${sectieKop(T.nav.diensten, H.dienstenH2, H.dienstenTekst)}
   <div class="raster raster-3">${DIENSTEN.map(d => dienstKaart(d, taal)).join('\n')}</div>
 </section>
+<section class="sectie wrap"><div class="cta-blok nfc-home" data-reveal>
+  <div><p class="kicker">Google NFC</p><h2>${esc(NFC_TEKST[taal].homeH2)}</h2><p>${esc(NFC_TEKST[taal].homeTekst)} ${NFC_TEKST[taal].vanaf} ${euro(taal, PRIJS.nfc_1)}.</p></div>
+  <div class="cta-knoppen"><a class="knop knop-groot" href="${P('nfc')}" data-event="nfc_home">${esc(NFC_TEKST[taal].homeKnop)} ${ic('pijl')}</a></div>
+</div></section>
 <section class="sectie wrap">
   ${sectieKop('', H.funnelH2)}
   <ol class="funnel">${H.funnel.map((s, i) => `<li data-reveal><span class="nr">${i + 1}</span><h3>${s.t}</h3><p>${s.d}</p></li>`).join('')}</ol>
@@ -550,6 +559,116 @@ ${ctaBlok(taal, T.dienst.offerteH2, T.dienst.offerteTekst, d.id)}`;
   <p class="klein midden">${T.indicatief}</p></section>
 ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst)}`;
     pagina({ taal, pad: P('prijzen'), titel: R.titel, beschrijving: R.beschrijving, alt: altVan('prijzen'), actief: 'prijzen', kruimel: [{ naam: T.nav.prijzen, pad: P('prijzen') }], body, type: 'prijzen' });
+  }
+
+  // ---------------- Google Review NFC (productpagina)
+  {
+    const N = NFC_TEKST[taal];
+    const pad = P('nfc');
+    const pk = NFC_PAKKETTEN.map(x => ({ ...x, prijs: Number(PRIJS[x.sleutel]) || 0, ...N.pakketten[x.id] }));
+    const vanaf = pk[0].prijs;
+    const pp = Object.fromEntries(pk.map(x => [x.sleutel, x.prijs]));
+    const nfcInst = INST.nfc || {};
+    const verzend = Math.max(0, Number(nfcInst.verzend_cent) || 0);
+    const foto = /^https:\/\/[^\s<>"']+$/.test(nfcInst.foto || '') ? nfcInst.foto : '';
+    const faq = N.faq.map((f, i) => (i === N.faq.length - 1 && nfcInst.levertijd ? { v: f.v, a: N.levertijdAntw(nfcInst.levertijd) } : f));
+    const V = N.velden;
+    const veld = (naam, label, html, cls = '') => `<div class="veld ${cls}"><label for="n-${naam}">${label}</label>${html}<p class="veld-fout" id="e-${naam}" aria-live="polite"></p></div>`;
+    const inp = (naam, label, type, extra = '', cls = '') => veld(naam, label, `<input id="n-${naam}" name="${naam}" type="${type}" ${extra} aria-describedby="e-${naam}">`, cls);
+    const illustratie = `<div class="nfc-scene" role="img" aria-label="${esc(N.beeldAlt)}">
+      <div class="nfc-sticker" aria-hidden="true"><span class="nfc-g">G</span><span class="nfc-golf"></span><span class="nfc-golf g2"></span><small>${esc(N.tik)}</small></div>
+      <div class="nfc-tel" aria-hidden="true"><div class="nfc-scherm"><span class="nfc-balk"></span><b>${esc(N.sterren)}</b><span class="nfc-sterren">★★★★★</span><span class="nfc-regel"></span><span class="nfc-regel kort"></span><span class="nfc-post"></span></div></div>
+    </div>`;
+    const product = {
+      '@context': 'https://schema.org', '@type': 'Product', name: N.product, description: prijsIn(taal, N.beschrijving), brand: { '@type': 'Brand', name: SITE.naam },
+      url: url(pad), image: foto || url('/og-image.png'), category: 'NFC sticker',
+      offers: { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: vanaf, highPrice: Math.max(...pk.map(x => x.prijs)), offerCount: pk.length, url: url(pad) + '#bestellen',
+        seller: { '@id': SITE.url + '/#org' },
+        offers: pk.map(x => ({ '@type': 'Offer', name: `${x.naam} — ${N.stickers(x.aantal)}`, price: x.prijs, priceCurrency: 'EUR', url: url(pad) + '#bestellen' })) },
+    };
+    const landOpties = Object.entries(N.landen).map(([k, v]) => `<option value="${k}"${k === 'België' ? ' selected' : ''}>${esc(v)}</option>`).join('');
+    const body = `
+<section class="hero nfc-hero">
+  <div class="wrap hero-in">
+    <div class="hero-tekst">
+      <p class="kicker" data-reveal>${N.kicker}</p>
+      <h1 data-reveal>${esc(N.h1)}</h1>
+      <p class="lead" data-reveal>${esc(N.sub)}</p>
+      <p class="nfc-vanaf" data-reveal>${N.vanaf} <b>${euro(taal, vanaf)}</b> <small>${V.exBtw}</small></p>
+      <div class="hero-knoppen" data-reveal>
+        <a class="knop knop-groot" href="#bestellen" data-event="nfc_bestel_hero">${N.bestel} ${ic('pijl')}</a>
+        <a class="knop knop-ghost" href="#hoe">${N.hoe}</a>
+      </div>
+      <ul class="bewijs" data-reveal>${N.usps.map(u => `<li>${ic('check')}${esc(u)}</li>`).join('')}</ul>
+    </div>
+    ${foto ? `<figure class="nfc-foto" data-reveal><img src="${esc(foto)}" alt="${esc(nfcInst.foto_alt || N.beeldAlt)}" width="640" height="640" fetchpriority="high" decoding="async"></figure>` : illustratie}
+  </div>
+</section>
+<section class="sectie wrap smal">
+  <div class="kaart vlak nfc-wat" data-reveal><h2>${esc(N.watH2)}</h2><p>${esc(N.wat)}</p></div>
+</section>
+<section class="sectie wrap" id="hoe">
+  ${sectieKop(N.stappenKicker, N.stappenH2)}
+  <ol class="nfc-stappen">${N.stappen.map((s, i) => `<li data-reveal style="--i:${i}"><span class="nfc-stap-ic" aria-hidden="true">${['<svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="34" rx="4"/><path d="M8 18c-3 4-3 8 0 12M4 14c-5 7-5 13 0 20"/></svg>', '<svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="6"/><path d="M8 16h32M14 24h20M14 30h12"/></svg>', '<svg viewBox="0 0 48 48"><path d="M24 7l5 10.5 11.5 1.5-8.5 8 2 11.5L24 33l-10 5.5 2-11.5-8.5-8L19 17.5z"/></svg>'][i]}</span><span class="nr">${i + 1}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join('')}</ol>
+</section>
+<section class="sectie wrap" id="prijzen">
+  ${sectieKop(N.prijsKicker, N.prijsH2, N.prijsTekst)}
+  <div class="raster raster-4 nfc-pakketten">${pk.map((x, i) => `<div class="kaart nfc-pakket${i === 1 ? ' uitgelicht' : ''}" data-reveal>
+    ${i === 1 ? `<span class="nfc-label">${N.populair}</span>` : ''}<h3>${esc(x.naam)}</h3>
+    <p class="nfc-prijs">${euro(taal, x.prijs)}<small>${V.exBtw}</small></p>
+    <p class="klein">${N.stickers(x.aantal)}${x.aantal > 1 ? ` · ${new Intl.NumberFormat(INTL[taal], { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(x.prijs / x.aantal)} ${N.perSticker}` : ''}</p>
+    <ul>${x.kenmerken.map(k => `<li>${ic('check')}${esc(k)}</li>`).join('')}</ul>
+    <a class="knop${i === 1 ? '' : ' knop-ghost'}" href="#bestellen" data-nfc-kies="${x.aantal}" data-event="nfc_pakket">${N.kies} ${esc(x.naam)}</a>
+  </div>`).join('')}</div>
+  <div class="nfc-calc kaart vlak" data-nfc-calc data-prijzen='${esc(JSON.stringify(pp))}' data-verzend="${verzend}" data-max="${NFC_MAX}" data-reveal>
+    <div>
+      <h3>${N.calcH2}</h3>
+      <label for="nfc-aantal-calc">${N.calcLabel}</label>
+      <div class="nfc-teller"><button type="button" class="knop knop-ghost" data-stap="-1" aria-label="${N.calcMin}">−</button><input id="nfc-aantal-calc" type="number" inputmode="numeric" min="1" max="${NFC_MAX}" value="3"><button type="button" class="knop knop-ghost" data-stap="1" aria-label="${N.calcMeer}">+</button></div>
+      <input type="range" min="1" max="30" value="3" aria-label="${N.calcLabel}" data-schuif>
+      <p class="klein">${N.calcUitleg}</p>
+    </div>
+    <div class="nfc-calc-uit" aria-live="polite">
+      <p class="kicker">${N.calcUit}</p>
+      <p class="calc-bedrag"><span data-nfc-uit>${euro(taal, pp.nfc_3 || 0)}</span><small>${V.exBtw}${verzend ? ` · ${N.calcVerzend} ${new Intl.NumberFormat(INTL[taal], { style: 'currency', currency: 'EUR' }).format(verzend / 100)}` : ''}</small></p>
+      <p class="klein"><span>${N.calcCombi}:</span> <span data-nfc-combi></span></p>
+      <a class="knop knop-groot" href="#bestellen" data-nfc-calc-knop data-event="nfc_calc">${N.calcKnop} ${ic('pijl')}</a>
+    </div>
+  </div>
+</section>
+<section class="sectie wrap">
+  ${sectieKop(N.sectorKicker, N.sectorH2, N.sectorTekst)}
+  <div class="raster raster-4 nfc-sectoren">${N.sectoren.map(s => `<div class="kaart vlak" data-reveal><h3>${esc(s.naam)}</h3><p>${esc(s.plek)}</p></div>`).join('')}</div>
+</section>
+<section class="sectie wrap smal">
+  <div class="kaart vlak nfc-eerlijk" data-reveal><h2>${esc(N.eerlijkH2)}</h2><ul>${N.eerlijk.map(e => `<li>${ic('check')}${esc(e)}</li>`).join('')}</ul><p class="klein">${esc(N.eerlijkNoot)}</p></div>
+</section>
+<section class="sectie wrap smal" id="bestellen">
+  ${sectieKop(N.formKicker, N.formH2, N.formTekst)}
+  <form class="form kaart" data-form="nfc" data-pad="/api/nfc/bestelling" data-ok="${esc(V.ok)}" novalidate>
+    <div class="veld-rij">${inp('bedrijf', V.bedrijf, 'text', 'autocomplete="organization" required minlength="2" maxlength="120"')}${inp('naam', V.naam, 'text', 'autocomplete="name" required minlength="2" maxlength="80"')}</div>
+    <div class="veld-rij">${inp('email', V.email, 'email', 'autocomplete="email" required maxlength="120"')}${inp('telefoon', V.telefoon, 'tel', 'autocomplete="tel" required minlength="8" maxlength="30"')}</div>
+    ${veld('google_link', V.google, `<input id="n-google_link" name="google_link" type="url" inputmode="url" maxlength="300" placeholder="https://g.page/…" aria-describedby="e-google_link h-google_link"><p class="klein veld-hulp" id="h-google_link">${esc(V.googleHulp)}</p>`)}
+    <div class="veld-rij">${inp('aantal', V.aantal, 'number', `inputmode="numeric" required min="1" max="${NFC_MAX}" value="1" data-nfc-aantal`)}<div class="veld nfc-totaal"><span class="label">${V.totaal}</span><p><b data-nfc-totaal>${euro(taal, vanaf)}</b> <small>${V.exBtw}</small></p></div></div>
+    ${inp('straat', V.straat, 'text', 'autocomplete="address-line1" required minlength="3" maxlength="150"')}
+    <div class="veld-rij veld-rij-3">${inp('postcode', V.postcode, 'text', 'autocomplete="postal-code" required minlength="3" maxlength="12"')}${inp('gemeente', V.gemeente, 'text', 'autocomplete="address-level2" required minlength="2" maxlength="80"')}${veld('land', V.land, `<select id="n-land" name="land" required autocomplete="country-name" aria-describedby="e-land">${landOpties}</select>`)}</div>
+    ${veld('opmerking', V.opmerking, `<textarea id="n-opmerking" name="opmerking" rows="3" maxlength="2000" aria-describedby="e-opmerking"></textarea>`)}
+    <div class="veld veld-check"><input id="n-akkoord" name="akkoord" type="checkbox" required aria-describedby="e-akkoord"><label for="n-akkoord">${V.toestemming.replace('{privacy}', P('privacy'))}</label><p class="veld-fout" id="e-akkoord" aria-live="polite"></p></div>
+    <div class="hp" aria-hidden="true"><label for="n-fax">Fax</label><input id="n-fax" name="fax" tabindex="-1" autocomplete="off"></div>
+    <button class="knop knop-groot" type="submit">${V.verstuur} ${ic('pijl')}</button><p class="form-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+${faqBlok(taal, faq, N.faqH2)}
+<section class="sectie wrap">
+  <div class="cta-blok nfc-cross" data-reveal>
+    <div><h2>${esc(N.crossH2)}</h2><p>${esc(N.crossTekst)}</p>
+      <ul class="nfc-cross-lijst">${N.crossPakketten.map(([n, k]) => `<li><b>${n}</b> ${euro(taal, PRIJS[k])}</li>`).join('')}</ul></div>
+    <div class="cta-knoppen"><a class="knop knop-groot" href="${P('prijzen')}" data-event="nfc_cross">${N.crossKnop} ${ic('pijl')}</a><a class="knop knop-ghost" href="${dienstPad(DIENSTEN.find(d => d.id === 'website'), taal)}">${esc(DIENSTEN.find(d => d.id === 'website')[taal].naam)}</a></div>
+  </div>
+</section>
+<section class="wrap smal"><p class="klein midden nfc-onafh">${esc(N.onafh)}</p></section>`;
+    pagina({ taal, pad, titel: N.titel, beschrijving: N.beschrijving, alt: altVan('nfc'), actief: 'nfc', kruimel: [{ naam: N.nav, pad }], body,
+      jsonld: [product, faqLd(taal, faq)], type: 'product', focus: { nl: 'google review nfc sticker', en: 'google review nfc sticker', fr: 'autocollant nfc avis google' }[taal] });
   }
 
   // ---------------- Projecten

@@ -102,6 +102,18 @@ export async function maakTabellen(db) {
     woord TEXT NOT NULL, taal TEXT NOT NULL DEFAULT 'nl', cluster TEXT NOT NULL DEFAULT '', doel TEXT NOT NULL DEFAULT '',
     prioriteit SMALLINT NOT NULL DEFAULT 2 CHECK (prioriteit BETWEEN 1 AND 3), status TEXT NOT NULL DEFAULT 'idee',
     notitie TEXT NOT NULL DEFAULT '', bron TEXT NOT NULL DEFAULT '', bijgewerkt TIMESTAMPTZ NOT NULL DEFAULT now(), UNIQUE (taal, woord))`);
+  // ---------- Google Review NFC: bestellingen en voorraad ----------
+  await q(`CREATE TABLE IF NOT EXISTS nfc_bestellingen (id BIGSERIAL PRIMARY KEY, aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now(), bijgewerkt TIMESTAMPTZ NOT NULL DEFAULT now(),
+    status TEXT NOT NULL DEFAULT 'nieuw', bedrijf TEXT NOT NULL, naam TEXT NOT NULL, email TEXT NOT NULL, telefoon TEXT NOT NULL DEFAULT '',
+    google_link TEXT NOT NULL DEFAULT '', aantal INTEGER NOT NULL CHECK (aantal > 0), pakketten JSONB NOT NULL DEFAULT '{}',
+    bedrag_cent INTEGER NOT NULL DEFAULT 0, inkoop_cent INTEGER NOT NULL DEFAULT 0, verzend_cent INTEGER NOT NULL DEFAULT 0,
+    straat TEXT NOT NULL DEFAULT '', postcode TEXT NOT NULL DEFAULT '', gemeente TEXT NOT NULL DEFAULT '', land TEXT NOT NULL DEFAULT 'België',
+    opmerking TEXT NOT NULL DEFAULT '', notitie TEXT NOT NULL DEFAULT '', taal TEXT NOT NULL DEFAULT 'nl',
+    geprogrammeerd BOOLEAN NOT NULL DEFAULT false, betaald_op DATE, verzonden_op DATE, track TEXT NOT NULL DEFAULT '', afgeboekt BOOLEAN NOT NULL DEFAULT false,
+    bron TEXT NOT NULL DEFAULT '', medium TEXT NOT NULL DEFAULT '', campagne TEXT NOT NULL DEFAULT '')`);
+  await q(`CREATE TABLE IF NOT EXISTS nfc_voorraad (id BIGSERIAL PRIMARY KEY, tijd TIMESTAMPTZ NOT NULL DEFAULT now(), aantal INTEGER NOT NULL,
+    reden TEXT NOT NULL DEFAULT '', kost_cent INTEGER NOT NULL DEFAULT 0, bestelling_id BIGINT REFERENCES nfc_bestellingen(id) ON DELETE SET NULL)`);
+
   // Alleen de allereerste keer vullen: wat je later verwijdert, komt niet terug.
   const { rows: [{ n }] } = await db.query('SELECT count(*)::int AS n FROM zoekwoord_plan');
   if (!n) {

@@ -37,11 +37,17 @@ export const PRIJZEN_STANDAARD = {
   calc_koppeling: 99,
   // Google-reviewkaart (aparte site). 0 = nog geen prijs: de site toont dan "prijs op aanvraag".
   reviewkaart: 0,
+  // Google Review NFC-stickers (digitaldirect.be/google-nfc): prijs per pakket, eenmalig.
+  nfc_1: 20,
+  nfc_3: 50,
+  nfc_5: 80,
+  nfc_10: 150,
 };
 
 // Omschrijving per sleutel, voor het prijzenscherm in /admin.
 export const PRIJS_LABELS = {
   reviewkaart: 'Google-reviewkaart — per kaart (0 = prijs op aanvraag)',
+  nfc_1: 'Google NFC — Starter (1 sticker)', nfc_3: 'Google NFC — Business (3 stickers)', nfc_5: 'Google NFC — Professional (5 stickers)', nfc_10: 'Google NFC — Enterprise (10 stickers)',
   website_start: 'Website — Starter (one-page)', website_business: 'Website — Business (tot 6 pagina’s)', website_maatwerk: 'Website — Premium (tot 12 pagina’s)',
   webshop_start: 'Webshop — Starter', webshop_groei: 'Webshop — Business', webshop_maatwerk: 'Webshop — Premium',
   chatbot_setup: 'AI-chatbot — opzet', chatbot_maand: 'AI-chatbot — per maand',
