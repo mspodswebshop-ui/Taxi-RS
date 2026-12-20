@@ -17,6 +17,24 @@ const API = (process.env.API_URL || 'https://weblity-beheer.onrender.com').repla
 const TEL = '+32469226035', TEL_TEKST = '+32 469 22 60 35', WA = '32469226035';
 const DD = 'https://digitaldirect.be';
 
+// Doorsturen naar de NFC-productpagina op digitaldirect.be (gevraagd door de eigenaar, 20-12-2026).
+// De oude reviewkaart-site blijft hieronder bewaard: zet REVIEWKAART_SITE=1 in Render om haar terug te bouwen.
+if (process.env.REVIEWKAART_SITE !== '1') {
+  const DOEL = DD + '/google-nfc/';
+  const pagina = `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Review NFC-sticker | DigitalDirect</title><meta name="robots" content="noindex, follow"><link rel="canonical" href="${DOEL}">
+<meta http-equiv="refresh" content="0; url=${DOEL}"><script>location.replace(${JSON.stringify(DOEL)} + location.search + location.hash)</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050914;color:#f4f7ff;font:17px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif}a{color:#5aa0ff}</style></head>
+<body><p>De reviewkaart heet nu <a href="${DOEL}">Google Review NFC-sticker bij DigitalDirect</a>.</p></body></html>`;
+  rmSync(UIT, { recursive: true, force: true });
+  mkdirSync(UIT, { recursive: true });
+  writeFileSync(join(UIT, 'index.html'), pagina);
+  writeFileSync(join(UIT, '404.html'), pagina);
+  writeFileSync(join(UIT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${DD}/sitemap.xml\n`);
+  console.log('Reviewkaart: doorsturen naar ' + DOEL);
+  process.exit(0);
+}
+
 async function haalPrijs() {
   for (let i = 0; i < 4; i++) {
     try {

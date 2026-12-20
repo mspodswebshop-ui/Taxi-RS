@@ -312,3 +312,10 @@ Elke sticker heeft nu een **vaste, unieke link** (`https://digitaldirect.be/nfc/
   - Geen horizontaal scrollen op mobiel.
 - **Niet getest**: een echte Stripe-betaling. Daarvoor is een Stripe-account nodig, en api.stripe.com is niet bereikbaar vanaf de testomgeving.
 - **Beperking**: het gratis Render-plan slaapt na 15 min. Actieve stickers sturen toch meteen door (ingebakken link). Alleen nieuw geactiveerde stickers en het dashboard kunnen tot ~1 min wachten bij de eerste opening. Oplossing zonder kosten: een gratis externe pinger. Met kosten: het Starter-plan ($7/maand), alleen met toestemming.
+
+## Reviewkaart → Google NFC (20-12-2026)
+
+- `reviewkaart.onrender.com` stuurt nu door naar `https://digitaldirect.be/google-nfc/`. Dat geldt voor elke pagina, en de query blijft behouden (bv. UTM-tags).
+- Hoe: de reviewkaart-build maakt nu alleen doorstuurpagina's (meta refresh + JavaScript + canonical).
+- De oude site is niet verwijderd. Met `REVIEWKAART_SITE=1` in Render → reviewkaart → Environment wordt ze weer gebouwd.
+- Een echte 301 is mogelijk in Render → reviewkaart → Redirects/Rewrites: bron `/*`, bestemming `https://digitaldirect.be/google-nfc/`, actie Redirect.
