@@ -22,6 +22,10 @@ export const KOPPELINGEN = {
     check: v => { v = v.trim(); if (!/^([^<>]{1,60}<)?[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}>?$/i.test(v)) throw new Error('Bv. "DigitalDirect <meldingen@jouwdomein.be>" of "onboarding@resend.dev".'); return v; } },
   MAIL_TO: { label: 'Meldingen naar (jouw e-mail)',
     check: v => { const l = v.split(',').map(s => s.trim()).filter(Boolean); if (!l.length || l.length > 3 || !l.every(e => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(e))) throw new Error('Vul één tot drie e-mailadressen in, gescheiden door komma’s.'); return l.join(', '); } },
+  STRIPE_SECRET_KEY: { geheim: true, label: 'Stripe geheime sleutel (NFC-betalingen)',
+    check: v => { v = v.trim(); if (!/^(sk|rk)_(test|live)_[A-Za-z0-9]{10,}$/.test(v)) throw new Error('Een Stripe-sleutel begint met sk_test_ (testmodus) of sk_live_.'); if (/_live_/.test(v) && process.env.NFC_STRIPE_LIVE !== '1') throw new Error('Live-sleutels worden pas aanvaard als NFC_STRIPE_LIVE=1 in Render staat. Test eerst met een sk_test_-sleutel.'); return v; } },
+  STRIPE_WEBHOOK_SECRET: { geheim: true, label: 'Stripe webhook-geheim',
+    check: v => { v = v.trim(); if (!/^whsec_[A-Za-z0-9+/=]{10,}$/.test(v)) throw new Error('Het webhook-geheim begint met whsec_.'); return v; } },
   SITE_DEPLOY_HOOK: { geheim: true, label: 'Render Deploy Hook van de website',
     check: v => { v = v.trim(); if (!/^https:\/\/api\.render\.com\/deploy\/srv-[a-z0-9]+\?key=[A-Za-z0-9_-]+$/.test(v)) throw new Error('Kopieer de volledige Deploy Hook-URL uit Render (Settings → Deploy Hook).'); return v; } },
 };

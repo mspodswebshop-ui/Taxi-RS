@@ -22,6 +22,7 @@ import { UI } from './data/ui.mjs';
 import { PRIJZEN_STANDAARD } from './data/prijzen.mjs';
 import { NFC_PAKKETTEN, NFC_MAX } from './data/nfc.mjs';
 import { NFC_TEKST } from './data/nfc-tekst.mjs';
+import { NFC_PORTAAL } from './data/nfc-portaal.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(process.env.OUT_DIR || path.join(HIER, '..', 'digitaldirect'));
@@ -258,6 +259,7 @@ function footer(taal) {
     <div><h2>${F.bedrijf}</h2><ul>
       <li><a href="${padVan(taal, PAGINAS.prijzen[taal])}">${T.nav.prijzen}</a></li>
       <li><a href="${padVan(taal, PAGINAS.nfc[taal])}">${NFC_TEKST[taal].product}</a></li>
+      <li><a href="${padVan(taal, 'nfc/dashboard/')}">${esc(NFC_PORTAAL[taal].dash.h1)}</a></li>
       <li><a href="${padVan(taal, PAGINAS.projecten[taal])}">${T.nav.projecten}</a></li>
       <li><a href="${padVan(taal, PAGINAS.werkwijze[taal])}">${T.nav.werkwijze}</a></li>
       <li><a href="${padVan(taal, PAGINAS.blog[taal])}">${T.nav.blog}</a></li>
@@ -822,11 +824,132 @@ ${ctaBlok(taal, T.home_.slotH2, T.home_.slotTekst, diensten[0].id)}`;
   pagina({ taal, pad, titel: l.titel, beschrijving: l.beschrijving, alt: { [taal]: pad }, kruimel: [{ naam: naamVan(l), pad }], body, jsonld: ld, type: 'lokaal', focus: l.zoekwoord });
 }
 
+const doorsturenVroeg = (doel, titel) => `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>${esc(titel)}</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${esc(doel)}"><script>location.replace(${JSON.stringify(doel)})</script></head><body><p><a href="${esc(doel)}">${esc(doel)}</a></p></body></html>`;
+// ---------------- Dynamische NFC-stickers: activatie, klantendashboard en een vaste doorstuurpagina per sticker
+{
+  const NFC_TAGS = Array.isArray(CMS.nfcTags) ? CMS.nfcTags.filter(t => /^DD\d{3,7}$/.test(t.id)) : [];
+  const altVoor = rel => Object.fromEntries(TALEN.map(t => [t, padVan(t, rel)]));
+  for (const taal of TALEN) {
+    const NP = NFC_PORTAAL[taal], A = NP.act, D = NP.dash;
+    const actPad = padVan(taal, 'nfc/activate/'), dashPad = padVan(taal, 'nfc/dashboard/');
+    const clientCfg = { act: { ...A, akkoord: undefined, hoe: undefined }, dash: D, alg: NP.alg, actPad, dashPad, site: SITE.url };
+    const script = `<script>window.NFCT=${JSON.stringify(clientCfg).replace(/</g, '\\u003c')}</script><script src="/assets/nfc.js?v=${VERSIE}" defer></script>`;
+    const veld = (id, label, html, hulp = '') => `<div class="veld"><label for="${id}">${label}</label>${html}${hulp ? `<p class="veld-hulp" id="h-${id}">${hulp}</p>` : ''}<p class="veld-fout" id="e-${id}" aria-live="polite"></p></div>`;
+    const inp = (id, naam, type, extra = '') => `<input id="${id}" name="${naam}" type="${type}" ${extra} aria-describedby="e-${id} h-${id}">`;
+
+    // Activatie
+    pagina({ taal, pad: actPad, titel: A.titel, beschrijving: A.beschrijving, alt: altVoor('nfc/activate/'), noindex: true, body: `
+<section class="pagina-kop wrap smal"><p class="kicker">Google NFC</p><h1>${esc(A.h1)}</h1><p class="lead">${esc(A.lead)}</p></section>
+<section class="sectie wrap nfc-portaal"><div class="nfc-act-raster">
+  <form class="form kaart form-kaart" data-nfc-activeer novalidate>
+    <p class="nfc-melding" data-ingelogd hidden><span data-ingelogd-tekst></span> <button type="button" class="knop-link" data-uitloggen>${esc(A.nietJij)}</button></p>
+    <h2 class="nfc-stapkop">${esc(A.stickerKop)}</h2>
+    <div class="veld-rij">${veld('a-id', A.id, inp('a-id', 'id', 'text', 'required maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DD001"'), A.idHulp)}
+      ${veld('a-code', A.code, inp('a-code', 'code', 'text', 'required maxlength="16" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"'), A.codeHulp)}</div>
+    <div data-account>
+      <h2 class="nfc-stapkop">${esc(A.accountKop)}</h2>
+      ${veld('a-bedrijf', A.bedrijf, inp('a-bedrijf', 'bedrijf', 'text', 'required minlength="2" maxlength="120" autocomplete="organization"'))}
+      <div class="veld-rij">${veld('a-email', A.email, inp('a-email', 'email', 'email', 'required maxlength="120" autocomplete="email"'))}
+        ${veld('a-wachtwoord', A.wachtwoord, inp('a-wachtwoord', 'wachtwoord', 'password', 'required minlength="10" maxlength="200" autocomplete="new-password"'))}</div>
+      <p class="veld-hulp nfc-hulp-los">${esc(A.wachtwoordHulp)}</p>
+    </div>
+    <h2 class="nfc-stapkop">${esc(A.linkKop)}</h2>
+    ${veld('a-link', A.link, `<div class="nfc-link-rij">${inp('a-link', 'google_link', 'url', 'required maxlength="600" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://g.page/r/…/review"')}<button type="button" class="knop knop-ghost" data-test-link="#a-link">${esc(A.test)}</button></div>`, A.linkHulp)}
+    <div class="veld veld-check"><input id="a-akkoord" name="akkoord" type="checkbox" required aria-describedby="e-a-akkoord"><label for="a-akkoord">${A.akkoord.replace('{privacy}', padVan(taal, PAGINAS.privacy[taal]))}</label><p class="veld-fout" id="e-a-akkoord" aria-live="polite"></p></div>
+    <div class="hp" aria-hidden="true"><label for="a-fax">Fax</label><input id="a-fax" name="fax" tabindex="-1" autocomplete="off"></div>
+    <button class="knop knop-groot" type="submit">${esc(A.knop)} ${ic('pijl')}</button><p class="form-status" role="status" aria-live="polite"></p>
+  </form>
+  <aside class="kaart vlak nfc-hoe"><h2>${esc(A.hoeKop)}</h2><ol>${A.hoe.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    <p class="klein">${esc(A.onafh)}</p><p><a class="knop knop-ghost" href="${dashPad}">${esc(A.dashboard)} ${ic('pijl')}</a></p></aside>
+</div></section>
+${script}` });
+
+    // Klantendashboard
+    const per = Object.entries(D.per).map(([k, v], i) => `<button type="button" data-per="${k}" aria-pressed="${i === 0}">${esc(v)}</button>`).join('');
+    pagina({ taal, pad: dashPad, titel: D.titel, beschrijving: D.beschrijving, alt: altVoor('nfc/dashboard/'), noindex: true, body: `
+<section class="pagina-kop wrap smal"><p class="kicker">Google NFC</p><h1>${esc(D.h1)}</h1><p class="lead">${esc(D.lead)}</p></section>
+<section class="sectie wrap nfc-portaal" data-nfc-dash>
+  <div data-scherm="laden" class="nfc-laden"><span class="nfc-spinner" aria-hidden="true"></span><p data-laden-tekst role="status"></p></div>
+  <form data-scherm="login" class="form kaart form-kaart nfc-smal" hidden novalidate>
+    <h2>${esc(D.loginKop)}</h2>
+    ${veld('d-email', A.email, inp('d-email', 'email', 'email', 'required maxlength="120" autocomplete="username"'))}
+    ${veld('d-ww', D.ww, inp('d-ww', 'wachtwoord', 'password', 'required maxlength="200" autocomplete="current-password"'))}
+    <button class="knop knop-groot" type="submit">${esc(D.inloggen)} ${ic('pijl')}</button><p class="form-status" role="status" aria-live="polite"></p>
+    <p class="klein"><button type="button" class="knop-link" data-naar="vergeten">${esc(D.vergeten)}</button></p>
+    <p class="klein zacht">${esc(D.geenAccount)} <a href="${actPad}">${esc(A.h1)}</a></p>
+  </form>
+  <form data-scherm="vergeten" class="form kaart form-kaart nfc-smal" hidden novalidate>
+    <h2>${esc(D.vergetenKop)}</h2><p class="zacht">${esc(D.vergetenTekst)}</p>
+    ${veld('v-email', A.email, inp('v-email', 'email', 'email', 'required maxlength="120" autocomplete="email"'))}
+    <button class="knop" type="submit">${esc(D.stuur)}</button><p class="form-status" role="status" aria-live="polite"></p>
+    <p class="klein"><button type="button" class="knop-link" data-naar="login">${esc(D.terug)}</button></p>
+  </form>
+  <form data-scherm="reset" class="form kaart form-kaart nfc-smal" hidden novalidate>
+    <h2>${esc(D.resetKop)}</h2>
+    ${veld('r-ww', D.nieuwWw, inp('r-ww', 'wachtwoord', 'password', 'required minlength="10" maxlength="200" autocomplete="new-password"'))}
+    <button class="knop" type="submit">${esc(D.resetKnop)}</button><p class="form-status" role="status" aria-live="polite"></p>
+  </form>
+  <div data-scherm="app" hidden>
+    <div class="nfc-dash-kop"><div><h2 data-hallo></h2><p class="klein zacht" data-email></p></div>
+      <div class="cta-knoppen"><a class="knop" href="${actPad}">${esc(D.nogEen)}</a><button type="button" class="knop knop-ghost" data-uitloggen>${esc(D.uitloggen)}</button></div></div>
+    <div class="nfc-kpis">
+      <div class="kaart vlak nfc-kpi"><span>${esc(D.totaal)}</span><b data-kpi="totaal">0</b></div>
+      <div class="kaart vlak nfc-kpi"><span>${esc(D.d30)}</span><b data-kpi="d30">0</b></div>
+      <div class="kaart vlak nfc-kpi"><span>${esc(D.stickersKop)}</span><b data-kpi="stickers">0</b></div>
+    </div>
+    <div class="kaart vlak nfc-grafiek-kaart">
+      <div class="nfc-grafiek-kop"><h2>${esc(D.grafiekKop)} <small data-grafiek-wie>${esc(D.alle)}</small></h2><div class="nfc-seg" role="group" aria-label="${esc(D.periode)}">${per}</div></div>
+      <div data-grafiek class="nfc-grafiek"></div>
+      <details class="nfc-tabel-details"><summary>${esc(D.tabel)}</summary><div data-grafiek-tabel class="tabel-wrap"></div></details>
+      <p class="klein zacht nfc-noot">${esc(D.noot)}</p>
+    </div>
+    <h2 class="nfc-lijst-kop">${esc(D.stickersKop)}</h2>
+    <div data-lijst class="nfc-lijst"></div>
+    <p class="klein zacht">${esc(D.qrNoot)}</p>
+  </div>
+  <dialog class="nfc-dialoog" data-bewerk aria-labelledby="b-kop"><form class="form" method="dialog" novalidate>
+    <h2 id="b-kop">${esc(D.bewerkKop)} <span data-bewerk-id></span></h2>
+    <div class="veld-rij">${veld('b-naam', D.naam, inp('b-naam', 'naam', 'text', `maxlength="80" placeholder="${esc(D.naamPh)}"`))}${veld('b-vestiging', D.vestiging, inp('b-vestiging', 'vestiging', 'text', `maxlength="80" placeholder="${esc(D.vestigingPh)}"`))}</div>
+    ${veld('b-link', D.link, `<div class="nfc-link-rij">${inp('b-link', 'bestemming', 'url', 'required maxlength="600" inputmode="url" spellcheck="false"')}<button type="button" class="knop knop-ghost" data-test-link="#b-link">${esc(D.test)}</button></div>`, A.linkHulp)}
+    <p class="form-status" role="status" aria-live="polite"></p>
+    <div class="cta-knoppen"><button class="knop" type="submit" value="ok">${esc(D.opslaan)}</button><button class="knop knop-ghost" type="button" data-sluit>${esc(D.annuleer)}</button></div>
+  </form></dialog>
+</section>
+${script}` });
+  }
+
+  // Vaste link per sticker: https://digitaldirect.be/nfc/DD001 — de bestemming staat erin "ingebakken" (snel, ook als de API slaapt)
+  // en wordt bij een wakkere API nog even gecontroleerd, zodat een gewijzigde link meteen werkt.
+  const TT = Object.fromEntries(TALEN.map(t => [t, { ...NFC_PORTAAL[t].tag, wekken: NFC_PORTAAL[t].alg.wekken, act: padVan(t, 'nfc/activate/') }]));
+  const stickerPagina = tag => `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigitalDirect · Google Review</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#050914">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="preconnect" href="${SITE.api}">
+<style>html{background:#050914;color:#f4f7ff;font:400 17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center}main{max-width:420px}.logo{font-weight:700;font-size:20px;margin:0 0 28px}.logo b{color:#5aa0ff}.sp{width:36px;height:36px;margin:0 auto 18px;border:3px solid rgba(148,178,255,.25);border-top-color:#2f7bff;border-radius:50%;animation:d 0.8s linear infinite}@keyframes d{to{transform:rotate(1turn)}}h1{font-size:22px;margin:0 0 10px}p{color:#a9b6d3;margin:0 0 20px}a.k{display:inline-block;background:#2f7bff;color:#fff;text-decoration:none;font-weight:600;padding:13px 22px;border-radius:12px}@media (prefers-reduced-motion:reduce){.sp{animation:none}}</style>
+</head><body><main><p class="logo">Digital<b>Direct</b></p><div id="sp" class="sp" aria-hidden="true"></div><h1 id="h"></h1><p id="t"></p><p id="k"></p><noscript><p>JavaScript is nodig om door te gaan.</p></noscript></main>
+<script>window.NFC=${JSON.stringify({ api: SITE.api, id: tag ? tag.id : '', s: tag ? tag.s : '', b: tag && tag.s === 'actief' ? tag.b : '', t: TT }).replace(/</g, '\\u003c')};
+(function(){var C=window.NFC,q=new URLSearchParams(location.search),id=C.id;if(!id){var m=(q.get('id')||'').toUpperCase();if(/^DD\\d{3,7}$/.test(m))id=m}
+var L=(navigator.language||'nl').slice(0,2).toLowerCase(),T=C.t[L]||C.t.nl;document.documentElement.lang=C.t[L]?L:'nl';
+var bron=q.get('bron')==='qr'?'qr':'nfc',g=function(i){return document.getElementById(i)};g('h').textContent=T.laden;
+if(!id){location.replace('/google-nfc/');return}
+function toon(h,t,knop,href){g('sp').style.display='none';g('h').textContent=h;g('t').textContent=t||'';g('k').innerHTML='';if(knop){var a=document.createElement('a');a.className='k';a.href=href;a.textContent=knop;g('k').appendChild(a)}}
+function ok(u){return /^https:\\/\\/[^\\s"<>]+$/.test(u||'')}
+function ga(u){try{if(navigator.sendBeacon)navigator.sendBeacon(C.api+'/api/nfc/scan/'+id+'?bron='+bron)}catch(e){}location.replace(u)}
+function verwerk(s,b){if(s==='actief'&&ok(b))return ga(b);if(s==='niet-geactiveerd')return toon(T.nietActief,T.nietActiefTekst,T.activeer,T.act+'?id='+id);if(s==='geblokkeerd'||s==='gedeactiveerd'||s==='onbekend')return toon(T.geblokkeerd,T.geblokkeerdTekst);toon(T.fout,'',T.opnieuw,location.href)}
+function haal(ms){var c=window.AbortController?new AbortController():null,tm=c&&setTimeout(function(){c.abort()},ms);return fetch(C.api+'/api/nfc/tag/'+id,{cache:'no-store',signal:c&&c.signal}).then(function(r){clearTimeout(tm);if(!r.ok&&r.status!==404)throw 0;return r.json()})}
+if(C.s==='actief'&&C.b){haal(1200).then(function(j){verwerk(j.status,j.bestemming)},function(){verwerk(C.s,C.b)})}
+else{var w=setTimeout(function(){g('t').textContent=T.wekken},3000);haal(70000).then(function(j){clearTimeout(w);verwerk(j.status,j.bestemming)},function(){clearTimeout(w);toon(T.fout,'',T.opnieuw,location.href)})}})();</script></body></html>`;
+  schrijf('/nfc/', stickerPagina(null));
+  for (const t of NFC_TAGS) schrijf(`/nfc/${t.id}/`, stickerPagina(t));
+  schrijf('/admin/nfc/', doorsturenVroeg(SITE.api + '/admin/#nfc-tags', 'DigitalDirect beheer · NFC'));
+  console.log(`NFC: ${NFC_TAGS.length} stickerpagina's`);
+}
+
 // ---------------- 404, admin, redirects
 {
   const T = UI.nl;
   const k = kop({ taal: 'nl', pad: '/404.html', titel: T.nietGevonden.titel, beschrijving: T.nietGevonden.tekst, noindex: true });
-  schrijf('/404.html', k.html + header('nl', '', null) + `<section class="pagina-kop wrap smal"><h1>${T.nietGevonden.h1}</h1><p class="lead">${T.nietGevonden.tekst}</p><p class="hero-knoppen"><a class="knop" href="/">Home</a><a class="knop knop-ghost" href="/diensten/">${T.allesDiensten}</a><a class="knop knop-ghost" href="/en/">English</a><a class="knop knop-ghost" href="/fr/">Français</a></p></section>` + footer('nl'));
+  const nfc404 = `<script>(function(){var m=/^\\/nfc\\/(dd\\d{3,7})\\/?$/i.exec(location.pathname);if(m)location.replace('/nfc/?id='+m[1].toUpperCase()+(location.search?'&'+location.search.slice(1):''))})()</script>`;
+  schrijf('/404.html', k.html.replace('</head>', nfc404 + '</head>') + header('nl', '', null) + `<section class="pagina-kop wrap smal"><h1>${T.nietGevonden.h1}</h1><p class="lead">${T.nietGevonden.tekst}</p><p class="hero-knoppen"><a class="knop" href="/">Home</a><a class="knop knop-ghost" href="/diensten/">${T.allesDiensten}</a><a class="knop knop-ghost" href="/en/">English</a><a class="knop knop-ghost" href="/fr/">Français</a></p></section>` + footer('nl'));
 }
 const doorsturen = (doel, titel = 'DigitalDirect') => `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>${esc(titel)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${esc(doel)}"><meta http-equiv="refresh" content="0; url=${esc(doel)}"><script>location.replace(${JSON.stringify(doel)})</script></head><body><p><a href="${esc(doel)}">${esc(doel)}</a></p></body></html>`;
 schrijf('/admin/', doorsturen(SITE.api + '/admin', 'DigitalDirect beheer'));

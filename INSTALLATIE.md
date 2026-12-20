@@ -212,3 +212,18 @@ cd digitaldirect && python3 -m http.server 8780
 ```
 
 Het databaseschema staat in `weblity-beheer/lib/db.js` en wordt bij het opstarten automatisch aangemaakt of bijgewerkt.
+
+## 13. Dynamische NFC-stickers en Stripe (optioneel)
+
+1. **Stickers aanmaken**:
+   1. Beheer → NFC-stickers → kies een aantal → Aanmaken.
+   2. Er wordt meteen een CSV met `id;activatiecode;link;qr` gedownload. Bewaar die veilig: de codes zijn later niet meer te zien.
+2. **Stickers programmeren** (één keer, met een gratis app zoals NFC Tools): schrijf per sticker een URL-record met de link uit de CSV, bv. `https://digitaldirect.be/nfc/DD001`. Stop het kaartje met ID en activatiecode bij de sticker.
+3. **De klant activeert** op `digitaldirect.be/nfc/activate/` en beheert alles in `digitaldirect.be/nfc/dashboard/`.
+4. **Snellere bijwerking van de stickerpagina's**: stel bij Instellingen → Koppelingen de *Render Deploy Hook van de website* in. Na een activatie of linkwijziging bouwt de site zich dan na ± 1 minuut opnieuw op.
+5. **Stripe** (pas wanneer het bedrijf officieel in orde is; laat een ouder het account op naam van het bedrijf aanmaken):
+   1. stripe.com → account → zet **Test mode** aan.
+   2. Developers → API keys → kopieer de *Secret key* (`sk_test_…`) → Beheer → Instellingen → Koppelingen → *Stripe geheime sleutel*.
+   3. Developers → Webhooks → *Add endpoint*: `https://weblity-beheer.onrender.com/api/stripe/webhook`, events `checkout.session.completed` en `checkout.session.async_payment_succeeded` → kopieer het *Signing secret* (`whsec_…`) → Koppelingen → *Stripe webhook-geheim*.
+   4. Test een bestelling met testkaart `4242 4242 4242 4242`. In Beheer → Google NFC moet de bestelling op "Betaald" komen.
+   5. Pas daarna live: zet `NFC_STRIPE_LIVE=1` in Render → weblity-beheer → Environment en vervang de sleutels door de live-versies. Bespreek eerst met je boekhouder of de prijzen incl. of excl. btw zijn.

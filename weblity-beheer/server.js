@@ -15,6 +15,7 @@ import * as webpush from 'web-push';
 import { maakDb, maakTabellen } from './lib/db.js';
 import { registreerV2, boekingAlsLead } from './lib/v2.js';
 import { registreerNfc } from './lib/nfc.js';
+import { registreerNfcTags } from './lib/nfc-tags.js';
 import { laadConfig } from './lib/config.js';
 import { stuurMail, stuurKlantMail } from './lib/mail.js';
 import { boekingBevestiging } from './lib/mailsjabloon.js';
@@ -240,7 +241,7 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 // Bezoekers sturen kleine formulieren; het beheer mag grotere teksten sturen (blogartikels).
 const jsonKlein = express.json({ limit: '20kb' }), jsonGroot = express.json({ limit: '300kb' });
-app.use((req, res, next) => (req.path.startsWith('/api/beheer/') ? jsonGroot : jsonKlein)(req, res, next));
+app.use((req, res, next) => (req.path === '/api/stripe/webhook' ? express.raw({ type: '*/*', limit: '200kb' }) : req.path.startsWith('/api/beheer/') ? jsonGroot : jsonKlein)(req, res, next));
 
 app.use((req, res, next) => {
   res.set({
@@ -263,7 +264,7 @@ function openbaar(req, res, next) {
     res.set({ 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' });
   }
   if (req.method === 'OPTIONS') {
-    res.set({ 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' });
+    res.set({ 'Access-Control-Allow-Methods': 'GET, POST, PATCH', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' });
     return res.sendStatus(204);
   }
   next();
@@ -838,7 +839,8 @@ app.post('/api/beheer/seo/reviews', async (req, res) => {
 });
 
 registreerV2(app, { db, tekst, rem, nu, plusDagen, openbaar, stuurMelding, SITE_URL: SITE_URL_V2 });
-registreerNfc(app, { db, tekst, rem, openbaar, stuurMelding });
+registreerNfc(app, { db, tekst, rem, openbaar, stuurMelding, SITE_URL: SITE_URL_V2 });
+registreerNfcTags(app, { db, tekst, rem, openbaar, SITE_URL: SITE_URL_V2 });
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 app.get('/', (req, res) => res.redirect(302, '/admin/'));

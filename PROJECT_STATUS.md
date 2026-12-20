@@ -250,3 +250,65 @@ Daarna opgelost: contrast van de laag-knop en de header-CTA, linktekst "More inf
 - **Nieuwe tabellen**: `nfc_bestellingen` en `nfc_voorraad`. Ze worden automatisch aangemaakt bij het opstarten.
 - **Formulieren algemeen**: een foutmelding verdwijnt nu al tijdens het typen. Vroeger verdween ze pas bij het verlaten van het veld; daardoor schoof de verzendknop weg en ging de klik verloren.
 - **Nog in te vullen door de eigenaar**: inkoopprijs per sticker, beginvoorraad en eventueel levertijd en productfoto. Er is nog geen echte productfoto: de pagina toont een illustratie.
+
+## Smart NFC-platform: dynamische stickers (20-12-2026)
+
+Elke sticker heeft nu een **vaste, unieke link** (`https://digitaldirect.be/nfc/DD001`). Waar die naartoe stuurt, kan achteraf veranderen zonder de sticker opnieuw te programmeren.
+
+- **Routes**
+  - `/google-nfc/`: productpagina (bestaand).
+  - `/nfc/activate/`: activeren (ook `/en/…` en `/fr/…`).
+  - `/nfc/DD001`: de stickerlink.
+  - `/nfc/dashboard/`: klantendashboard.
+  - `/admin/nfc/` → Beheer → **NFC-stickers**.
+  - Backend:
+    - `/api/nfc/*`
+    - `/nfc/r/:id`: echte 302, als alternatief.
+    - `/api/nfc/qr/:id.svg|png`
+    - `/api/beheer/nfc-tags*`
+    - `/api/stripe/webhook`
+- **Doorsturen**
+  - Elke stickerpagina is een kleine statische pagina met de bestemming al ingebakken: snel, en werkt ook als de gratis server slaapt.
+  - Is de API wakker, dan controleert de pagina de link (max. 1,2 s). Daardoor werkt een gewijzigde link meteen.
+  - Is de server koud, dan gebruikt de pagina de ingebakken link. Die is pas na een nieuwe build bijgewerkt (automatisch als de Deploy Hook ingesteld is).
+  - Stickers zonder eigen pagina (net aangemaakt) gaan via de 404-pagina naar `/nfc/?id=…` en vragen de status live op.
+  - Niet-geactiveerd: nette melding met een knop "activeren". Geblokkeerd of gedeactiveerd: neutrale melding.
+- **Openingen**
+  - Anoniem: alleen sticker, tijdstip en bron (nfc/qr).
+  - Geen IP, geen cookies, geen toestel.
+  - Bots en linkvoorbeelden (WhatsApp, curl …) tellen niet mee.
+  - Dashboard en beheer zeggen er duidelijk bij: openingen ≠ reviews.
+- **Activatie**
+  - Sticker-ID plus geheime eenmalige code van 12 tekens (60 bits, gehasht met scrypt).
+  - Een ID alleen is nooit genoeg.
+  - Na 10 foute codes wordt de sticker vergrendeld, en er geldt een rate limit per IP.
+  - Een onbekende sticker en een foute code geven dezelfde melding.
+  - Alleen gevalideerde Google-links (https, Google-domeinen, g.page, goo.gl), zodat de stickers niet als open redirect te misbruiken zijn.
+- **Klantaccounts**
+  - E-mail plus wachtwoord (scrypt), sessietoken van 30 dagen (alleen de hash staat in de DB) via de Authorization-header, dus geen CSRF.
+  - Wachtwoord vergeten via een maillink van 1 uur.
+  - Eigenaarscontrole: andermans sticker geeft 404.
+  - Dashboard: naam en vestiging per sticker, link wijzigen en testen, QR (SVG/PNG, dezelfde vaste link), link kopiëren, grafiek per dag/week/maand met tabelweergave, en meerdere stickers per account.
+- **Beheer → NFC-stickers**
+  - KPI's: voorraad, verkocht/geactiveerd, omzet en brutowinst (verkoop − inkoop per sticker), openingen; plus een grafiek over 30 dagen.
+  - Aanmaken per 1/10/50/100/1000. De codes verschijnen één keer en worden meteen als CSV gedownload.
+  - Zoeken en filteren; link kopiëren; QR; CSV-export (zonder codes).
+  - Per sticker: status (Op voorraad → Verkocht → Geactiveerd → Geblokkeerd/Gedeactiveerd), eigenaar, link, prijzen, bestelling, nieuwe code, ontkoppelen.
+  - Klantaccounts (de)activeren.
+- **Stripe**: Checkout plus webhook, standaard uit.
+  - Zodra `STRIPE_SECRET_KEY` (sk_test_…) en `STRIPE_WEBHOOK_SECRET` ingesteld zijn (Instellingen → Koppelingen of Render), gaat de klant na het bestelformulier naar Stripe.
+  - Een bestelling wordt pas "betaald" na een webhook met geldige handtekening (≤ 5 min oud) en als sessie, bedrag en munt kloppen met de database. Dit verloopt idempotent.
+  - De klant krijgt pas dan de bevestigingsmail "betaling ontvangen".
+  - Live-sleutels worden geweigerd tot `NFC_STRIPE_LIVE=1` in Render staat.
+  - Zonder sleutels blijft alles werken zoals voorheen (betaling via overschrijving).
+- **Nieuwe tabellen**: `nfc_klanten`, `nfc_sessies`, `nfc_tags`, `nfc_activatiecodes` (gehasht), `nfc_scans`, `nfc_bestelregels`. Er is ook een extra kolom `stripe_sessie` en `betaling` in `nfc_bestellingen`. Alles wordt automatisch aangemaakt.
+- **Getest (lokaal, Postgres en browser)**:
+  - Activatie: fout, juist, dubbel, ingelogd, bestaand e-mailadres met fout wachtwoord.
+  - Redirects: actief, QR, niet-geactiveerd, geblokkeerd, onbekend, kleine letters via 404.
+  - Openingen tellen; QR SVG/PNG.
+  - Dashboard: login, fout wachtwoord, logout, vergeten, bewerken, slechte link geweigerd, 404 op andermans sticker, statistieken dag/week/maand.
+  - Beheer: aanmaken plus CSV, blokkeren en terug activeren, 401 zonder login.
+  - Stripe-webhook: foute handtekening, te oud, fout bedrag, foute sessie, geldig, herhaling.
+  - Geen horizontaal scrollen op mobiel.
+- **Niet getest**: een echte Stripe-betaling. Daarvoor is een Stripe-account nodig, en api.stripe.com is niet bereikbaar vanaf de testomgeving.
+- **Beperking**: het gratis Render-plan slaapt na 15 min. Actieve stickers sturen toch meteen door (ingebakken link). Alleen nieuw geactiveerde stickers en het dashboard kunnen tot ~1 min wachten bij de eerste opening. Oplossing zonder kosten: een gratis externe pinger. Met kosten: het Starter-plan ($7/maand), alleen met toestemming.

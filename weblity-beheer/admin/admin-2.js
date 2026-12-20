@@ -476,6 +476,8 @@
     RESEND_API_KEY: 'resend.com → gratis account (3.000 mails/maand) → API Keys → Create. Zonder eigen domein kun je als afzender "onboarding@resend.dev" gebruiken (alleen naar je eigen adres).',
     MAIL_FROM: 'Bv. "DigitalDirect <meldingen@digitaldirect.be>" (domein eerst verifiëren in Resend) of "onboarding@resend.dev".',
     MAIL_TO: 'Het adres waar je een mail wilt krijgen bij elke nieuwe aanvraag.',
+    STRIPE_SECRET_KEY: 'Optioneel. stripe.com → account op naam van het bedrijf (laat een ouder dit aanmaken) → Developers → API keys → Secret key. Begin met sk_test_ (Test Mode). Zonder sleutel blijft bestellen werken met betaling via overschrijving.',
+    STRIPE_WEBHOOK_SECRET: 'Stripe → Developers → Webhooks → Add endpoint: https://weblity-beheer.onrender.com/api/stripe/webhook met de events checkout.session.completed en checkout.session.async_payment_succeeded → Signing secret (whsec_…).',
     SITE_DEPLOY_HOOK: 'Render → de statische site "digitaldirect" → Settings → Deploy Hook → kopiëren. Daarmee start de knop Publiceren een nieuwe build.',
   };
   VIEWS.instellingen = async () => {

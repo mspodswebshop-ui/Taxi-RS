@@ -214,3 +214,4 @@ img.mini { width: 96px; height: 60px; object-fit: cover; border-radius: 8px; bac
 .stapel label:not(.check) { display: grid; gap: 4px; font-size: .9rem; color: var(--tekst-2); }
 .geo-ja { border: 0; padding: 0; margin: 0; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
 .geo-ja legend { font-size: .9rem; color: var(--tekst-2); padding: 0; margin-bottom: 6px; width: 100%; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; }

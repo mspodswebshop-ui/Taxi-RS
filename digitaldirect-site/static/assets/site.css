@@ -499,3 +499,77 @@ input[type="range"] { width: 100%; accent-color: var(--blauw); height: 28px; }
 .nfc-cross-lijst li { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--lijn-2); color: var(--zacht); font-size: .95rem; }
 .nfc-cross-lijst b { color: var(--tekst); margin-right: 4px; }
 .nfc-onafh { padding-block: 10px 40px; color: var(--stil); }
+
+/* ---------- Dynamische NFC-stickers: activatie & dashboard ---------- */
+.nfc-portaal { padding-top: 28px; }
+.nfc-act-raster { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.nfc-stapkop { font-size: 1.08rem; margin: 18px 0 10px; }
+.nfc-stapkop:first-of-type { margin-top: 0; }
+.nfc-hulp-los { margin: -4px 0 10px; }
+.nfc-link-rij { display: flex; gap: 8px; }
+.nfc-link-rij input { flex: 1; min-width: 0; }
+.nfc-link-rij .knop { flex: none; min-height: 48px; }
+.nfc-melding { padding: 12px 14px; margin: 0 0 16px; border-radius: var(--radius-k); background: rgba(47,123,255,.12); border: 1px solid rgba(90,160,255,.3); font-size: .93rem; }
+.nfc-hoe ol { padding-left: 20px; margin: 0 0 16px; color: var(--zacht); }
+.nfc-hoe li { margin-bottom: 8px; }
+.nfc-hoe h2 { font-size: 1.15rem; margin-top: 0; }
+.nfc-smal { max-width: 460px; margin: 0 auto; }
+.nfc-laden { text-align: center; padding: 40px 0; color: var(--zacht); }
+.nfc-spinner { display: block; width: 34px; height: 34px; margin: 0 auto 14px; border: 3px solid var(--lijn-2); border-top-color: var(--blauw); border-radius: 50%; animation: nfc-draai .8s linear infinite; }
+@keyframes nfc-draai { to { transform: rotate(1turn); } }
+.nfc-dash-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+.nfc-dash-kop h2 { margin: 0; }
+.nfc-dash-kop p { margin: 2px 0 0; }
+.nfc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.nfc-kpi { padding: 18px 20px; }
+.nfc-kpi span { display: block; color: var(--zacht); font-size: .88rem; }
+.nfc-kpi b { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.nfc-grafiek-kaart { padding: 20px; margin-bottom: 28px; }
+.nfc-grafiek-kop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.nfc-grafiek-kop h2 { font-size: 1.15rem; margin: 0; }
+.nfc-grafiek-kop small { color: var(--zacht); font-weight: 500; }
+.nfc-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px var(--lijn); }
+.nfc-seg button { border: 0; background: none; color: var(--zacht); font: inherit; font-size: .88rem; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.nfc-seg button[aria-pressed="true"] { background: var(--vlak-2); color: var(--tekst); }
+.nfc-grafiek { position: relative; min-height: 120px; }
+.nfc-grafiek svg { display: block; width: 100%; height: auto; overflow: visible; }
+.nfc-grafiek .raster { stroke: var(--lijn); stroke-width: 1; }
+.nfc-grafiek .as { stroke: var(--lijn-2); stroke-width: 1; }
+.nfc-grafiek .as-tekst { fill: var(--stil); font-size: 11px; font-variant-numeric: tabular-nums; }
+.nfc-grafiek .staaf { fill: var(--blauw); }
+.nfc-grafiek .hit { fill: transparent; outline: none; }
+.nfc-grafiek .hit:hover, .nfc-grafiek .hit:focus-visible { fill: rgba(148,178,255,.08); }
+.nfc-tip { position: absolute; z-index: 2; width: 140px; padding: 8px 10px; border-radius: 10px; background: var(--vlak-2); border: 1px solid var(--lijn-2); font-size: .82rem; display: grid; gap: 2px; pointer-events: none; box-shadow: var(--schaduw); }
+.nfc-tip[hidden] { display: none; }
+.nfc-tabel-details { margin-top: 10px; }
+.nfc-tabel-details summary { cursor: pointer; color: var(--blauw-2); font-size: .9rem; }
+.nfc-tabel-details table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+.nfc-tabel-details th, .nfc-tabel-details td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--lijn); }
+.nfc-tabel-details td:not(:first-child), .nfc-tabel-details th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.nfc-noot { margin: 12px 0 0; }
+.nfc-lijst-kop { font-size: 1.2rem; }
+.nfc-lijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-bottom: 12px; }
+.nfc-tag { padding: 20px; display: grid; gap: 10px; align-content: start; }
+.nfc-tag.nieuw { box-shadow: 0 0 0 2px var(--blauw); }
+.nfc-tag-kop { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.nfc-tag h3 { margin: 0; font-size: 1.08rem; }
+.nfc-tag-kop p { margin: 2px 0 0; }
+.nfc-tag-link { word-break: break-all; margin: 0; }
+.nfc-tag-cijfers { margin: 0; }
+.nfc-tag-cijfers b { font-variant-numeric: tabular-nums; }
+.nfc-tag-knoppen { display: flex; flex-wrap: wrap; gap: 6px; }
+.nfc-tag-url { margin: 0; word-break: break-all; }
+.nfc-badge { flex: none; font-size: .78rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.06); color: var(--zacht); }
+.nfc-badge.s-actief { background: rgba(61,220,151,.14); color: var(--goed); }
+.nfc-badge.s-geblokkeerd, .nfc-badge.s-gedeactiveerd { background: rgba(255,107,129,.14); color: var(--fout); }
+.nfc-dialoog { width: min(560px, calc(100vw - 32px)); padding: 24px; border-radius: var(--radius); border: 1px solid var(--lijn-2); background: var(--vlak); color: var(--tekst); }
+.nfc-dialoog::backdrop { background: rgba(2,6,16,.7); }
+.nfc-dialoog h2 { margin-top: 0; font-size: 1.2rem; }
+.nfc-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; z-index: 90; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: var(--vlak-2); border: 1px solid var(--lijn-2); transition: opacity .2s, transform .2s; pointer-events: none; }
+.nfc-toast.aan { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 860px) { .nfc-act-raster { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .nfc-kpis { grid-template-columns: 1fr 1fr; } .nfc-kpis .nfc-kpi:last-child { grid-column: 1 / -1; } .nfc-link-rij { flex-direction: column; } .nfc-kpi b { font-size: 1.5rem; } }
+.nfc-portaal .zacht, .nfc-dialoog .zacht, .nfc-tip .zacht { color: var(--zacht); }
+.knop-link { background: none; border: 0; padding: 0; font: inherit; color: var(--blauw-2); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.nfc-tabel-details .tabel-wrap { border: 0; background: none; }
+.nfc-portaal [hidden] { display: none !important; }

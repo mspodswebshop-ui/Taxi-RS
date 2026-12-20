@@ -296,7 +296,9 @@ const N = {
     intro: 'We hebben je bestelling van Google Review NFC-stickers goed ontvangen. Je hoeft nu nog niets te betalen: we controleren eerst je gegevens en sturen je dan de betaalgegevens.',
     nr: 'Bestelling', bedrijf: 'Bedrijf', aantal: 'Stickers', pakketten: 'Pakketten', bedrag: 'Totaal', verzend: 'waarvan verzending', adres: 'Levering', google: 'Google-profiel', geenGoogle: 'Zoeken we zelf op',
     stappenKop: 'Zo gaat het verder',
-    stappen: ['We zoeken de juiste reviewlink van je Google Bedrijfsprofiel op en bevestigen je bestelling.', 'Je ontvangt de betaalgegevens. Na betaling programmeren we je stickers en testen we ze.', 'We versturen de stickers naar je leveringsadres.'],
+    stappen: ['We zoeken de juiste reviewlink van je Google Bedrijfsprofiel op en bevestigen je bestelling.', 'Je ontvangt de betaalgegevens. Na betaling testen we je stickers.', 'We versturen de stickers met een persoonlijke activatiecode. Daarmee koppel je ze zelf aan je reviewlink en volg je de openingen in je dashboard.'],
+    betaaldIntro: 'Je betaling is ontvangen. Bedankt! We maken je stickers klaar.', betaaldLabel: 'Betaling ontvangen',
+    stappenBetaald: ['We testen je stickers en maken ze klaar voor verzending.', 'Je ontvangt de stickers met een persoonlijke activatiecode.', 'Activeer ze op digitaldirect.be/nfc/activate/ en volg de openingen in je dashboard. De reviewlink kan je altijd zelf wijzigen.'],
     levertijd: t => `Verwachte levertijd: ${t}.`,
     onafh: 'DigitalDirect is een onafhankelijk bedrijf en niet verbonden aan Google. Vraag je klanten altijd om een eerlijke review, positief of negatief.',
     dringend: 'Vragen? Bel of WhatsApp', antwoord: 'Je kan ook gewoon op deze mail antwoorden.', groet: 'Tot snel,',
@@ -308,7 +310,9 @@ const N = {
     intro: 'We have received your order for Google Review NFC stickers. You don’t need to pay anything yet: we first check your details and then send you the payment details.',
     nr: 'Order', bedrijf: 'Business', aantal: 'Stickers', pakketten: 'Packs', bedrag: 'Total', verzend: 'incl. shipping', adres: 'Delivery', google: 'Google profile', geenGoogle: 'We’ll look it up',
     stappenKop: 'What happens next',
-    stappen: ['We look up the correct review link of your Google Business Profile and confirm your order.', 'You receive the payment details. After payment we program and test your stickers.', 'We ship the stickers to your delivery address.'],
+    stappen: ['We look up the correct review link of your Google Business Profile and confirm your order.', 'You receive the payment details. After payment we test your stickers.', 'We ship the stickers with a personal activation code. With it you link them to your review link yourself and follow the opens in your dashboard.'],
+    betaaldIntro: 'Your payment has been received. Thank you! We are preparing your stickers.', betaaldLabel: 'Payment received',
+    stappenBetaald: ['We test your stickers and get them ready for shipping.', 'You receive the stickers with a personal activation code.', 'Activate them at digitaldirect.be/en/nfc/activate/ and follow the opens in your dashboard. You can change the review link yourself at any time.'],
     levertijd: t => `Expected delivery time: ${t}.`,
     onafh: 'DigitalDirect is an independent company and is not affiliated with Google. Always ask your customers for an honest review, positive or negative.',
     dringend: 'Questions? Call or WhatsApp', antwoord: 'You can also simply reply to this email.', groet: 'Speak soon,',
@@ -320,7 +324,9 @@ const N = {
     intro: 'Nous avons bien reçu votre commande d’autocollants Google Review NFC. Vous n’avez rien à payer pour l’instant : nous vérifions d’abord vos données, puis nous vous envoyons les informations de paiement.',
     nr: 'Commande', bedrijf: 'Entreprise', aantal: 'Autocollants', pakketten: 'Packs', bedrag: 'Total', verzend: 'dont livraison', adres: 'Livraison', google: 'Fiche Google', geenGoogle: 'Nous la cherchons',
     stappenKop: 'La suite',
-    stappen: ['Nous cherchons le bon lien d’avis de votre fiche d’établissement Google et confirmons votre commande.', 'Vous recevez les informations de paiement. Après paiement, nous programmons et testons vos autocollants.', 'Nous envoyons les autocollants à votre adresse de livraison.'],
+    stappen: ['Nous cherchons le bon lien d’avis de votre fiche d’établissement Google et confirmons votre commande.', 'Vous recevez les informations de paiement. Après paiement, nous testons vos autocollants.', 'Nous envoyons les autocollants avec un code d’activation personnel. Vous les reliez vous-même à votre lien d’avis et suivez les ouvertures dans votre tableau de bord.'],
+    betaaldIntro: 'Votre paiement a bien été reçu. Merci ! Nous préparons vos autocollants.', betaaldLabel: 'Paiement reçu',
+    stappenBetaald: ['Nous testons vos autocollants et les préparons pour l’envoi.', 'Vous recevez les autocollants avec un code d’activation personnel.', 'Activez-les sur digitaldirect.be/fr/nfc/activate/ et suivez les ouvertures dans votre tableau de bord. Vous pouvez modifier le lien d’avis à tout moment.'],
     levertijd: t => `Délai de livraison prévu : ${t}.`,
     onafh: 'DigitalDirect est une entreprise indépendante, sans lien avec Google. Demandez toujours à vos clients un avis honnête, positif ou négatif.',
     dringend: 'Des questions ? Appelez ou envoyez un WhatsApp au', antwoord: 'Vous pouvez aussi répondre à cet e-mail.', groet: 'À bientôt,',
@@ -328,8 +334,9 @@ const N = {
   },
 };
 
-export function nfcBevestiging({ id, naam, bedrijf, aantal, pakTekst, bedrag, verzend, adres, google, levertijd, taal }) {
-  const t = N[taal] || N.nl, lang = N[taal] ? taal : 'nl';
+export function nfcBevestiging({ id, naam, bedrijf, aantal, pakTekst, bedrag, verzend, adres, google, levertijd, taal, betaald = false }) {
+  const t0 = N[taal] || N.nl, lang = N[taal] ? taal : 'nl';
+  const t = betaald ? { ...t0, intro: t0.betaaldIntro, ontvangen: t0.betaaldLabel, stappen: t0.stappenBetaald } : t0;
   const euro = c => '€ ' + (c / 100).toLocaleString(t.intl, { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
   const voornaam = String(naam).trim().split(/\s+/)[0] || naam;
   const onderwerp = t.onderwerp(id);

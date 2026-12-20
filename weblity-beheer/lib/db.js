@@ -114,6 +114,30 @@ export async function maakTabellen(db) {
   await q(`CREATE TABLE IF NOT EXISTS nfc_voorraad (id BIGSERIAL PRIMARY KEY, tijd TIMESTAMPTZ NOT NULL DEFAULT now(), aantal INTEGER NOT NULL,
     reden TEXT NOT NULL DEFAULT '', kost_cent INTEGER NOT NULL DEFAULT 0, bestelling_id BIGINT REFERENCES nfc_bestellingen(id) ON DELETE SET NULL)`);
 
+  // ---------- Dynamische NFC-stickers: klanten, stickers, activatiecodes, openingen, bestelregels ----------
+  await q(`ALTER TABLE nfc_bestellingen ADD COLUMN IF NOT EXISTS stripe_sessie TEXT NOT NULL DEFAULT ''`);
+  await q(`ALTER TABLE nfc_bestellingen ADD COLUMN IF NOT EXISTS betaling TEXT NOT NULL DEFAULT 'manueel'`);
+  await q(`CREATE TABLE IF NOT EXISTS nfc_bestelregels (id BIGSERIAL PRIMARY KEY, bestelling_id BIGINT NOT NULL REFERENCES nfc_bestellingen(id) ON DELETE CASCADE,
+    pakket TEXT NOT NULL, aantal INTEGER NOT NULL, stickers INTEGER NOT NULL, prijs_cent INTEGER NOT NULL)`);
+  await q(`CREATE TABLE IF NOT EXISTS nfc_klanten (id BIGSERIAL PRIMARY KEY, aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now(), email TEXT NOT NULL UNIQUE,
+    wachtwoord TEXT NOT NULL, bedrijf TEXT NOT NULL DEFAULT '', taal TEXT NOT NULL DEFAULT 'nl', actief BOOLEAN NOT NULL DEFAULT true,
+    laatst_ingelogd TIMESTAMPTZ, reset_hash TEXT, reset_tot TIMESTAMPTZ)`);
+  await q(`CREATE TABLE IF NOT EXISTS nfc_sessies (token_hash TEXT PRIMARY KEY, klant_id BIGINT NOT NULL REFERENCES nfc_klanten(id) ON DELETE CASCADE,
+    aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now(), verloopt TIMESTAMPTZ NOT NULL)`);
+  await q(`CREATE SEQUENCE IF NOT EXISTS nfc_tag_nr START 1`);
+  await q(`CREATE TABLE IF NOT EXISTS nfc_tags (id TEXT PRIMARY KEY, aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now(), bijgewerkt TIMESTAMPTZ NOT NULL DEFAULT now(),
+    status TEXT NOT NULL DEFAULT 'voorraad', klant_id BIGINT REFERENCES nfc_klanten(id) ON DELETE SET NULL, bedrijf TEXT NOT NULL DEFAULT '',
+    naam TEXT NOT NULL DEFAULT '', vestiging TEXT NOT NULL DEFAULT '', bestemming TEXT NOT NULL DEFAULT '', geactiveerd_op TIMESTAMPTZ,
+    inkoop_cent INTEGER NOT NULL DEFAULT 0, verkoop_cent INTEGER NOT NULL DEFAULT 0, bestelling_id BIGINT REFERENCES nfc_bestellingen(id) ON DELETE SET NULL,
+    notitie TEXT NOT NULL DEFAULT '', openingen INTEGER NOT NULL DEFAULT 0)`);
+  await q(`CREATE TABLE IF NOT EXISTS nfc_activatiecodes (tag_id TEXT PRIMARY KEY REFERENCES nfc_tags(id) ON DELETE CASCADE, code_hash TEXT NOT NULL,
+    aangemaakt TIMESTAMPTZ NOT NULL DEFAULT now(), gebruikt_op TIMESTAMPTZ, mislukt INTEGER NOT NULL DEFAULT 0)`);
+  // Openingen: alleen sticker, tijdstip en bron (nfc/qr). Geen IP-adres, geen toestel, geen cookies.
+  await q(`CREATE TABLE IF NOT EXISTS nfc_scans (id BIGSERIAL PRIMARY KEY, tag_id TEXT NOT NULL REFERENCES nfc_tags(id) ON DELETE CASCADE,
+    tijd TIMESTAMPTZ NOT NULL DEFAULT now(), bron TEXT NOT NULL DEFAULT 'nfc')`);
+  await q(`CREATE INDEX IF NOT EXISTS nfc_scans_tag_tijd ON nfc_scans (tag_id, tijd)`);
+  await q(`CREATE INDEX IF NOT EXISTS nfc_tags_klant ON nfc_tags (klant_id)`);
+
   // Alleen de allereerste keer vullen: wat je later verwijdert, komt niet terug.
   const { rows: [{ n }] } = await db.query('SELECT count(*)::int AS n FROM zoekwoord_plan');
   if (!n) {

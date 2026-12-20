@@ -5,6 +5,7 @@ import { nfcPrijs, NFC_MAX, NFC_STATUSSEN, NFC_PAKKETTEN } from '../../digitaldi
 import { stuurMail, stuurKlantMail } from './mail.js';
 import { nfcBevestiging } from './mailsjabloon.js';
 import { emailProbleem } from './emailcheck.js';
+import { stripeActief, maakCheckout, controleerWebhook } from './stripe.js';
 
 const TALEN = ['nl', 'en', 'fr'];
 const LANDEN = ['België', 'Nederland', 'Luxemburg', 'Frankrijk', 'Duitsland'];
@@ -30,7 +31,8 @@ export const NFC_STANDAARD = { inkoop_cent: 0, verzend_cent: 0, levertijd: '', f
 // Wat de website mag zien (geen inkoopprijs).
 export const nfcPubliek = v => ({ levertijd: v?.levertijd || '', foto: v?.foto || '', foto_alt: v?.foto_alt || '', verzend_cent: Number(v?.verzend_cent) || 0 });
 
-export function registreerNfc(app, { db, tekst, rem, openbaar, stuurMelding }) {
+export function registreerNfc(app, { db, tekst, rem, openbaar, stuurMelding, SITE_URL = 'https://digitaldirect.be' }) {
+  const SITE = String(SITE_URL).replace(/\/+$/, '');
   const pogingRem = rem(20, 60 * 60_000);  // pogingen (ook met typfouten)
   const bestelRem = rem(5, 60 * 60_000);   // geslaagde bestellingen
   const geldigeEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
@@ -105,33 +107,103 @@ export function registreerNfc(app, { db, tekst, rem, openbaar, stuurMelding }) {
       [bedrijf, naam, email, telefoon, google, aantal, JSON.stringify(berekend.pakketten), bedrag, inkoop, verzend,
         straat, postcode, gemeente, land, opmerking, taal, tekst(h.bron, 80), tekst(h.medium, 40), tekst(h.campagne, 80)]);
     const id = rows[0].id;
-    const euro = c => '€ ' + (c / 100).toLocaleString('nl-BE', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
-    const pakIn = woord => Object.entries(berekend.pakketten).map(([k, n]) => `${n} × ${NFC_PAKKETTEN.find(x => x.sleutel === k).aantal} ${woord}`).join(' + ');
-    const pakTekst = pakIn('sticker(s)');
+    for (const [k, n] of Object.entries(berekend.pakketten)) {
+      const pk = NFC_PAKKETTEN.find(x => x.sleutel === k);
+      await db.query('INSERT INTO nfc_bestelregels (bestelling_id, pakket, aantal, stickers, prijs_cent) VALUES ($1, $2, $3, $4, $5)',
+        [id, k, n, pk.aantal * n, Math.round(Number(p[k]) * 100)]);
+    }
 
-    stuurMelding('Nieuwe NFC-bestelling', `${bedrijf} · ${aantal} stickers · ${euro(bedrag)}`).catch(() => {});
+    // Online betalen via Stripe Checkout (alleen als de sleutels ingesteld zijn). Lukt dat niet → gewone flow met overschrijving.
+    let checkout = null;
+    if (stripeActief()) {
+      try {
+        const woord = { nl: 'stickers', en: 'stickers', fr: 'autocollants' }[taal];
+        const regels = Object.entries(berekend.pakketten).map(([k, n]) => {
+          const pk = NFC_PAKKETTEN.find(x => x.sleutel === k);
+          return { naam: `Google Review NFC – ${pk.aantal} ${pk.aantal === 1 ? woord.replace(/s$/, '') : woord}`, bedrag_cent: Math.round(Number(p[k]) * 100), aantal: n };
+        });
+        if (verzend) regels.push({ naam: { nl: 'Verzending', en: 'Shipping', fr: 'Livraison' }[taal], bedrag_cent: verzend, aantal: 1 });
+        const voor = taal === 'nl' ? '' : taal + '/';
+        const sessie = await maakCheckout({
+          bestellingId: id, email, taal, regels, totaal_cent: bedrag,
+          succesUrl: `${SITE}/${voor}google-nfc/?betaling=ok&sessie={CHECKOUT_SESSION_ID}#bestellen`,
+          annuleerUrl: `${SITE}/${voor}google-nfc/?betaling=geannuleerd&bestelling=${id}#bestellen`,
+        });
+        await db.query(`UPDATE nfc_bestellingen SET stripe_sessie = $2, betaling = 'stripe' WHERE id = $1`, [id, sessie.id]);
+        checkout = sessie.url;
+      } catch (err) { console.error('Stripe Checkout mislukt (bestelling blijft manueel):', err.message); }
+    }
+
+    stuurMelding('Nieuwe NFC-bestelling', `${bedrijf} · ${aantal} stickers · ${euroTekst(bedrag)}${checkout ? ' · wacht op online betaling' : ''}`).catch(() => {});
+    const best = { id, bedrijf, naam, email, telefoon, google_link: google, aantal, pakketten: berekend.pakketten, bedrag_cent: bedrag, verzend_cent: verzend,
+      straat, postcode, gemeente, land, opmerking, taal, bron: tekst(h.bron, 80), medium: tekst(h.medium, 40) };
+    mailEigenaar(best, checkout ? 'Wacht op online betaling (Stripe). Je krijgt een tweede mail zodra de betaling bevestigd is.' : 'Betaling via overschrijving: stuur de klant de betaalgegevens.');
+    // Bij online betalen krijgt de klant pas een bevestiging na de echte betaling (webhook).
+    if (!checkout) mailKlant(best, inst, false);
+    res.status(201).json({ ok: true, id, bedrag_cent: bedrag, ...(checkout ? { checkout_url: checkout } : {}) });
+  });
+
+  const euroTekst = c => '€ ' + (c / 100).toLocaleString('nl-BE', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  const pakIn = (pakketten, woord) => Object.entries(pakketten || {}).map(([k, n]) => `${n} × ${NFC_PAKKETTEN.find(x => x.sleutel === k)?.aantal ?? '?'} ${woord}`).join(' + ');
+  function mailEigenaar(b, betaalregel, onderwerpVoor = 'NFC-bestelling') {
     stuurMail({
-      onderwerp: `NFC-bestelling #${id}: ${aantal} stickers voor ${bedrijf}`,
-      antwoordAan: email,
+      onderwerp: `${onderwerpVoor} #${b.id}: ${b.aantal} stickers voor ${b.bedrijf}`,
+      antwoordAan: b.email,
       tekst: [
-        `Nieuwe bestelling Google Review NFC #${id} via digitaldirect.be (${taal.toUpperCase()})`, '',
-        `Bedrijf: ${bedrijf}`, `Contactpersoon: ${naam}`, `E-mail: ${email}`, `Telefoon: ${telefoon}`,
-        `Google Bedrijfsprofiel: ${google || '(niet ingevuld — zelf opzoeken)'}`, '',
-        `Aantal stickers: ${aantal} (${pakTekst})`, `Bedrag: ${euro(bedrag)}${verzend ? ` (waarvan verzending ${euro(verzend)})` : ''}`, '',
-        'Leveringsadres:', straat, `${postcode} ${gemeente}`, land, '',
-        opmerking ? `Opmerking:\n${opmerking}\n` : null,
-        h.bron ? `Bron: ${tekst(h.bron, 80)}${h.medium ? ' / ' + tekst(h.medium, 40) : ''}` : null,
+        `${onderwerpVoor} Google Review NFC #${b.id} via digitaldirect.be (${String(b.taal).toUpperCase()})`, '',
+        betaalregel, '',
+        `Bedrijf: ${b.bedrijf}`, `Contactpersoon: ${b.naam}`, `E-mail: ${b.email}`, `Telefoon: ${b.telefoon}`,
+        `Google Bedrijfsprofiel: ${b.google_link || '(niet ingevuld — zelf opzoeken)'}`, '',
+        `Aantal stickers: ${b.aantal} (${pakIn(b.pakketten, 'sticker(s)')})`, `Bedrag: ${euroTekst(b.bedrag_cent)}${b.verzend_cent ? ` (waarvan verzending ${euroTekst(b.verzend_cent)})` : ''}`, '',
+        'Leveringsadres:', b.straat, `${b.postcode} ${b.gemeente}`, b.land, '',
+        b.opmerking ? `Opmerking:\n${b.opmerking}\n` : null,
+        b.bron ? `Bron: ${b.bron}${b.medium ? ' / ' + b.medium : ''}` : null,
         `Open in het beheer: ${beheerUrl()}`,
       ].filter(x => x !== null).join('\n'),
     }).catch(err => console.error('E-mail mislukt:', err.message));
-    stuurKlantMail({ aan: email, ...nfcBevestiging({ id, naam, bedrijf, aantal, pakTekst: pakIn(taal === 'fr' ? 'autocollant(s)' : 'sticker(s)'), bedrag, verzend, adres: [straat, `${postcode} ${gemeente}`, land], google, levertijd: inst.levertijd, taal }) })
+  }
+  function mailKlant(b, inst, betaald) {
+    stuurKlantMail({ aan: b.email, ...nfcBevestiging({ id: b.id, naam: b.naam, bedrijf: b.bedrijf, aantal: b.aantal, pakTekst: pakIn(b.pakketten, b.taal === 'fr' ? 'autocollant(s)' : 'sticker(s)'),
+      bedrag: b.bedrag_cent, verzend: b.verzend_cent, adres: [b.straat, `${b.postcode} ${b.gemeente}`, b.land], google: b.google_link, levertijd: inst.levertijd, taal: b.taal, betaald }) })
       .catch(err => console.error('Bevestigingsmail mislukt:', err.message));
-    res.status(201).json({ ok: true, id, bedrag_cent: bedrag });
+  }
+
+  // ======================================================== STRIPE: webhook (ruwe body, handtekening verplicht)
+  app.post('/api/stripe/webhook', async (req, res) => {
+    const ev = controleerWebhook(req.body, req.headers['stripe-signature']);
+    if (!ev) return res.status(400).send('Ongeldige handtekening');
+    if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(ev.type)) return res.json({ ontvangen: true });
+    const s = ev.data?.object || {};
+    const id = Number(s.metadata?.bestelling_id || s.client_reference_id);
+    if (s.payment_status !== 'paid' || !Number.isInteger(id)) return res.json({ ontvangen: true });
+    // Alles opnieuw controleren tegen onze eigen database: sessie, bedrag en munt. Idempotent dankzij "betaald_op IS NULL".
+    const { rows: [b] } = await db.query(
+      `UPDATE nfc_bestellingen SET status = CASE WHEN status IN ('nieuw', 'bevestigd') THEN 'betaald' ELSE status END, betaald_op = (now() AT TIME ZONE 'Europe/Brussels')::date, bijgewerkt = now()
+        WHERE id = $1 AND stripe_sessie = $2 AND bedrag_cent = $3 AND $4 = 'eur' AND betaald_op IS NULL AND status <> 'geannuleerd' RETURNING *`,
+      [id, String(s.id || ''), Number(s.amount_total), String(s.currency || '')]);
+    if (!b) {
+      const { rows: [bestaat] } = await db.query('SELECT betaald_op, stripe_sessie, bedrag_cent FROM nfc_bestellingen WHERE id = $1', [id]);
+      if (!bestaat?.betaald_op) console.error(`Stripe-webhook voor bestelling ${id} komt niet overeen (sessie/bedrag/status) — niet als betaald gemarkeerd.`);
+      return res.json({ ontvangen: true });
+    }
+    stuurMelding('NFC-betaling ontvangen', `${b.bedrijf} · ${euroTekst(b.bedrag_cent)}`).catch(() => {});
+    mailEigenaar(b, `Online betaald via Stripe (${s.id}). Bestelling staat nu op "betaald".`, 'Betaald: NFC-bestelling');
+    mailKlant(b, await nfcInst(), true);
+    res.json({ ontvangen: true });
+  });
+
+  // Status voor de bedankpagina na Stripe (de sessie-ID is lang en onvoorspelbaar; er komt geen persoonsgegeven terug).
+  app.use('/api/nfc/betaling', openbaar);
+  app.get('/api/nfc/betaling/:sessie', async (req, res) => {
+    const sessie = String(req.params.sessie);
+    if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sessie)) return res.status(400).json({ fout: 'Ongeldig.' });
+    const { rows: [b] } = await db.query('SELECT id, betaald_op FROM nfc_bestellingen WHERE stripe_sessie = $1', [sessie]);
+    res.set('Cache-Control', 'no-store').json(b ? { id: b.id, betaald: Boolean(b.betaald_op) } : { betaald: false });
   });
 
   // ======================================================== BEHEER
   const VELDEN = `id, aangemaakt, bijgewerkt, status, bedrijf, naam, email, telefoon, google_link, aantal, pakketten, bedrag_cent, inkoop_cent, verzend_cent,
-    straat, postcode, gemeente, land, opmerking, notitie, taal, geprogrammeerd, betaald_op, verzonden_op, track, afgeboekt, bron, medium, campagne`;
+    straat, postcode, gemeente, land, opmerking, notitie, taal, geprogrammeerd, betaald_op, verzonden_op, track, afgeboekt, bron, medium, campagne, betaling, stripe_sessie`;
   const voorraad = async (c = db) => (await c.query('SELECT COALESCE(sum(aantal),0)::int AS n FROM nfc_voorraad')).rows[0].n;
 
   app.get('/api/beheer/nfc', async (req, res) => {

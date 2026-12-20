@@ -213,7 +213,12 @@
       if (raming && f.dataset.form === 'offerte') { try { data.raming = JSON.parse(raming).bedrag; } catch { /* */ } }
       knopje.disabled = true; status.textContent = M.bezig; data.__status = status;
       try {
-        await post(f.dataset.pad || '/api/leads', data);
+        const antwoord = await post(f.dataset.pad || '/api/leads', data);
+        // Online betalen (Stripe Checkout) als dat in het beheer is ingesteld.
+        if (antwoord && typeof antwoord.checkout_url === 'string' && /^https:\/\/checkout\.stripe\.com\//.test(antwoord.checkout_url)) {
+          meld('begin_checkout', { form: f.dataset.form, value: (antwoord.bedrag_cent || 0) / 100, currency: 'EUR' });
+          status.textContent = M.bezig; location.href = antwoord.checkout_url; return;
+        }
         status.className = 'form-status ok'; status.textContent = f.dataset.ok || (f.dataset.form === 'contact' ? M.okc : M.ok);
         meld('generate_lead', { form: f.dataset.form, service: data.dienst || '', ...(data.aantal ? { quantity: Number(data.aantal) } : {}) });
         f.reset(); sessionStorage.removeItem?.('dd-raming'); f.dispatchEvent(new Event('input'));
@@ -223,6 +228,30 @@
       } finally { knopje.disabled = false; }
     });
   });
+
+  // ---------- Terug van Stripe Checkout: korte melding boven het bestelformulier
+  {
+    const betaling = params.get('betaling'), f = $('[data-form="nfc"]');
+    if (f && (betaling === 'ok' || betaling === 'geannuleerd')) {
+      const lang = document.documentElement.lang;
+      const TX = {
+        ok: { nl: 'Bedankt! Je betaling wordt verwerkt. Je krijgt een bevestiging per e-mail zodra ze binnen is.', en: 'Thank you! Your payment is being processed. You will receive a confirmation email once it has come through.', fr: 'Merci ! Votre paiement est en cours de traitement. Vous recevrez une confirmation par e-mail dès sa réception.' },
+        bevestigd: { nl: 'Bedankt! Je betaling is ontvangen. Je krijgt een bevestiging per e-mail.', en: 'Thank you! Your payment has been received. You will receive a confirmation email.', fr: 'Merci ! Votre paiement a bien été reçu. Vous recevrez une confirmation par e-mail.' },
+        geannuleerd: { nl: 'De betaling werd geannuleerd. Je bestelling is bewaard; je kan opnieuw bestellen of ons een WhatsApp sturen.', en: 'The payment was cancelled. Your order has been saved; you can order again or send us a WhatsApp message.', fr: 'Le paiement a été annulé. Votre commande est enregistrée ; vous pouvez recommander ou nous envoyer un WhatsApp.' },
+      };
+      const tekst = k => (TX[k][lang] || TX[k].nl);
+      const m = document.createElement('p');
+      m.className = 'form-status ' + (betaling === 'ok' ? 'ok' : 'fout'); m.setAttribute('role', 'status');
+      m.textContent = tekst(betaling);
+      f.prepend(m);
+      const sessie = params.get('sessie');
+      if (betaling === 'ok' && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sessie || '')) {
+        fetch(API + '/api/nfc/betaling/' + sessie, { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.betaald) m.textContent = tekst('bevestigd'); }).catch(() => {});
+        meld('purchase', { transaction_id: sessie.slice(-12), currency: 'EUR' });
+      }
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  }
 
   // ---------- Google NFC: goedkoopste combinatie van pakketten (de server rekent het bedrag altijd opnieuw uit) ----------
   const nfc = $('[data-nfc-calc]');
